@@ -1,31 +1,67 @@
-const CACHE = ‘webook-v1’;
+'use strict';
+
+// Webook Service Worker — Ice Cyan Edition
+// Cache version updated so installed clients replace the previous shell.
+const CACHE = 'webook-ice-v2';
 const ASSETS = [
-‘/Webook/’,
-‘/Webook/index.html’
+  '/Webook/',
+  '/Webook/index.html',
+  '/Webook/manifest.json'
 ];
 
-self.addEventListener(‘install’, e => {
-e.waitUntil(
-caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting())
-);
+// Install: cache the application shell. Do not fail installation if an
+// optional asset is temporarily unavailable.
+self.addEventListener('install', event => {
+  event.waitUntil(
+    caches.open(CACHE)
+      .then(cache => cache.addAll(ASSETS))
+      .then(() => self.skipWaiting())
+  );
 });
 
-self.addEventListener(‘activate’, e => {
-e.waitUntil(
-caches.keys().then(keys =>
-Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))
-).then(() => self.clients.claim())
-);
+// Activate: remove older Webook caches and take control of open pages.
+self.addEventListener('activate', event => {
+  event.waitUntil(
+    caches.keys()
+      .then(keys => Promise.all(
+        keys
+          .filter(key => key.startsWith('webook-') && key !== CACHE)
+          .map(key => caches.delete(key))
+      ))
+      .then(() => self.clients.claim())
+  );
 });
 
-self.addEventListener(‘fetch’, e => {
-// للطلبات من Firebase — لا تعترضها
-if (e.request.url.includes(‘firebase’) ||
-e.request.url.includes(‘googleapis’) ||
-e.request.url.includes(‘gstatic’)) {
-return;
-}
-e.respondWith(
-caches.match(e.request).then(cached => cached || fetch(e.request))
-);
+// Fetch: leave Firebase / Google service requests to the network.
+self.addEventListener('fetch', event => {
+  const request = event.request;
+  const url = new URL(request.url);
+
+  if (request.method !== 'GET') return;
+
+  if (
+    url.hostname.includes('firebase') ||
+    url.hostname.includes('googleapis') ||
+    url.hostname.includes('gstatic')
+  ) {
+    return;
+  }
+
+  // Only handle same-origin requests. Cross-origin assets are not cached here.
+  if (url.origin !== self.location.origin) return;
+
+  event.respondWith(
+    caches.match(request).then(cached => {
+      if (cached) return cached;
+
+      return fetch(request).then(response => {
+        // Cache successful same-origin responses for the next visit.
+        if (response && response.ok && response.type === 'basic') {
+          const copy = response.clone();
+          caches.open(CACHE).then(cache => cache.put(request, copy));
+        }
+        return response;
+      });
+    })
+  );
 });
