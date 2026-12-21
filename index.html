@@ -1,6 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
-<head>
+<html lang="ar" dir="rtl"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#10100f"><meta name="description" content="Webook — تعرّف على أشخاص جدد، بمحادثات عفوية وآمنة.">
 <link rel="manifest" href="./manifest.json"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -8,7 +7,7 @@
 <title>Webook — لقاءات تبدأ بالصدفة</title></head>
 <body><div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
 <header class="topbar"><a class="brand" href="#" aria-label="Webook"><span class="brand-mark">W</span><span>webook<span class="brand-dot">.</span></span></a>
-<div class="top-actions"><span class="online-indicator"><i></i> مساحة مفتوحة</span><button class="icon-button" id="languageButton" aria-label="تغيير اللغة">ع</button><button class="login-button" id="loginButton">تسجيل الدخول <span>↗</span></button></div></header>
+<div class="top-actions"><span class="online-indicator"><i></i> مساحة مفتوحة</span><button class="icon-button" id="languageButton" aria-label="تغيير اللغة">ع</button><button class="login-button" id="loginButton">تسجيل الدخول <span>↗</span></button><button class="profile-chip" id="profileChip" hidden></button></div></header>
 <main><section class="hero"><div class="eyebrow"><span class="eyebrow-line"></span> محادثات خارج حدود دائرتك</div>
 <h1>كل لقاء<br><em>حكاية جديدة.</em></h1><p class="hero-copy">مساحة للتعارف والمحادثات العفوية. شخص جديد، فكرة مختلفة، وبداية لا تشبه غيرها.</p>
 <div class="mode-label">اختر طريقة اللقاء</div><div class="mode-switch" role="group" aria-label="نوع المحادثة">
@@ -20,5 +19,12 @@
 <footer><span>© 2026 WEBOOK</span><span class="footer-center">لقاءات عفوية، باحترام متبادل.</span><a href="#safety">إرشادات المجتمع ↗</a></footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <dialog id="ageDialog" class="modal"><div class="modal-kicker">BEFORE YOU ENTER</div><div class="modal-symbol">18<span>+</span></div><h2>هذه المساحة للبالغين فقط</h2><p>باستمرارك، تؤكد أن عمرك 18 عاماً أو أكثر، وأنك توافق على احترام الآخرين وإرشادات المجتمع.</p><div class="modal-actions"><button id="confirmAge" class="confirm-button">أؤكد أن عمري 18+</button><button id="cancelAge" class="cancel-button">رجوع</button></div><small>الإقرار العمري لا يُعدّ تحققاً رسمياً من الهوية أو العمر.</small></dialog>
-<dialog id="loginDialog" class="modal login-modal"><button class="close-modal" id="closeLogin" aria-label="إغلاق">×</button><div class="modal-kicker">YOUR NEXT CONNECTION</div><h2>مرحباً بك في Webook</h2><p>تسجيل الحساب وربط المطابقة سيُفعّلان ضمن مرحلة تكامل الخدمات.</p><button class="confirm-button" id="loginNotice">حسناً</button></dialog>
-<script src="./js/app.js" defer></script></body></html>
+<dialog id="loginDialog" class="modal login-modal"><button class="close-modal" id="closeLogin" aria-label="إغلاق">×</button><div class="modal-kicker">YOUR NEXT CONNECTION</div><h2 id="authTitle">مرحباً بك في Webook</h2><p id="authIntro">أنشئ حسابك أو سجّل الدخول للمتابعة.</p>
+<div class="auth-tabs"><button class="auth-tab active" data-auth="login">تسجيل الدخول</button><button class="auth-tab" data-auth="signup">إنشاء حساب</button></div>
+<form id="authForm" class="auth-form"><label id="nameField" hidden>الاسم الظاهر<input id="displayName" autocomplete="name" maxlength="40" placeholder="كيف نناديك؟"></label>
+<label>البريد الإلكتروني<input id="email" type="email" autocomplete="email" required placeholder="name@example.com"></label>
+<label>كلمة المرور<input id="password" type="password" autocomplete="current-password" minlength="8" required placeholder="8 أحرف على الأقل"></label>
+<button class="confirm-button" id="authSubmit" type="submit">دخول إلى حسابي</button><p class="auth-error" id="authError" role="alert"></p></form>
+<button class="cancel-button signout-button" id="signOutButton" hidden>تسجيل الخروج</button>
+</dialog>
+<script type="module" src="./js/app.js"></script></body></html>
