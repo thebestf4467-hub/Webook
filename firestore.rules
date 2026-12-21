@@ -314,6 +314,34 @@ service cloud.firestore {
       allow delete: if owner(uid);
     }
 
+    match /random_invites/{inviteId} {
+      allow create: if signedIn()
+        && request.resource.data.sender == request.auth.uid
+        && request.resource.data.receiver is string
+        && request.resource.data.receiver != request.auth.uid
+        && request.resource.data.mode in ['text', 'video']
+        && request.resource.data.status == 'pending'
+        && exists(/databases/$(database)/documents/random_queue/$(request.auth.uid))
+        && get(/databases/$(database)/documents/random_queue/$(request.auth.uid)).data.status == 'waiting'
+        && exists(/databases/$(database)/documents/random_queue/$(request.resource.data.receiver))
+        && get(/databases/$(database)/documents/random_queue/$(request.resource.data.receiver)).data.status == 'waiting'
+        && get(/databases/$(database)/documents/random_queue/$(request.resource.data.receiver)).data.mode == request.resource.data.mode
+        && request.resource.data.keys().hasOnly(['sender','receiver','mode','status','createdAt']);
+      allow read: if signedIn()
+        && request.auth.uid in [resource.data.sender, resource.data.receiver];
+      allow update: if signedIn()
+        && request.auth.uid == resource.data.receiver
+        && resource.data.status == 'pending'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','matchId','respondedAt'])
+        && (
+          request.resource.data.status == 'rejected'
+          || (request.resource.data.status == 'accepted'
+            && request.resource.data.matchId is string
+            && existsAfter(/databases/$(database)/documents/random_matches/$(request.resource.data.matchId)))
+        );
+      allow delete: if false;
+    }
+
     match /random_matches/{matchId} {
       allow create: if signedIn()
         && request.resource.data.participants is list
