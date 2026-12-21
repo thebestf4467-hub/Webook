@@ -98,7 +98,7 @@ async function startCall(uid,name,video=false){
 }
 
 async function acceptCall(){
- if(!current?.incoming||!current.offer||!pc===false)return;
+ if(!current?.incoming||!current.offer||pc)return;
  const call=current;
  try{
   $("callAccept").disabled=true;
