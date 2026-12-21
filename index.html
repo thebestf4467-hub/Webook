@@ -53,7 +53,7 @@
    <button id="randomCancel" class="match-clean-cancel" type="button" hidden>إيقاف البحث</button>
    <p id="randomStatus" class="match-clean-status" aria-live="polite">أنت غير متصل بالمطابقة حالياً.</p>
   </div>
-  <div class="match-clean-people">
+  <div class="match-clean-people" id="availablePeopleSection" hidden>
    <div class="match-clean-section-head"><h2>متاحون الآن</h2><span id="waitlistCount">0 شخص</span></div>
    <div id="availablePeopleRail" class="match-clean-people-list"><p class="match-clean-empty">سيظهر الأشخاص المتاحون هنا.</p></div>
   </div>
@@ -62,7 +62,7 @@
    <div id="outgoingRandomInvites"><p class="match-clean-empty">لا توجد دعوات مرسلة.</p></div>
    <div id="randomInvitations" hidden><div class="match-clean-section-head"><h2>دعوات واردة</h2><span>جديدة</span></div><div id="incomingRandomInvites"></div></div>
   </div>
-  <div id="randomWaitlist" class="match-clean-selected"><p class="match-clean-empty">اختر شخصاً من المتاحين لإرسال دعوة.</p></div>
+  <div id="randomWaitlist" class="match-clean-selected" hidden><p class="match-clean-empty">اختر شخصاً من المتاحين لإرسال دعوة.</p></div>
   <section id="randomRoom" class="match-clean-room" hidden>
    <header><b id="randomPeerName">محادثة جديدة</b><button id="randomLeave" type="button" aria-label="إنهاء المحادثة">×</button></header>
    <div id="randomMessages" class="random-messages"></div>
