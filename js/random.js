@@ -21,6 +21,10 @@ async function renderWaitlist(snap){
  if(version!==renderVersion)return;
  availablePeople=people.filter(({profile:p})=>(p.name||"").toLocaleLowerCase().includes(term)||(p.bio||"").toLocaleLowerCase().includes(term));
  $("waitlistCount").textContent=availablePeople.length+" شخص متاح";
+ const rail=$("availablePeopleRail");
+ if(rail)rail.innerHTML=availablePeople.length?availablePeople.map(({doc:d,profile:p},i)=>'<button class="unified-person-chip" data-person-index="'+i+'"><span class="unified-person-avatar">'+(p.photoURL?'<img src="'+esc(p.photoURL)+'" alt="">':esc((p.name||"W").slice(0,1)))+'</span><b>'+esc(p.name||"عضو Webook")+'</b><small>متاح</small></button>').join(""):'<div class="waitlist-empty">'+(term?'لا توجد نتائج.':'لا يوجد أشخاص متاحون حالياً.')+'</div>';
+ rail?.querySelectorAll("[data-person-index]").forEach(btn=>btn.onclick=()=>{currentPersonIndex=Number(btn.dataset.personIndex);renderWaitlist(snap);$("randomWaitlist")?.scrollIntoView({behavior:"smooth",block:"center"})});
+
  if(currentPersonIndex>=availablePeople.length)currentPersonIndex=0;
  const host=$("randomWaitlist");
  if(!availablePeople.length){host.innerHTML='<div class="waitlist-empty">'+(term?'لا توجد نتائج تطابق بحثك.':'لا يوجد أشخاص متاحون حالياً.')+'</div>';return}
@@ -34,10 +38,10 @@ async function renderWaitlist(snap){
 function listenOutgoingInvites(){
  outgoingStop=onSnapshot(query(collection(db,"random_invites"),where("sender","==",me.uid),limit(30)),async snap=>{
   const pending=snap.docs.filter(d=>d.data().status==="pending");
-  $("outgoingInviteCount").textContent=pending.length+" دعوات";
+  $("outgoingInviteCount").textContent=pending.length+" بانتظار الرد";
   const box=$("outgoingRandomInvites");
   if(!pending.length){box.innerHTML='<div class="waitlist-empty">الدعوات المرسلة ستظهر هنا بانتظار الرد.</div>';return}
-  const cards=await Promise.all(pending.map(async d=>{const x=d.data();let p={};try{const s=await getDoc(doc(db,"public_profiles",x.receiver));if(s.exists())p=s.data()}catch(_){}const name=esc(p.name||"عضو Webook"),photo=p.photoURL?'<img src="'+esc(p.photoURL)+'" alt="">':esc((p.name||"W").slice(0,1));return '<article class="sent-person-chip"><div class="sent-person-avatar">'+photo+'</div><b>'+name+'</b><small>بانتظار الرد…</small></article>'}));
+  const cards=await Promise.all(pending.map(async d=>{const x=d.data();let p={};try{const s=await getDoc(doc(db,"public_profiles",x.receiver));if(s.exists())p=s.data()}catch(_){}const name=esc(p.name||"عضو Webook"),photo=p.photoURL?'<img src="'+esc(p.photoURL)+'" alt="">':esc((p.name||"W").slice(0,1));return '<article class="unified-person-chip pending-chip"><span class="unified-person-avatar">'+photo+'</span><b>'+name+'</b><small>بانتظار الرد…</small></article>''}));
   box.innerHTML=cards.join("");
  },e=>status("تعذر تحديث الدعوات المرسلة: "+e.message));
 }
