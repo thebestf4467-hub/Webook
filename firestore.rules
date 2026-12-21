@@ -208,12 +208,14 @@ service cloud.firestore {
           && request.auth.uid != uid
           && resource.data.status == 'waiting'
           && exists(/databases/$(database)/documents/random_queue/$(request.auth.uid))
-          && get(/databases/$(database)/documents/random_queue/$(request.auth.uid)).data.status == 'waiting'
-          && get(/databases/$(database)/documents/random_queue/$(request.auth.uid)).data.mode == resource.data.mode
+          && getAfter(/databases/$(database)/documents/random_queue/$(request.auth.uid)).data.status == 'paired'
+          && getAfter(/databases/$(database)/documents/random_queue/$(request.auth.uid)).data.mode == resource.data.mode
+          && getAfter(/databases/$(database)/documents/random_queue/$(request.auth.uid)).data.matchedBy == request.auth.uid
+          && getAfter(/databases/$(database)/documents/random_queue/$(request.auth.uid)).data.matchId is string
           && request.resource.data.uid == resource.data.uid
           && request.resource.data.status == 'paired'
           && request.resource.data.matchedBy == request.auth.uid
-          && request.resource.data.matchId is string
+          && request.resource.data.matchId == getAfter(/databases/$(database)/documents/random_queue/$(request.auth.uid)).data.matchId
           && request.resource.data.diff(resource.data).affectedKeys()
             .hasOnly(['status','matchedBy','matchId','updatedAt'])
         );
@@ -231,6 +233,12 @@ service cloud.firestore {
         && request.resource.data.mode in ['text','video']
         && request.resource.data.status == 'active'
         && request.resource.data.createdBy == request.auth.uid
+        && getAfter(/databases/$(database)/documents/random_queue/$(request.resource.data.participants[0])).data.status == 'paired'
+        && getAfter(/databases/$(database)/documents/random_queue/$(request.resource.data.participants[1])).data.status == 'paired'
+        && getAfter(/databases/$(database)/documents/random_queue/$(request.resource.data.participants[0])).data.matchId == matchId
+        && getAfter(/databases/$(database)/documents/random_queue/$(request.resource.data.participants[1])).data.matchId == matchId
+        && getAfter(/databases/$(database)/documents/random_queue/$(request.resource.data.participants[0])).data.mode == request.resource.data.mode
+        && getAfter(/databases/$(database)/documents/random_queue/$(request.resource.data.participants[1])).data.mode == request.resource.data.mode
         && notBlocked(request.resource.data.participants[0], request.resource.data.participants[1])
         && request.resource.data.keys().hasOnly(['participants','mode','status','createdBy','createdAt']);
       allow read: if signedIn()
