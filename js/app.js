@@ -384,10 +384,13 @@ window.setRandomMode = mode => {
   videoBtn.querySelector('.random-mode-check').className='fas '+(mode==='video'?'fa-check-circle':'fa-circle')+' random-mode-check';
 };
 window.beginRandomChat = () => {
-  const btn=document.getElementById('random-start-btn');
-  if(!G.user){document.getElementById('auth-screen')?.classList.remove('hidden');return;}
-  if(btn){btn.disabled=true;btn.querySelector('span').textContent='سيتم تفعيل المطابقة بعد ربط قاعدة الانتظار';}
-  console.info('Random chat selected:',G.randomMode);
+  const note=document.querySelector('.random-note');
+  if(!G.user){
+    note && (note.textContent='سجّل الدخول أولاً حتى تتمكن من بدء المطابقة.');
+    document.getElementById('auth-screen')?.classList.remove('hidden');
+    return;
+  }
+  if(note) note.innerHTML='<i class="fas fa-circle-info"></i> واجهة الدردشة جاهزة؛ المطابقة الفعلية ستعمل بعد إعداد Realtime Database وقواعدها.';
 };
 
 // ══════════════════════════════
