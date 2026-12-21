@@ -1,0 +1,23 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
+
+    // ملف المستخدم لا يستطيع قراءته أو تعديله إلا صاحبه.
+    match /wb_users/{uid} {
+      allow create: if isOwner(uid)
+        && request.resource.data.uid == uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.keys().hasOnly(['uid','name','email','ageConfirmed','createdAt','status']);
+      allow read, update: if isOwner(uid);
+      allow delete: if false;
+    }
+
+    // لا تسمح هذه المرحلة بإنشاء طوابير مطابقة أو غرف دردشة من المتصفح.
+    // ستضاف قواعدها بعد اعتماد آلية المطابقة الآمنة.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
