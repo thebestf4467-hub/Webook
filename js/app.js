@@ -333,7 +333,7 @@ function showApp(){
   document.getElementById('bnav').style.display='flex';
   // Admin
   if(G.userData?.isAdmin){G.isAdmin=true;document.getElementById('admin-hbtn').style.display='flex';}
-  goPage('feed-page');
+  goPage('random-page');
 }
 
 // ══════════════════════════════
@@ -344,7 +344,7 @@ window.goPage = (pageId) => {
   document.getElementById(pageId)?.classList.add('active');
   document.querySelectorAll('.bn').forEach(b=>b.classList.remove('active'));
   const map={
-    'feed-page':'bn-feed','reels-page':'bn-reels',
+    'feed-page':'bn-feed','random-page':'bn-random','reels-page':null,
     'friends-page':'bn-friends','search-page':'bn-search-nav','profile-page':'bn-profile',
     'messages-page':null,'notif-page':null,'settings-page':null,'explore-page':null
   };
@@ -364,6 +364,30 @@ window.goPage = (pageId) => {
   if(pageId==='notif-page') markNotifsRead();
   if(pageId==='settings-page') loadSettingsPage();
   if(pageId==='reels-page'){ loadReels(); setTimeout(setupReelAutoplay, 500); }
+};
+
+// ══════════════════════════════
+// RANDOM CHAT — UI STATE
+// ══════════════════════════════
+G.randomMode = 'text';
+window.setRandomMode = mode => {
+  if(!['text','video'].includes(mode)) return;
+  G.randomMode = mode;
+  const textBtn=document.getElementById('random-mode-text');
+  const videoBtn=document.getElementById('random-mode-video');
+  if(!textBtn||!videoBtn) return;
+  textBtn.classList.toggle('selected',mode==='text');
+  videoBtn.classList.toggle('selected',mode==='video');
+  textBtn.setAttribute('aria-pressed',String(mode==='text'));
+  videoBtn.setAttribute('aria-pressed',String(mode==='video'));
+  textBtn.querySelector('.random-mode-check').className='fas '+(mode==='text'?'fa-check-circle':'fa-circle')+' random-mode-check';
+  videoBtn.querySelector('.random-mode-check').className='fas '+(mode==='video'?'fa-check-circle':'fa-circle')+' random-mode-check';
+};
+window.beginRandomChat = () => {
+  const btn=document.getElementById('random-start-btn');
+  if(!G.user){document.getElementById('auth-screen')?.classList.remove('hidden');return;}
+  if(btn){btn.disabled=true;btn.querySelector('span').textContent='سيتم تفعيل المطابقة بعد ربط قاعدة الانتظار';}
+  console.info('Random chat selected:',G.randomMode);
 };
 
 // ══════════════════════════════
