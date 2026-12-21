@@ -34,7 +34,7 @@ async function startSearch(){
   status("نبحث عن شخص اختار "+(mode==="video"?"الفيديو":"المحادثة النصية")+"…");
   const ownRef=doc(db,"random_queue",me.uid);
   stage="إضافة حسابك إلى طابور المطابقة";
-  await setDoc(ownRef,{uid:me.uid,name:me.displayName||profile.name||"عضو Webook",mode,status:"waiting",createdAt:serverTimestamp(),updatedAt:serverTimestamp()},{merge:true});
+  await setDoc(ownRef,{uid:me.uid,name:me.displayName||profile.name||"عضو Webook",mode,status:"waiting",createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
   stage="متابعة حالة طابورك";
   ownStop=onSnapshot(ownRef,s=>{const d=s.data();if(d?.status==="paired"&&d.matchId&&!activeMatch)joinMatch(d.matchId).catch(e=>status("تعذر فتح المحادثة: "+e.message))},e=>status("خطأ في متابعة البحث: "+e.message));
   stage="البحث عن مستخدمين منتظرين";
@@ -66,23 +66,32 @@ async function claim(otherUid){
  finally{attempting=false}
 }
 async function joinMatch(id){
- if(activeMatch||joining||!me)return;joining=true;
- const ref=doc(db,"random_matches",id),snap=await getDoc(ref);
- if(!snap.exists()||!snap.data().participants.includes(me.uid)){joining=false;return;}
- activeMatch=id;joining=false;queueing=false;peerUid=snap.data().participants.find(x=>x!==me.uid);
- cleanupListeners();$("matchOverlay").hidden=true;showRoom(true);$("chatStart").disabled=false;
- const peer=await getDoc(doc(db,"public_profiles",peerUid));
- const peerName=peer.exists()?peer.data().name||"شخص جديد":"شخص جديد";
- $("randomPeerName").textContent=peerName;status("تم العثور على شخص. استمتع بمحادثة محترمة.");
- $("randomCall").hidden=snap.data().mode!=="video";
- if(snap.data().mode==="video"){
-  $("randomMessages").innerHTML='<p class="muted">تم العثور على شريك. سيظهر اتصال الفيديو على جهاز أحدكما لقبول المكالمة.</p>';
-  if(me.uid.localeCompare(peerUid)<0){setTimeout(()=>window.startWebookCall?.(peerUid,peerName,true),700)}
- }else{
-  $("randomMessages").innerHTML='<p class="muted">ابدأ المحادثة الآن.</p>';
-  msgStop=onSnapshot(query(collection(db,"random_matches",id,"messages"),limit(100)),s=>{const msgs=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.createdAt?.toMillis?.()||0)-(b.createdAt?.toMillis?.()||0));$("randomMessages").innerHTML=msgs.map(m=>'<div class="random-bubble '+(m.senderUid===me.uid?"mine":"")+'">'+esc(m.text)+'</div>').join("")||'<p class="muted">ابدأ المحادثة الآن.</p>';$("randomMessages").scrollTop=$("randomMessages").scrollHeight},e=>status("تعذر تحميل الرسائل: "+e.message));
- }
- matchStop=onSnapshot(ref,s=>{if(s.exists()&&s.data().status==="ended"){status("انتهت المحادثة.");resetRoom(false)}},()=>{});
+ if(activeMatch||joining||!me)return;
+ joining=true;
+ try{
+  const ref=doc(db,"random_matches",id),snap=await getDoc(ref);
+  if(!snap.exists()||!Array.isArray(snap.data().participants)||!snap.data().participants.includes(me.uid))return;
+  const match=snap.data(),otherUid=match.participants.find(x=>x!==me.uid);
+  if(!otherUid)throw new Error("بيانات المطابقة غير مكتملة.");
+  activeMatch=id;peerUid=otherUid;queueing=false;
+  cleanupListeners();$("matchOverlay").hidden=true;showRoom(true);$("chatStart").disabled=false;
+  let peerName="شخص جديد";
+  try{const peer=await getDoc(doc(db,"public_profiles",peerUid));if(peer.exists())peerName=peer.data().name||peerName}catch(e){console.warn("Peer profile unavailable",e)}
+  $("randomPeerName").textContent=peerName;status("تم العثور على شخص. استمتع بمحادثة محترمة.");
+  $("randomCall").hidden=match.mode!=="video";
+  if(match.mode==="video"){
+   $("randomMessages").innerHTML='<p class="muted">تم العثور على شريك. يمكنك بدء مكالمة الفيديو الآن.</p>';
+   if(me.uid.localeCompare(peerUid)<0){setTimeout(()=>window.startWebookCall?.(peerUid,peerName,true),700)}
+  }else{
+   $("randomMessages").innerHTML='<p class="muted">ابدأ المحادثة الآن.</p>';
+   msgStop=onSnapshot(query(collection(db,"random_matches",id,"messages"),limit(100)),s=>{const msgs=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.createdAt?.toMillis?.()||0)-(b.createdAt?.toMillis?.()||0));$("randomMessages").innerHTML=msgs.map(m=>'<div class="random-bubble '+(m.senderUid===me.uid?"mine":"")+'">'+esc(m.text)+'</div>').join("")||'<p class="muted">ابدأ المحادثة الآن.</p>';$("randomMessages").scrollTop=$("randomMessages").scrollHeight},e=>status("تعذر تحميل الرسائل: "+e.message));
+  }
+  matchStop=onSnapshot(ref,s=>{if(s.exists()&&s.data().status==="ended"){status("انتهت المحادثة.");resetRoom(false)}},e=>status("تعذر متابعة المحادثة: "+e.message));
+ }catch(e){
+  console.error("Webook join match:",e);
+  status("تم العثور على مطابقة لكن تعذر فتحها: "+e.message);
+  activeMatch=null;peerUid=null;queueing=false;$("matchOverlay").hidden=true;showRoom(false);$("chatStart").disabled=false;
+ }finally{joining=false}
 }
 async function sendText(e){
  e.preventDefault();const input=$("randomMessageInput"),text=input.value.trim();if(!text||!activeMatch||!me)return;
