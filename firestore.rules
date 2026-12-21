@@ -194,7 +194,7 @@ service cloud.firestore {
           owner(uid)
           && request.resource.data.uid == resource.data.uid
           && request.resource.data.diff(resource.data).affectedKeys()
-            .hasOnly(['name','mode','status','updatedAt','createdAt'])
+            .hasOnly(['name','mode','status','updatedAt','createdAt','matchId','matchedBy'])
           && request.resource.data.status in ['waiting','paired','left']
           && request.resource.data.mode in ['text','video']
         ) || (
@@ -206,7 +206,6 @@ service cloud.firestore {
           && request.resource.data.matchId is string
           && request.resource.data.diff(resource.data).affectedKeys()
             .hasOnly(['status','matchedBy','matchId','updatedAt'])
-          && request.resource.data.matchedBy != resource.data.uid
         );
       allow delete: if owner(uid);
     }
