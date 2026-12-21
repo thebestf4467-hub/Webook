@@ -35,18 +35,19 @@ async function loadConnections(){
  incoming.innerHTML='<div class="loading-state">جارٍ تحميل الطلبات…</div>';
  friendsBox.innerHTML='<div class="loading-state">جارٍ تحميل الأصدقاء…</div>';
  try{
-  const [inSnap,outSnap]=await Promise.all([
-   getDocs(query(collection(db,"friend_requests"),where("to","==",user.uid),where("status","==","pending"),limit(50))),
-   getDocs(query(collection(db,"friend_requests"),where("status","==","accepted"),where("from","==",user.uid),limit(100)))
+  const [inSnap,outSnap,toSnap]=await Promise.all([
+   getDocs(query(collection(db,"friend_requests"),where("to","==",user.uid),limit(100))),
+   getDocs(query(collection(db,"friend_requests"),where("from","==",user.uid),limit(100))),
+   getDocs(query(collection(db,"friend_requests"),where("to","==",user.uid),limit(100)))
   ]);
-  const requests=inSnap.docs;
+  const requests=inSnap.docs.filter(d=>d.data().status==="pending");
   if(!requests.length)incoming.innerHTML='<div class="empty-state"><span>♧</span><b>لا توجد طلبات واردة</b><p>سنضع الطلبات الجديدة هنا.</p></div>';
   else incoming.innerHTML=requests.map(d=>{const v=d.data();return '<article class="person-card"><div class="person-avatar">W</div><div class="person-info"><b>مستخدم Webook</b><p>يرغب بإضافتك إلى الأصدقاء</p></div><button class="person-action" data-accept="'+safe(d.id)+'">قبول</button><button class="person-more" data-reject="'+safe(d.id)+'" aria-label="رفض">×</button></article>'}).join("");
   incoming.querySelectorAll("[data-accept]").forEach(b=>b.onclick=()=>respondFriendRequest(b.dataset.accept,"accepted",b));
   incoming.querySelectorAll("[data-reject]").forEach(b=>b.onclick=()=>respondFriendRequest(b.dataset.reject,"rejected",b));
-  const acceptedFrom=inSnap.docs.filter(d=>d.data().status==="accepted");
-  const acceptedTo=outSnap.docs;
-  const ids=[...new Set([...acceptedFrom.map(d=>d.data().from),...acceptedTo.map(d=>d.data().to)])];
+  const acceptedIncoming=toSnap.docs.filter(d=>d.data().status==="accepted");
+  const acceptedOutgoing=outSnap.docs.filter(d=>d.data().status==="accepted");
+  const ids=[...new Set([...acceptedIncoming.map(d=>d.data().from),...acceptedOutgoing.map(d=>d.data().to)])];
   if(!ids.length){friendsBox.innerHTML='<div class="empty-state"><span>◎</span><b>لا توجد صداقات بعد</b><p>عندما تقبل طلباً أو يقبلك شخص، سيظهر هنا.</p></div>';return}
   const cards=await Promise.all(ids.map(async uid=>{let name="عضو Webook";try{const p=await getDoc(doc(db,"public_profiles",uid));if(p.exists())name=p.data().name||name}catch(_){}return '<article class="person-card"><div class="person-avatar">'+safe(name.slice(0,1))+'</div><div class="person-info"><b>'+safe(name)+'</b><p>صديق في Webook</p></div></article>'}));
   friendsBox.innerHTML=cards.join("");
