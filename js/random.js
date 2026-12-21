@@ -76,6 +76,7 @@ async function acceptInvite(id){
    tx.update(inviteRef,{status:"accepted",matchId:id,respondedAt:serverTimestamp()});
    return id;
   });
+  joining=false;
   await joinMatch(matchId);
  }catch(e){status("تعذر قبول الدعوة: "+e.message);console.error(e)}
  finally{joining=false}
