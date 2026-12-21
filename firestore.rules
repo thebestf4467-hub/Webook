@@ -94,7 +94,9 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/public_profiles/$(request.resource.data.callee)).data.status == 'active'
         && notBlocked(request.auth.uid, request.resource.data.callee)
         && request.resource.data.keys().hasOnly(['caller','callee','callerName','calleeName','type','status','createdAt']);
-      allow read: if signedIn() && request.auth.uid in [resource.data.caller,resource.data.callee];
+      allow read: if signedIn()
+        && (request.auth.uid == resource.data.caller
+            || request.auth.uid == resource.data.callee);
       allow update: if signedIn()
         && request.auth.uid in [resource.data.caller,resource.data.callee]
         && notBlocked(resource.data.caller,resource.data.callee)
@@ -178,34 +180,44 @@ service cloud.firestore {
 
     // RANDOM MATCHMAKING QUEUE
     match /random_queue/{uid} {
-      // A signed-in user may create or maintain only their own queue document.
-      allow create: if signedIn()
-        && request.auth.uid == uid
+      // A user may create only their own waiting queue entry.
+      allow create: if owner(uid)
         && request.resource.data.uid == uid
-        && request.resource.data.status == 'waiting'
+        && request.resource.data.name is string
         && request.resource.data.mode in ['text','video']
+        && request.resource.data.status == 'waiting'
         && request.resource.data.keys().hasOnly(['uid','name','mode','status','createdAt','updatedAt']);
+
+      // Users may read their own entry. Matchmakers may discover waiting entries only.
       allow read: if owner(uid)
         || (signedIn() && resource.data.status == 'waiting');
-      // Queue owner can update/cancel their own entry; another signed-in
-      // matcher can only atomically mark a waiting entry as paired.
+
+      // The owner may change only their own queue state.
       allow update: if (
           owner(uid)
-          && request.resource.data.uid == uid
+          && request.resource.data.uid == resource.data.uid
+          && request.resource.data.name is string
+          && request.resource.data.mode in ['text','video']
+          && request.resource.data.status in ['waiting','paired','left']
           && request.resource.data.diff(resource.data).affectedKeys()
             .hasOnly(['uid','name','mode','status','updatedAt','createdAt','matchId','matchedBy'])
-          && request.resource.data.status in ['waiting','paired','left']
-          && request.resource.data.mode in ['text','video']
         ) || (
+          // Another user may claim this entry only while both users are waiting
+          // and the claiming user's own queue entry exists in the same mode.
           signedIn()
+          && request.auth.uid != uid
           && resource.data.status == 'waiting'
-          && request.resource.data.status == 'paired'
+          && exists(/databases/$(database)/documents/random_queue/$(request.auth.uid))
+          && get(/databases/$(database)/documents/random_queue/$(request.auth.uid)).data.status == 'waiting'
+          && get(/databases/$(database)/documents/random_queue/$(request.auth.uid)).data.mode == resource.data.mode
           && request.resource.data.uid == resource.data.uid
+          && request.resource.data.status == 'paired'
           && request.resource.data.matchedBy == request.auth.uid
           && request.resource.data.matchId is string
           && request.resource.data.diff(resource.data).affectedKeys()
             .hasOnly(['status','matchedBy','matchId','updatedAt'])
         );
+
       allow delete: if owner(uid);
     }
 
