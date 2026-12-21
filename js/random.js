@@ -131,6 +131,8 @@ async function sendText(e){e.preventDefault();const input=$("randomMessageInput"
 async function leaveMatch(){if(!activeMatch||!me)return;await updateDoc(doc(db,"random_matches",activeMatch),{status:"ended",endedBy:me.uid,endedAt:serverTimestamp()}).catch(()=>{});resetRoom(false)}
 function resetRoom(){cleanListeners();activeMatch=null;peerUid=null;queueing=false;joining=false;showRoom(false);$("randomMessages").innerHTML="";$("chatStart").disabled=false;status("انتهى اللقاء. يمكنك دخول قائمة الانتظار مجدداً.")}
 async function cancelSearch(){queueing=false;cleanListeners();await updateDoc(doc(db,"random_queue",me.uid),{status:"left",updatedAt:serverTimestamp()}).catch(()=>{});$("randomCancel").hidden=true;$("chatStart").disabled=false;status("أصبحت غير ظاهر في قائمة الانتظار.");$("waitlistCount").textContent="0 متصل";$("randomWaitlist").innerHTML='<div class="waitlist-empty">أنت خارج قائمة الانتظار.</div>'}
+$("matchFilterToggle")?.addEventListener("click",()=>{const panel=$("matchFilterPanel");if(panel)panel.hidden=!panel.hidden});
+$("matchDiscoverMode")?.addEventListener("change",e=>{if(e.target.value==="text"||e.target.value==="video"){mode=e.target.value;document.querySelectorAll("[data-mode]").forEach(x=>x.classList.toggle("active",x.dataset.mode===mode));if(queueing)status("تم تغيير نوع التواصل. أوقف البحث ثم ابدأه مجدداً لتطبيق الاختيار.")}});
 $("chatStart").onclick=startSearch;
 $("randomPeopleSearch")?.addEventListener("input",()=>{currentPersonIndex=0;if(lastQueueSnapshot)renderWaitlist(lastQueueSnapshot)});
 $("randomCancel").onclick=cancelSearch;$("randomLeave").onclick=leaveMatch;$("randomNext").onclick=leaveMatch;$("randomMessageForm").onsubmit=sendText;
