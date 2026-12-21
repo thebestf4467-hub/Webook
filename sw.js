@@ -1,4 +1,4 @@
-const CACHE="webook-platform-v7";
+const CACHE="webook-platform-v8";
 const SHELL=["./","./index.html","./css/app.css","./js/app.js","./js/messaging.js","./js/calls.js","./js/random.js","./manifest.json"];
 self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL)).then(()=>self.skipWaiting())));
 self.addEventListener("activate",event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
