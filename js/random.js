@@ -9,21 +9,37 @@ function status(s){$("randomStatus").textContent=s}
 function cleanupListeners(){[queueStop,ownStop,matchStop,msgStop].forEach(f=>{try{f?.()}catch(_){}});queueStop=ownStop=matchStop=msgStop=null}
 function showRoom(show){$("randomRoom").hidden=!show;$("randomCancel").hidden=true;$("chatStart").hidden=show}
 async function startSearch(){
- if(!me){$("loginOpen")?.click();return}
+ status("تم الضغط؛ نتحقق من تسجيل الدخول وإعدادات الحساب…");
+ if(!me){status("يجب تسجيل الدخول أولاً.");$("loginOpen")?.click();return}
  if(queueing||activeMatch)return;
- const profile=await getDoc(doc(db,"public_profiles",me.uid));
- if(!profile.exists()||profile.data().ageConfirmed!==true||profile.data().status!=="active"){status("أكمل ملفك وتأكيد العمر أولاً.");return}
- if(profile.data().discoverable!==true){status("فعّل ظهور ملفك من إعدادات الخصوصية حتى يجدك الآخرون.");return}
- mode=document.querySelector("[data-mode].active")?.dataset.mode||mode;
- if(!["text","video"].includes(mode))mode="text";
- queueing=true;$("chatStart").disabled=true;$("randomCancel").hidden=false;status("نبحث عن شخص اختار "+(mode==="video"?"الفيديو":"المحادثة النصية")+"…");
- const ownRef=doc(db,"random_queue",me.uid);
+ queueing=true;$("chatStart").disabled=true;$("randomCancel").hidden=false;
  try{
-  await setDoc(ownRef,{uid:me.uid,name:me.displayName||profile.data().name||"عضو Webook",mode,status:"waiting",createdAt:serverTimestamp(),updatedAt:serverTimestamp()},{merge:true});
-  ownStop=onSnapshot(ownRef,s=>{const d=s.data();if(d?.status==="paired"&&d.matchId&&!activeMatch)joinMatch(d.matchId)},e=>status("تعذر متابعة البحث: "+e.message));
-  queueStop=onSnapshot(query(collection(db,"random_queue"),where("status","==","waiting"),limit(40)),snap=>{if(!queueing||attempting)return;const candidate=snap.docs.find(d=>d.id!==me.uid&&d.data().mode===mode&&d.data().status==="waiting");if(candidate)claim(candidate.id).catch(e=>console.warn("match attempt",e))},e=>status("تعذر البحث عن مستخدمين: "+e.message));
- }catch(e){queueing=false;$("chatStart").disabled=false;$("randomCancel").hidden=true;status("تعذر بدء البحث: "+e.message)}
+  const userSnap=await getDoc(doc(db,"wb_users",me.uid));
+  if(!userSnap.exists())throw new Error("لم نعثر على ملف حسابك في Firestore.");
+  const userData=userSnap.data();
+  if(userData.ageConfirmed!==true)throw new Error("تأكيد العمر غير محفوظ في الحساب. سجّل الخروج ثم الدخول مجدداً.");
+  let profileSnap=await getDoc(doc(db,"public_profiles",me.uid));
+  if(!profileSnap.exists()){
+   await setDoc(doc(db,"public_profiles",me.uid),{uid:me.uid,name:userData.name||me.displayName||"عضو Webook",bio:userData.bio||"",ageConfirmed:true,discoverable:true,status:"active",updatedAt:serverTimestamp()});
+   profileSnap=await getDoc(doc(db,"public_profiles",me.uid));
+  }
+  const profile=profileSnap.data();
+  if(profile.ageConfirmed!==true||profile.status!=="active")throw new Error("ملفك العام غير مكتمل أو غير نشط.");
+  if(profile.discoverable!==true)throw new Error("فعّل ظهور حسابك من إعدادات الخصوصية أولاً.");
+  mode=document.querySelector("#view-chat .mode-pills .mode.active")?.dataset.mode||mode;
+  if(!["text","video"].includes(mode))mode="text";
+  status("نبحث عن شخص اختار "+(mode==="video"?"الفيديو":"المحادثة النصية")+"…");
+  const ownRef=doc(db,"random_queue",me.uid);
+  await setDoc(ownRef,{uid:me.uid,name:me.displayName||profile.name||"عضو Webook",mode,status:"waiting",createdAt:serverTimestamp(),updatedAt:serverTimestamp()},{merge:true});
+  ownStop=onSnapshot(ownRef,s=>{const d=s.data();if(d?.status==="paired"&&d.matchId&&!activeMatch)joinMatch(d.matchId).catch(e=>status("تعذر فتح المحادثة: "+e.message))},e=>status("خطأ في متابعة البحث: "+e.message));
+  queueStop=onSnapshot(query(collection(db,"random_queue"),where("status","==","waiting"),limit(40)),snap=>{if(!queueing||attempting)return;const candidate=snap.docs.find(d=>d.id!==me.uid&&d.data().mode===mode&&d.data().status==="waiting");if(candidate)claim(candidate.id).catch(e=>{status("تعذر إتمام المطابقة: "+e.message);console.warn(e)})},e=>status("خطأ في البحث: "+e.message));
+ }catch(e){
+  console.error("Webook random search:",e);
+  queueing=false;$("chatStart").disabled=false;$("randomCancel").hidden=true;
+  status("تعذر بدء البحث: "+(e.code==="permission-denied"?"صلاحيات Firestore رفضت العملية. ": "")+e.message);
+ }
 }
+
 async function claim(otherUid){
  if(attempting||!queueing||activeMatch)return;attempting=true;
  const ownRef=doc(db,"random_queue",me.uid),otherRef=doc(db,"random_queue",otherUid),matchRef=doc(collection(db,"random_matches"));
