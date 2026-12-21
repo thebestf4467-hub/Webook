@@ -31,12 +31,6 @@
  <div class="section-head feed-head"><div><span class="eyebrow">COMMUNITY FEED</span><h2>آخر النشاطات</h2></div></div>
  <section class="feed-composer"><div class="composer-head"><b>شارك لحظتك</b><span>COMMUNITY</span></div><textarea id="postText" maxlength="1200" placeholder="بماذا تفكر؟"></textarea><div class="composer-tools"><label class="upload-chip">＋ صورة أو فيديو<input id="postMedia" type="file" accept="image/*,video/*" hidden></label><button class="primary-btn compact" id="publishPost">نشر</button></div><small id="postFileName" class="muted"></small></section><div id="feedPosts" class="feed-posts"><div class="empty-state"><span>✧</span><b>مجتمعك يبدأ منك</b><p>شارك أول منشور ليظهر هنا.</p></div></div>
 </section>
-<dialog id="randomSearchDialog" class="random-search-dialog">
- <form method="dialog" class="random-search-head"><div><span class="eyebrow">FIND PEOPLE</span><h2>ابحث عن شخص</h2></div><button class="search-close" aria-label="إغلاق">×</button></form>
- <div class="real-search-field"><span>⌕</span><input id="realPeopleSearchInput" type="search" placeholder="اكتب الاسم أو كلمة من النبذة..." autocomplete="off"></div>
- <p id="realSearchStatus" class="real-search-status">اكتب للبحث في الحسابات العامة المتاحة.</p>
- <div id="realSearchResults" class="real-search-results"></div>
-</dialog>
 <section class="view" id="view-discover">
  <div class="page-title"><span class="eyebrow">FIND YOUR PEOPLE</span><h1>اكتشف <em>الأشخاص</em></h1><p>ابحث عن أشخاص جدد وابدأ محادثة باحترام.</p></div>
  <div class="search-bar"><span>⌕</span><input id="peopleSearch" placeholder="ابحث بالاسم أو الاهتمامات" autocomplete="off"><button id="filterToggle">☷ تصفية</button></div>
@@ -48,16 +42,13 @@
  <div class="discovery-toolbar">
   <div class="mode-pills centered"><button class="mode active" data-mode="text">Aa <span>نصية</span></button><button class="mode" data-mode="video">▣ <span>فيديو</span></button></div>
   <button class="primary-btn" id="chatStart">ابدأ الاكتشاف</button>
-  <button class="outline-btn real-search-open" id="openRandomSearch">⌕ بحث عن شخص</button>
+  <div class="search-bar random-inline-search"><span>⌕</span><input id="randomPeopleSearch" type="search" placeholder="ابحث عن الأشخاص المتاحين بالاسم أو النبذة..." autocomplete="off"></div>
   <button class="outline-btn" id="randomCancel" hidden>إيقاف</button>
   <p id="randomStatus" class="random-status" aria-live="polite">ابدأ الاكتشاف لعرض الأشخاص المتاحين.</p>
  </div>
- <section class="waitlist-section unified-people-panel">
-  <div class="waitlist-heading"><div><span class="eyebrow">PEOPLE</span><h2>الأشخاص والانتظار</h2></div><span id="outgoingInviteCount" class="waitlist-count">0 بانتظار الرد</span></div>
-  <div class="unified-rail-label">الأشخاص المتاحون</div>
-  <div id="availablePeopleRail" class="unified-people-rail" aria-label="الأشخاص المتاحون"><div class="waitlist-empty">ابدأ الاكتشاف لعرض الأشخاص.</div></div>
-  <div class="unified-rail-label">الدعوات المرسلة — بانتظار الرد</div>
-  <div id="outgoingRandomInvites" class="unified-people-rail pending-people-rail" aria-label="الدعوات المرسلة"><div class="waitlist-empty">لا توجد دعوات معلقة.</div></div>
+ <section class="waitlist-section outgoing-waitlist">
+  <div class="waitlist-heading"><div><span class="eyebrow">SENT INVITATIONS</span><h2>الدعوات المرسلة</h2></div><span id="outgoingInviteCount" class="waitlist-count">0 دعوات</span></div>
+  <div id="outgoingRandomInvites" class="random-waitlist" aria-label="الدعوات المرسلة"><div class="waitlist-empty">ستظهر هنا الدعوات بانتظار الرد.</div></div>
  </section>
  <section class="discovery-stage">
   <div id="randomWaitlist" class="random-waitlist discovery-card-host" aria-label="اكتشاف الأشخاص"><div class="waitlist-empty">اضغط ابدأ الاكتشاف لعرض أول شخص.</div></div>
