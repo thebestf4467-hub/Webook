@@ -1,30 +1,66 @@
 <!doctype html>
-<html lang="ar" dir="rtl"><head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#10100f"><meta name="description" content="Webook — تعرّف على أشخاص جدد، بمحادثات عفوية وآمنة.">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#030a10"><meta name="description" content="Webook — دردشة عشوائية وتواصل آمن مع أشخاص جدد.">
 <link rel="manifest" href="./manifest.json"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="./css/app.css">
-<title>Webook — لقاءات تبدأ بالصدفة</title></head>
-<body><div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
-<header class="topbar"><a class="brand" href="#" aria-label="Webook"><span class="brand-mark">W</span><span>webook<span class="brand-dot">.</span></span></a>
-<div class="top-actions"><span class="online-indicator"><i></i> مساحة مفتوحة</span><button class="icon-button" id="languageButton" aria-label="تغيير اللغة">ع</button><button class="login-button" id="loginButton">تسجيل الدخول <span>↗</span></button><button class="profile-chip" id="profileChip" hidden></button></div></header>
-<main><section class="hero"><div class="eyebrow"><span class="eyebrow-line"></span> محادثات خارج حدود دائرتك</div>
-<h1>كل لقاء<br><em>حكاية جديدة.</em></h1><p class="hero-copy">مساحة للتعارف والمحادثات العفوية. شخص جديد، فكرة مختلفة، وبداية لا تشبه غيرها.</p>
-<div class="mode-label">اختر طريقة اللقاء</div><div class="mode-switch" role="group" aria-label="نوع المحادثة">
-<button class="mode-option active" data-mode="text" aria-pressed="true"><span class="mode-icon">Aa</span><span><b>محادثة نصية</b><small>ابدأ بالكلمات</small></span><span class="radio-dot"></span></button>
-<button class="mode-option" data-mode="video" aria-pressed="false"><span class="mode-icon video-icon">◉</span><span><b>محادثة فيديو</b><small>وجهاً لوجه</small></span><span class="radio-dot"></span></button></div>
-<button class="start-button" id="startButton"><span class="start-symbol">↗</span><span>ابدأ لقاءً عشوائياً</span><span class="start-arrow">←</span></button>
-<div class="under-start"><span class="secure-mark">✳</span> أنت تتحكم بمن تتحدث معه، ويمكنك المغادرة في أي وقت.</div></section>
-<section class="side-note"><div class="note-number">01 <span>—</span> 03</div><div class="note-rule"></div><p>لا تحتاج إلى مقدمة مثالية.<br><strong>فقط كن على طبيعتك.</strong></p><div class="note-bottom"><span class="note-orbit"></span><span>MEET BEYOND THE EXPECTED</span></div></section></main>
-<footer><span>© 2026 WEBOOK</span><span class="footer-center">لقاءات عفوية، باحترام متبادل.</span><a href="#safety">إرشادات المجتمع ↗</a></footer>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./css/app.css"><title>Webook — تواصل بلا حدود</title>
+</head>
+<body>
+<div class="glow glow-a"></div><div class="glow glow-b"></div>
+<header class="header">
+ <a class="brand" href="#home" aria-label="Webook"><span class="brand-icon">W</span><b>Webook</b></a>
+ <div class="header-tools"><button class="round-btn" id="searchOpen" aria-label="بحث">⌕</button><button class="round-btn" id="notifications" aria-label="الإشعارات">♧</button><button class="avatar mini-avatar" id="profileOpen">W</button><button class="login-trigger" id="loginOpen">تسجيل الدخول</button></div>
+</header>
+<main id="appMain">
+<section class="view active" id="view-home">
+ <div class="stories-wrap"><div class="stories" id="stories"><button class="story add-story" id="addStory"><span>＋</span><small>قصتك</small></button></div></div>
+ <section class="random-hero">
+  <div class="hero-copy"><span class="eyebrow"><i></i> WEBOOK CONNECT</span><h1>لقاء جديد.<br><em>حكاية غير متوقعة.</em></h1><p>تحدث مع أشخاص جدد من حول العالم. محادثة تبدأ بالصدفة وقد تتحول إلى صداقة.</p>
+   <div class="mode-pills"><button class="mode active" data-mode="text">Aa <span>نصية</span></button><button class="mode" data-mode="video">▣ <span>فيديو</span></button></div>
+   <button class="primary-btn" id="startRandom">ابدأ الدردشة العشوائية <span>←</span></button>
+  </div><div class="hero-art"><div class="orb orb-one"></div><div class="orb orb-two"></div><div class="hero-symbol">W<span>✦</span></div><div class="floating-tag">شخص جديد بانتظارك</div></div>
+ </section>
+ <div class="section-head"><div><span class="eyebrow">YOUR COMMUNITY</span><h2>مساحتك الاجتماعية</h2></div><button class="text-link" data-go="discover">اكتشف الأشخاص ←</button></div>
+ <div class="feature-grid">
+  <button class="feature-card" data-go="discover"><span class="feature-icon">⌕</span><b>اكتشف</b><small>تعرّف على أشخاص جدد</small></button>
+  <button class="feature-card" data-go="messages"><span class="feature-icon">☏</span><b>الرسائل</b><small>محادثاتك في مكان واحد</small></button>
+  <button class="feature-card" data-go="profile"><span class="feature-icon">◎</span><b>ملفك الشخصي</b><small>عرّف الآخرين بنفسك</small></button>
+ </div>
+ <div class="section-head feed-head"><div><span class="eyebrow">COMMUNITY FEED</span><h2>آخر النشاطات</h2></div></div>
+ <div class="empty-state"><span>✧</span><b>مجتمعك يبدأ منك</b><p>ستظهر منشوراتك وتحديثات أصدقائك هنا بعد تفعيل النشر الاجتماعي.</p></div>
+</section>
+<section class="view" id="view-discover">
+ <div class="page-title"><span class="eyebrow">FIND YOUR PEOPLE</span><h1>اكتشف <em>الأشخاص</em></h1><p>ابحث عن أشخاص جدد وابدأ محادثة باحترام.</p></div>
+ <div class="search-bar"><span>⌕</span><input id="peopleSearch" placeholder="ابحث بالاسم أو الاهتمامات" autocomplete="off"><button id="filterToggle">☷ تصفية</button></div>
+ <div class="filter-panel" id="filterPanel" hidden><label>نوع التواصل<select id="discoverMode"><option value="all">الكل</option><option value="text">محادثة نصية</option><option value="video">محادثة فيديو</option></select></label><p>لن نعرض حسابات وهمية أو أشخاصاً غير متصلين.</p></div>
+ <div class="people-list" id="peopleList"><div class="empty-state tall"><span>⌕</span><b>اكتشف مجتمع Webook</b><p>سجّل الدخول لعرض الحسابات العامة.</p><button class="outline-btn" id="completeProfile">أكمل ملفك الشخصي</button></div></div>
+</section>
+<section class="view" id="view-chat">
+ <div class="page-title"><span class="eyebrow">WEBOOK CONNECT</span><h1>الدردشة <em>العشوائية</em></h1><p>اختر طريقة التواصل، ثم ابدأ البحث عن شخص متاح.</p></div>
+ <div class="chat-launch"><div class="chat-graphic">⇄</div><h2>شخص جديد، محادثة جديدة</h2><p>لا نعرض لك أشخاصاً وهميين. المطابقة ستبدأ بعد إعداد خدمة الانتظار الآمن.</p><div class="mode-pills centered"><button class="mode active" data-mode="text">Aa <span>نصية</span></button><button class="mode" data-mode="video">▣ <span>فيديو</span></button></div><button class="primary-btn" id="chatStart">ابحث عن شخص الآن <span>←</span></button><small class="muted">يمكنك إنهاء أي لقاء أو الإبلاغ عنه في أي وقت.</small></div>
+</section>
+<section class="view" id="view-messages">
+ <div class="page-title"><span class="eyebrow">STAY CONNECTED</span><h1>رسائلك</h1><p>كل محادثاتك في مكان واحد.</p></div>
+ <div class="section-head"><div><span class="eyebrow">CONNECTIONS</span><h2>طلبات الصداقة الواردة</h2></div><button class="text-link" id="refreshConnections">تحديث</button></div>
+ <div class="people-list" id="incomingRequests"><div class="empty-state"><span>♧</span><b>طلبات الصداقة ستظهر هنا</b><p>عندما يرسل لك أحدهم طلباً، يمكنك قبوله أو رفضه.</p></div></div>
+ <div class="section-head"><div><span class="eyebrow">YOUR PEOPLE</span><h2>الأصدقاء</h2></div></div>
+ <div class="people-list" id="friendsList"><div class="empty-state"><span>◎</span><b>لا توجد صداقات بعد</b><p>اقبل طلبات الصداقة لتظهر هنا.</p></div></div>
+</section>
+<section class="view" id="view-profile">
+ <div class="page-title"><span class="eyebrow">YOUR SPACE</span><h1>ملفك <em>الشخصي</em></h1></div>
+ <div class="profile-panel"><div class="avatar large" id="profileAvatar">W</div><h2 id="profileName">زائر Webook</h2><p id="profileEmail">سجّل الدخول لإدارة ملفك</p><button class="primary-btn compact" id="profileAuth">تسجيل الدخول</button></div>
+ <div class="settings-list"><button id="editProfile">✎ <span>تعديل الملف الشخصي</span><b>←</b></button><button id="privacySettings">◈ <span>الخصوصية والأمان</span><b>←</b></button><button id="blockedUsers">⊘ <span>المستخدمون المحظورون</span><b>←</b></button><button id="reportCenter">⚑ <span>مركز المساعدة والبلاغات</span><b>←</b></button><label class="privacy-toggle"><input type="checkbox" id="discoverableToggle" checked> السماح بظهور ملفي في الاكتشاف</label><button id="signOut" hidden>↪ <span>تسجيل الخروج</span><b>←</b></button></div>
+</section>
+</main>
+<nav class="bottom-nav" aria-label="التنقل الرئيسي">
+ <button class="nav-item active" data-view="home"><span>⌂</span><small>الرئيسية</small></button><button class="nav-item" data-view="discover"><span>⌕</span><small>اكتشف</small></button><button class="nav-item nav-random" data-view="chat"><span>⇄</span><small>عشوائي</small></button><button class="nav-item" data-view="messages"><span>☏</span><small>الرسائل</small></button><button class="nav-item" data-view="profile"><span>◎</span><small>حسابي</small></button>
+</nav>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<dialog id="ageDialog" class="modal"><div class="modal-kicker">BEFORE YOU ENTER</div><div class="modal-symbol">18<span>+</span></div><h2>هذه المساحة للبالغين فقط</h2><p>باستمرارك، تؤكد أن عمرك 18 عاماً أو أكثر، وأنك توافق على احترام الآخرين وإرشادات المجتمع.</p><div class="modal-actions"><button id="confirmAge" class="confirm-button">أؤكد أن عمري 18+</button><button id="cancelAge" class="cancel-button">رجوع</button></div><small>الإقرار العمري لا يُعدّ تحققاً رسمياً من الهوية أو العمر.</small></dialog>
-<dialog id="loginDialog" class="modal login-modal"><button class="close-modal" id="closeLogin" aria-label="إغلاق">×</button><div class="modal-kicker">YOUR NEXT CONNECTION</div><h2 id="authTitle">مرحباً بك في Webook</h2><p id="authIntro">أنشئ حسابك أو سجّل الدخول للمتابعة.</p>
-<div class="auth-tabs"><button class="auth-tab active" data-auth="login">تسجيل الدخول</button><button class="auth-tab" data-auth="signup">إنشاء حساب</button></div>
-<form id="authForm" class="auth-form"><label id="nameField" hidden>الاسم الظاهر<input id="displayName" autocomplete="name" maxlength="40" placeholder="كيف نناديك؟"></label>
-<label>البريد الإلكتروني<input id="email" type="email" autocomplete="email" required placeholder="name@example.com"></label>
-<label>كلمة المرور<input id="password" type="password" autocomplete="current-password" minlength="8" required placeholder="8 أحرف على الأقل"></label>
-<button class="confirm-button" id="authSubmit" type="submit">دخول إلى حسابي</button><p class="auth-error" id="authError" role="alert"></p></form>
-<button class="cancel-button signout-button" id="signOutButton" hidden>تسجيل الخروج</button>
-</dialog>
-<script type="module" src="./js/app.js"></script></body></html>
+<dialog id="authDialog" class="dialog"><button class="dialog-close" data-close="authDialog">×</button><span class="eyebrow">WELCOME TO WEBOOK</span><h2 id="authHeading">أهلاً بك من جديد</h2><p id="authDescription">سجّل الدخول لتكمل رحلتك.</p><div class="auth-tabs"><button class="active" data-auth="login">دخول</button><button data-auth="signup">حساب جديد</button></div><form id="authForm"><label id="nameWrap" hidden>الاسم الظاهر<input id="displayName" maxlength="32" autocomplete="name"></label><label>البريد الإلكتروني<input id="email" type="email" required autocomplete="email"></label><label>كلمة المرور<input id="password" type="password" required minlength="8" autocomplete="current-password"></label><button class="primary-btn full" id="authSubmit">تسجيل الدخول</button><p class="form-error" id="authError"></p></form></dialog>
+<dialog id="ageDialog" class="dialog"><span class="eyebrow">SAFETY FIRST</span><h2>مساحة للبالغين فقط</h2><p>يجب أن يكون عمرك 18 عاماً أو أكثر لاستخدام الدردشة العشوائية. لا تشارك معلوماتك الخاصة مع الغرباء.</p><label class="check-row"><input type="checkbox" id="ageCheck"> أؤكد أن عمري 18 عاماً أو أكثر.</label><button class="primary-btn full" id="ageContinue">متابعة</button><button class="plain-btn" data-close="ageDialog">إلغاء</button><small class="muted">هذا إقرار ذاتي وليس تحققاً رسمياً من العمر.</small></dialog>
+<dialog id="profileDialog" class="dialog"><button class="dialog-close" data-close="profileDialog">×</button><span class="eyebrow">YOUR PROFILE</span><h2>تعديل ملفك</h2><form id="profileForm"><label>الاسم الظاهر<input id="editName" maxlength="32" required></label><label>نبذة قصيرة<textarea id="editBio" maxlength="160" rows="3" placeholder="اكتب شيئاً عن نفسك"></textarea></label><button class="primary-btn full">حفظ التغييرات</button><p class="form-error" id="profileError"></p></form></dialog>
+<dialog id="reportDialog" class="dialog"><button class="dialog-close" data-close="reportDialog">×</button><span class="eyebrow">SAFETY CENTER</span><h2>الإبلاغ عن مستخدم</h2><form id="reportForm"><label>سبب البلاغ<select id="reportReason"><option value="harassment">مضايقة أو إساءة</option><option value="spam">رسائل مزعجة أو احتيال</option><option value="fake">حساب مزيف أو انتحال</option><option value="underage">اشتباه بأن المستخدم دون 18</option><option value="other">سبب آخر</option></select></label><label>تفاصيل إضافية<textarea id="reportDetails" maxlength="500" rows="3"></textarea></label><button class="primary-btn full">إرسال البلاغ</button><p class="form-error" id="reportError"></p></form></dialog>
+<script type="module" src="./js/app.js"></script>
+</body></html>

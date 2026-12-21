@@ -1,131 +1,73 @@
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-import { getFirestore, doc, setDoc, getDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
-
-const firebaseConfig = {
-  apiKey: "AIzaSyDE4KSopK_w6A2_ex7-hP0GrAel5Qx_E7o",
-  authDomain: "webook-c6485.firebaseapp.com",
-  projectId: "webook-c6485",
-  storageBucket: "webook-c6485.firebasestorage.app",
-  messagingSenderId: "571719069521",
-  appId: "1:571719069521:web:499ca4529192160223ad70"
-};
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
-const $ = id => document.getElementById(id);
-const modeButtons = [...document.querySelectorAll(".mode-option")];
-let selectedMode = "text", authMode = "login", toastTimer;
-
-function notify(message) {
-  $("toast").textContent = message;
-  $("toast").classList.add("show");
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => $("toast").classList.remove("show"), 3600);
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,updateProfile,signOut} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+import {getFirestore,doc,setDoc,getDoc,serverTimestamp,collection,query,where,limit,getDocs,addDoc,updateDoc,deleteDoc} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+const config={apiKey:"AIzaSyDE4KSopK_w6A2_ex7-hP0GrAel5Qx_E7o",authDomain:"webook-c6485.firebaseapp.com",projectId:"webook-c6485",storageBucket:"webook-c6485.firebasestorage.app",messagingSenderId:"571719069521",appId:"1:571719069521:web:499ca4529192160223ad70"};
+const app=initializeApp(config),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
+let mode="text",authMode="login",user=null,ageAccepted=false,toastTimer,reportTarget=null,profileData=null;
+function toast(s){$("toast").textContent=s;$("toast").classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").classList.remove("show"),3200)}
+function go(view){document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+view));document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===view));if(view==="discover")loadPeople();if(view==="messages")loadConnections();window.scrollTo({top:0,behavior:"smooth"})}
+document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.view)));
+document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
+document.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>{mode=b.dataset.mode;document.querySelectorAll(".mode").forEach(x=>x.classList.toggle("active",x.dataset.mode===mode))}));
+function openAuth(which="login"){authMode=which;document.querySelectorAll("[data-auth]").forEach(b=>b.classList.toggle("active",b.dataset.auth===which));$("nameWrap").hidden=which!=="signup";$("displayName").required=which==="signup";$("authHeading").textContent=which==="signup"?"أنشئ حسابك في Webook":"أهلاً بك من جديد";$("authDescription").textContent=which==="signup"?"خطوة واحدة لتبدأ التواصل.":"سجّل الدخول لتكمل رحلتك.";$("authSubmit").textContent=which==="signup"?"إنشاء الحساب":"تسجيل الدخول";$("authError").textContent="";$("authDialog").showModal()}
+$("loginOpen").onclick=()=>openAuth();$("profileAuth").onclick=()=>openAuth();$("profileOpen").onclick=()=>go("profile");
+document.querySelectorAll("[data-auth]").forEach(b=>b.onclick=()=>openAuth(b.dataset.auth));
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>$(b.dataset.close).close());
+async function startChat(){go("chat");if(!user){openAuth("signup");toast("أنشئ حساباً أولاً.");return}try{const p=await getDoc(doc(db,"wb_users",user.uid));profileData=p.exists()?p.data():{};if(profileData.ageConfirmed!==true){$("ageDialog").showModal();return}ageAccepted=true;toast("المطابقة العشوائية لم تُفعّل بعد؛ لن نعرض لك أشخاصاً وهميين.")}catch(e){toast("تعذر التحقق من حالة الحساب.")}}
+$("startRandom").onclick=$("chatStart").onclick=startChat;
+$("ageContinue").onclick=async()=>{if(!$("ageCheck").checked){toast("يرجى تأكيد أن عمرك 18 عاماً أو أكثر.");return}try{await updateDoc(doc(db,"wb_users",user.uid),{ageConfirmed:true,updatedAt:serverTimestamp()});await setDoc(doc(db,"public_profiles",user.uid),{uid:user.uid,name:user.displayName||"عضو Webook",bio:profileData?.bio||"",ageConfirmed:true,discoverable:true,status:"active",updatedAt:serverTimestamp()},{merge:true});ageAccepted=true;$("ageDialog").close();toast("تم حفظ إقرار العمر في حسابك.");}catch(e){toast("تعذر حفظ الإقرار. انشر قواعد Firestore الجديدة أولاً.")}};
+$("filterToggle").onclick=()=>$("filterPanel").hidden=!$("filterPanel").hidden;
+$("peopleSearch").addEventListener("input",()=>loadPeople());
+$("completeProfile").onclick=()=>{if(!user){openAuth("signup");return}openProfileEditor()};
+async function openProfileEditor(){if(!user){openAuth();return}const p=await getDoc(doc(db,"wb_users",user.uid));profileData=p.exists()?p.data():{};$("editName").value=user.displayName||"";$("editBio").value=profileData.bio||"";$("profileDialog").showModal()}
+$("editProfile").onclick=openProfileEditor;
+$("profileForm").onsubmit=async e=>{e.preventDefault();if(!user)return;const name=$("editName").value.trim(),bio=$("editBio").value.trim();try{await updateProfile(user,{displayName:name});await setDoc(doc(db,"wb_users",user.uid),{name,bio,updatedAt:serverTimestamp()},{merge:true});if(profileData?.ageConfirmed)await setDoc(doc(db,"public_profiles",user.uid),{uid:user.uid,name,bio,ageConfirmed:true,discoverable:$("discoverableToggle").checked,status:"active",updatedAt:serverTimestamp()},{merge:true});$("profileDialog").close();toast("تم تحديث ملفك الشخصي.");refreshUser(user);if(document.querySelector("#view-discover.active"))loadPeople()}catch(err){$("profileError").textContent=err.message}};
+$("authForm").onsubmit=async e=>{e.preventDefault();$("authSubmit").disabled=true;$("authError").textContent="";try{const email=$("email").value.trim(),password=$("password").value;let c;if(authMode==="signup"){const name=$("displayName").value.trim();if(name.length<2)throw new Error("اكتب اسماً من حرفين على الأقل.");c=await createUserWithEmailAndPassword(auth,email,password);await updateProfile(c.user,{displayName:name});await setDoc(doc(db,"wb_users",c.user.uid),{uid:c.user.uid,name,email:c.user.email,bio:"",ageConfirmed:false,status:"active",createdAt:serverTimestamp()})}else{c=await signInWithEmailAndPassword(auth,email,password);const ref=doc(db,"wb_users",c.user.uid);if(!(await getDoc(ref)).exists())await setDoc(ref,{uid:c.user.uid,name:c.user.displayName||"عضو Webook",email:c.user.email,bio:"",ageConfirmed:false,status:"active",createdAt:serverTimestamp()})}$("authDialog").close();toast("تم تسجيل الدخول بنجاح.");}catch(err){const m={"auth/email-already-in-use":"هذا البريد مسجل مسبقاً.","auth/invalid-credential":"البريد أو كلمة المرور غير صحيحة.","auth/weak-password":"كلمة المرور يجب أن تكون 8 أحرف على الأقل.","auth/network-request-failed":"تحقق من اتصال الإنترنت.","permission-denied":"تعذر حفظ ملفك. تحقق من نشر قواعد Firestore."};$("authError").textContent=m[err.code]||err.message||"حدث خطأ غير متوقع."}finally{$("authSubmit").disabled=false}};
+function refreshUser(u){user=u;$("loginOpen").hidden=!!u;$("profileOpen").textContent=u?(u.displayName||"U").slice(0,1).toUpperCase():"W";$("profileAvatar").textContent=u?(u.displayName||"U").slice(0,1).toUpperCase():"W";$("profileName").textContent=u?.displayName||"عضو Webook";$("profileEmail").textContent=u?.email||"سجّل الدخول لإدارة ملفك";$("profileAuth").hidden=!!u;$("signOut").hidden=!u;if(!u){$("discoverableToggle").checked=false;profileData=null}else getDoc(doc(db,"wb_users",u.uid)).then(async s=>{profileData=s.exists()?s.data():{};const pub=await getDoc(doc(db,"public_profiles",u.uid));$("discoverableToggle").checked=pub.exists()&&pub.data().discoverable===true})}
+onAuthStateChanged(auth,u=>{refreshUser(u);if(u&&document.querySelector("#view-discover.active"))loadPeople()});
+$("signOut").onclick=async()=>{await signOut(auth);toast("تم تسجيل الخروج.")};
+function safe(s=""){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+async function loadPeople(){const box=$("peopleList");if(!box)return;if(!user){box.innerHTML='<div class="empty-state tall"><span>⌕</span><b>سجّل الدخول لاكتشاف الأشخاص</b><p>الحسابات العامة لا تظهر للزوار.</p></div>';return}box.innerHTML='<div class="loading-state">جارٍ تحميل الحسابات…</div>';try{const snap=await getDocs(query(collection(db,"public_profiles"),where("discoverable","==",true),limit(40)));const term=$("peopleSearch").value.trim().toLocaleLowerCase();const blocked=await getDocs(collection(db,"wb_users",user.uid,"blocked"));const blockedIds=new Set(blocked.docs.map(d=>d.id));const people=snap.docs.map(d=>d.data()).filter(p=>p.uid!==user.uid&&!blockedIds.has(p.uid)&&((p.name||"").toLocaleLowerCase().includes(term)||(p.bio||"").toLocaleLowerCase().includes(term)));if(!people.length){box.innerHTML='<div class="empty-state tall"><span>⌕</span><b>لا توجد حسابات مطابقة حالياً</b><p>ادعُ أصدقاءك للانضمام إلى Webook.</p></div>';return}box.innerHTML=people.map(p=>'<article class="person-card"><div class="person-avatar">'+safe((p.name||"W").slice(0,1))+'</div><div class="person-info"><b>'+safe(p.name||"عضو Webook")+'</b><p>'+safe(p.bio||"لم يضف نبذة بعد")+'</p></div><button class="person-action" data-friend="'+safe(p.uid)+'">إضافة</button><button class="person-more" data-report="'+safe(p.uid)+'" aria-label="إبلاغ">⋯</button></article>').join("");box.querySelectorAll("[data-friend]").forEach(b=>b.onclick=()=>sendFriendRequest(b.dataset.friend,b));box.querySelectorAll("[data-report]").forEach(b=>b.onclick=()=>{reportTarget=b.dataset.report;$("reportDialog").showModal()})}catch(e){box.innerHTML='<div class="empty-state"><b>تعذر تحميل الأشخاص</b><p>تأكد من نشر قواعد Firestore المحدثة.</p></div>'}}
+async function loadConnections(){
+ const incoming=$("incomingRequests"),friendsBox=$("friendsList");
+ if(!incoming||!friendsBox)return;
+ if(!user){incoming.innerHTML='<div class="empty-state"><b>سجّل الدخول لعرض طلباتك</b></div>';friendsBox.innerHTML='<div class="empty-state"><b>سجّل الدخول لعرض أصدقائك</b></div>';return}
+ incoming.innerHTML='<div class="loading-state">جارٍ تحميل الطلبات…</div>';
+ friendsBox.innerHTML='<div class="loading-state">جارٍ تحميل الأصدقاء…</div>';
+ try{
+  const [inSnap,outSnap]=await Promise.all([
+   getDocs(query(collection(db,"friend_requests"),where("to","==",user.uid),limit(100))),
+   getDocs(query(collection(db,"friend_requests"),where("from","==",user.uid),limit(100)))
+  ]);
+  const requests=inSnap.docs.filter(d=>d.data().status==="pending");
+  if(!requests.length)incoming.innerHTML='<div class="empty-state"><span>♧</span><b>لا توجد طلبات واردة</b><p>سنضع الطلبات الجديدة هنا.</p></div>';
+  else incoming.innerHTML=requests.map(d=>{const v=d.data();return '<article class="person-card"><div class="person-avatar">W</div><div class="person-info"><b>مستخدم Webook</b><p>يرغب بإضافتك إلى الأصدقاء</p></div><button class="person-action" data-accept="'+safe(d.id)+'">قبول</button><button class="person-more" data-reject="'+safe(d.id)+'" aria-label="رفض">×</button></article>'}).join("");
+  incoming.querySelectorAll("[data-accept]").forEach(b=>b.onclick=()=>respondFriendRequest(b.dataset.accept,"accepted",b));
+  incoming.querySelectorAll("[data-reject]").forEach(b=>b.onclick=()=>respondFriendRequest(b.dataset.reject,"rejected",b));
+  const acceptedIncoming=inSnap.docs.filter(d=>d.data().status==="accepted");
+  const acceptedOutgoing=outSnap.docs.filter(d=>d.data().status==="accepted");
+  const ids=[...new Set([...acceptedIncoming.map(d=>d.data().from),...acceptedOutgoing.map(d=>d.data().to)])];
+  if(!ids.length){friendsBox.innerHTML='<div class="empty-state"><span>◎</span><b>لا توجد صداقات بعد</b><p>عندما تقبل طلباً أو يقبلك شخص، سيظهر هنا.</p></div>';return}
+  const cards=await Promise.all(ids.map(async uid=>{let name="عضو Webook";try{const p=await getDoc(doc(db,"public_profiles",uid));if(p.exists())name=p.data().name||name}catch(_){}return '<article class="person-card"><div class="person-avatar">'+safe(name.slice(0,1))+'</div><div class="person-info"><b>'+safe(name)+'</b><p>صديق في Webook</p></div></article>'}));
+  friendsBox.innerHTML=cards.join("");
+ }catch(e){
+  incoming.innerHTML='<div class="empty-state"><b>تعذر تحميل الطلبات</b><p>تحقق من قواعد Firestore واتصالك.</p></div>';
+  friendsBox.innerHTML='<div class="empty-state"><b>تعذر تحميل الأصدقاء</b></div>';
+ }
 }
-function showAuthError(message) { $("authError").textContent = message; }
-function setAuthMode(mode) {
-  authMode = mode;
-  document.querySelectorAll(".auth-tab").forEach(b => b.classList.toggle("active", b.dataset.auth === mode));
-  $("nameField").hidden = mode !== "signup";
-  $("displayName").required = mode === "signup";
-  $("password").autocomplete = mode === "signup" ? "new-password" : "current-password";
-  $("authSubmit").textContent = mode === "signup" ? "إنشاء حساب" : "دخول إلى حسابي";
-  $("authTitle").textContent = mode === "signup" ? "ابدأ رحلتك في Webook" : "مرحباً بعودتك";
-  $("authIntro").textContent = mode === "signup" ? "أنشئ حساباً لتتمكن من استخدام المنصة." : "سجّل الدخول للمتابعة إلى حسابك.";
-  showAuthError("");
+async function respondFriendRequest(id,status,button){
+ if(!user)return;button.disabled=true;
+ try{await updateDoc(doc(db,"friend_requests",id),{status});toast(status==="accepted"?"تم قبول طلب الصداقة.":"تم رفض طلب الصداقة.");await loadConnections()}
+ catch(e){toast("تعذر تحديث الطلب. تأكد أن القواعد المنشورة تسمح للمستلم بالرد.");button.disabled=false}
 }
-modeButtons.forEach(button => button.addEventListener("click", () => {
-  selectedMode = button.dataset.mode;
-  modeButtons.forEach(item => {
-    const active = item === button;
-    item.classList.toggle("active", active);
-    item.setAttribute("aria-pressed", String(active));
-  });
-}));
-$("startButton").addEventListener("click", () => {
-  if (!auth.currentUser) {
-    $("ageDialog").showModal();
-    return;
-  }
-  $("ageDialog").showModal();
-});
-$("confirmAge").addEventListener("click", () => {
-  $("ageDialog").close();
-  if (!auth.currentUser) {
-    setAuthMode("signup");
-    $("loginDialog").showModal();
-    notify("أنشئ حساباً أولاً حتى نتمكن من إدخالك إلى المطابقة.");
-    return;
-  }
-  notify(selectedMode === "text" ? "تم تأكيد العمر. محرك المطابقة النصية هو المرحلة التالية." : "تم تأكيد العمر. ربط الفيديو هو المرحلة التالية.");
-});
-$("cancelAge").addEventListener("click", () => $("ageDialog").close());
-$("loginButton").addEventListener("click", () => { setAuthMode("login"); $("loginDialog").showModal(); });
-$("closeLogin").addEventListener("click", () => $("loginDialog").close());
-$("languageButton").addEventListener("click", () => notify("ستتوفر الواجهة الإنجليزية في مرحلة تعدد اللغات."));
-document.querySelectorAll(".auth-tab").forEach(b => b.addEventListener("click", () => setAuthMode(b.dataset.auth)));
-
-$("authForm").addEventListener("submit", async event => {
-  event.preventDefault();
-  const email = $("email").value.trim();
-  const password = $("password").value;
-  const name = $("displayName").value.trim();
-  $("authSubmit").disabled = true;
-  $("authSubmit").textContent = "جارٍ الاتصال…";
-  showAuthError("");
-  try {
-    if (authMode === "signup") {
-      if (name.length < 2) throw new Error("اكتب اسماً يتكون من حرفين على الأقل.");
-      const credential = await createUserWithEmailAndPassword(auth, email, password);
-      await updateProfile(credential.user, { displayName: name });
-      await setDoc(doc(db, "wb_users", credential.user.uid), {
-        uid: credential.user.uid, name, email: credential.user.email,
-        ageConfirmed: false, createdAt: serverTimestamp(), status: "active"
-      });
-      $("loginDialog").close();
-      notify("تم إنشاء حسابك بنجاح.");
-    } else {
-      const credential = await signInWithEmailAndPassword(auth, email, password);
-      const profileRef = doc(db, "wb_users", credential.user.uid);
-      const profile = await getDoc(profileRef);
-      if (!profile.exists()) {
-        await setDoc(profileRef, {
-          uid: credential.user.uid, name: credential.user.displayName || "عضو Webook",
-          email: credential.user.email, ageConfirmed: false,
-          createdAt: serverTimestamp(), status: "active"
-        });
-      }
-      $("loginDialog").close();
-      notify("تم تسجيل الدخول بنجاح.");
-    }
-  } catch (error) {
-    const messages = {
-      "auth/email-already-in-use": "هذا البريد مسجل مسبقاً. جرّب تسجيل الدخول.",
-      "auth/invalid-email": "صيغة البريد الإلكتروني غير صحيحة.",
-      "auth/weak-password": "كلمة المرور ضعيفة. استخدم 8 أحرف على الأقل.",
-      "auth/invalid-credential": "البريد أو كلمة المرور غير صحيحة.",
-      "auth/network-request-failed": "تعذر الاتصال. تحقق من الإنترنت وحاول مجدداً.",
-      "permission-denied": "قواعد Firestore لا تسمح بحفظ الملف الشخصي بعد. نحتاج نشر القواعد الجديدة."
-    };
-    showAuthError(messages[error.code] || error.message || "حدث خطأ غير متوقع.");
-  } finally {
-    $("authSubmit").disabled = false;
-    $("authSubmit").textContent = authMode === "signup" ? "إنشاء حساب" : "دخول إلى حسابي";
-  }
-});
-
-$("signOutButton").addEventListener("click", async () => {
-  await signOut(auth);
-  $("loginDialog").close();
-  notify("تم تسجيل الخروج.");
-});
-onAuthStateChanged(auth, user => {
-  $("loginButton").hidden = !!user;
-  $("profileChip").hidden = !user;
-  $("signOutButton").hidden = !user;
-  if (user) $("profileChip").textContent = user.displayName || "حسابي";
-});
-if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
-}
+$("refreshConnections").onclick=loadConnections;
+async function sendFriendRequest(to,button){if(!user)return;button.disabled=true;try{const existing=await getDocs(query(collection(db,"friend_requests"),where("from","==",user.uid),limit(100)));if(existing.docs.some(d=>d.data().to===to&&d.data().status==="pending")){toast("أرسلت طلباً لهذا الشخص مسبقاً.");return}await addDoc(collection(db,"friend_requests"),{from:user.uid,to,status:"pending",createdAt:serverTimestamp()});button.textContent="تم الإرسال";toast("تم إرسال طلب الصداقة.");}catch(e){toast("تعذر إرسال الطلب. تحقق من قواعد Firestore.")}finally{button.disabled=false}}
+$("reportForm").onsubmit=async e=>{e.preventDefault();if(!user||!reportTarget)return;try{await addDoc(collection(db,"reports"),{reporterUid:user.uid,targetUid:reportTarget,reason:$("reportReason").value,details:$("reportDetails").value.trim(),status:"open",createdAt:serverTimestamp()});$("reportDialog").close();$("reportDetails").value="";toast("تم استلام البلاغ. شكراً لمساعدتنا في الحفاظ على المجتمع.");}catch(err){$("reportError").textContent="تعذر إرسال البلاغ. تحقق من قواعد Firestore."}};
+$("discoverableToggle").onchange=async()=>{if(!user){$("discoverableToggle").checked=false;openAuth();return}try{const p=await getDoc(doc(db,"wb_users",user.uid));if(!p.exists()||p.data().ageConfirmed!==true){$("discoverableToggle").checked=false;toast("أكمل إقرار العمر أولاً من بدء الدردشة.");return}await setDoc(doc(db,"public_profiles",user.uid),{uid:user.uid,name:user.displayName||"عضو Webook",bio:p.data().bio||"",ageConfirmed:true,discoverable:$("discoverableToggle").checked,status:"active",updatedAt:serverTimestamp()},{merge:true});toast($("discoverableToggle").checked?"أصبح ملفك ظاهراً في الاكتشاف.":"تم إخفاء ملفك من الاكتشاف.");}catch(e){toast("تعذر تحديث إعداد الخصوصية.")}};
+$("notifications").onclick=()=>toast("الإشعارات الفورية ستُفعّل مع خدمة الرسائل.");
+$("searchOpen").onclick=()=>{go("discover");$("peopleSearch").focus()};
+$("addStory").onclick=()=>toast(user?"نشر القصص قيد التطوير.":"سجّل الدخول أولاً.");
+$("privacySettings").onclick=()=>toast("يمكنك إخفاء ملفك من خيار الخصوصية في حسابك.");
+$("blockedUsers").onclick=()=>toast("إدارة الحظر قيد التطوير.");
+$("reportCenter").onclick=()=>toast("للإبلاغ عن حساب، افتح صفحة اكتشف ثم اضغط ⋯ بجانب الحساب.");
+if("serviceWorker"in navigator&&location.protocol.startsWith("http"))addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
