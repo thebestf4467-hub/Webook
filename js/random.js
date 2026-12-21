@@ -130,3 +130,7 @@ $("chatStart").onclick=startSearch;$("randomCancel").onclick=cancelSearch;$("mat
 $("randomCall").onclick=()=>{if(peerUid)window.startWebookCall?.(peerUid,$("randomPeerName").textContent,true)};
 document.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>{mode=b.dataset.mode;document.querySelectorAll("[data-mode]").forEach(x=>x.classList.toggle("active",x.dataset.mode===mode))}));
 onAuthStateChanged(auth,u=>{me=u;if(!u){cleanupListeners();queueing=false;activeMatch=null;showRoom(false)}});
+
+// Expose safe actions for the in-call overlay.
+window.webookRandomNext=async()=>{if(!activeMatch)return;await leaveMatch();setTimeout(()=>startSearch(),180)};
+window.webookCallSendText=async value=>{if(!activeMatch||!me)throw Error("لا توجد محادثة عشوائية نشطة.");await addDoc(collection(db,"random_matches",activeMatch,"messages"),{senderUid:me.uid,text:String(value).slice(0,1000),createdAt:serverTimestamp()})};
