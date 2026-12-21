@@ -39,7 +39,7 @@
 </section>
 <section class="view" id="view-chat">
  <div class="page-title"><span class="eyebrow">WEBOOK CONNECT</span><h1>الدردشة <em>العشوائية</em></h1><p>اختر طريقة التواصل، ثم ابدأ البحث عن شخص متاح.</p></div>
- <div class="chat-launch"><div class="chat-graphic">⇄</div><h2>شخص جديد، محادثة جديدة</h2><p>لا نعرض لك أشخاصاً وهميين. المطابقة ستبدأ بعد إعداد خدمة الانتظار الآمن.</p><div class="mode-pills centered"><button class="mode active" data-mode="text">Aa <span>نصية</span></button><button class="mode" data-mode="video">▣ <span>فيديو</span></button></div><button class="primary-btn" id="chatStart">ابحث عن شخص الآن <span>←</span></button><small class="muted">يمكنك إنهاء أي لقاء أو الإبلاغ عنه في أي وقت.</small></div>
+ <div class="chat-launch"><div class="chat-graphic">⇄</div><h2>شخص جديد، محادثة جديدة</h2><p>ابحث عن شخص متاح الآن. سنوصلك بمستخدم حقيقي اختار طريقة التواصل نفسها.</p><div class="mode-pills centered"><button class="mode active" data-mode="text">Aa <span>نصية</span></button><button class="mode" data-mode="video">▣ <span>فيديو</span></button></div><button class="primary-btn" id="chatStart">ابحث عن شخص الآن <span>←</span></button><p id="randomStatus" class="random-status" aria-live="polite">جاهز للبحث عن شخص متاح.</p><button class="outline-btn" id="randomCancel" hidden>إلغاء البحث</button><section id="randomRoom" class="random-room" hidden><header><b id="randomPeerName">تم العثور على شخص</b><button id="randomLeave" class="person-more" aria-label="إنهاء">×</button></header><div id="randomMessages" class="random-messages"></div><form id="randomMessageForm" class="random-message-form"><input id="randomMessageInput" maxlength="1000" placeholder="اكتب رسالة..." autocomplete="off" required><button class="primary-btn">إرسال</button></form><div class="random-room-actions"><button id="randomNext" class="outline-btn">شخص آخر</button><button id="randomCall" class="outline-btn" hidden>بدء مكالمة فيديو</button></div></section><small class="muted">يمكنك إنهاء أي لقاء أو الإبلاغ عنه في أي وقت.</small></div>
 </section>
 <section class="view" id="view-messages">
  <div class="page-title"><span class="eyebrow">STAY CONNECTED</span><h1>رسائلك</h1><p>كل محادثاتك في مكان واحد.</p></div>
@@ -66,4 +66,5 @@
 <script type="module" src="./js/app.js"></script>
 <script type="module" src="./js/messaging.js"></script>
 <script type="module" src="./js/calls.js"></script>
+<script type="module" src="./js/random.js"></script>
 </body></html>
