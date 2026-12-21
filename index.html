@@ -188,8 +188,26 @@
   <div class="explore-grid" id="explore-grid"></div>
 </div>
 
-<div id="reels-page" class="page">
-  <div id="reels-list" style="flex:1;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;"></div>
+<div id="random-page" class="page active">
+  <section class="random-shell" dir="rtl">
+    <div class="random-topline"><span class="random-live-dot"></span><span>مساحة تعارف مباشرة</span><span class="random-top-spacer"></span><span class="random-secure"><i class="fas fa-shield-halved"></i> خصوصيتك أولاً</span></div>
+    <div class="random-intro">
+      <div class="random-orbit"><div class="random-orbit-core"><i class="fas fa-comments"></i></div><span class="orbit-dot orbit-one"></span><span class="orbit-dot orbit-two"></span><span class="orbit-dot orbit-three"></span></div>
+      <p class="random-eyebrow">WEBOOK · RANDOM CHAT</p>
+      <h1>محادثة جديدة،<br><span>شخص غير متوقع.</span></h1>
+      <p class="random-description">تعرّف على أشخاص جدد من أماكن مختلفة. محادثة تبدأ بلحظة وتنتهي بذكرى.</p>
+    </div>
+    <div class="random-mode-card">
+      <div class="random-card-heading"><span>اختر طريقة الدردشة</span><small>يمكنك تغييرها لاحقاً</small></div>
+      <div class="random-mode-options">
+        <button class="random-mode selected" id="random-mode-text" type="button" aria-pressed="true" onclick="setRandomMode('text')"><span class="random-mode-icon"><i class="fas fa-message"></i></span><span class="random-mode-copy"><b>دردشة نصية</b><small>ابدأ بالتعارف والكتابة</small></span><i class="fas fa-check-circle random-mode-check"></i></button>
+        <button class="random-mode" id="random-mode-video" type="button" aria-pressed="false" onclick="setRandomMode('video')"><span class="random-mode-icon"><i class="fas fa-video"></i></span><span class="random-mode-copy"><b>دردشة فيديو</b><small>تواصل بالصوت والصورة</small></span><i class="fas fa-circle random-mode-check"></i></button>
+      </div>
+      <button class="random-start" id="random-start-btn" type="button" onclick="beginRandomChat()"><span>ابدأ الدردشة العشوائية</span><i class="fas fa-arrow-left"></i></button>
+      <p class="random-note"><i class="fas fa-lock"></i> لن نعرض بريدك الإلكتروني أو بيانات تسجيل الدخول للطرف الآخر.</p>
+    </div>
+    <div class="random-foot"><span>كل محادثة بداية جديدة</span><span>18+ · كن محترماً</span></div>
+  </section>
 </div>
 
 <div id="messages-page" class="page">
@@ -373,9 +391,9 @@
 <nav id="bnav" style="display:none">
   <button class="bn active" id="bn-feed" onclick="goPage('feed-page')"><i class="fas fa-home"></i><span>الرئيسية</span></button>
   <button class="bn" id="bn-friends" onclick="goPage('friends-page')"><i class="fas fa-user-plus"></i><span>أصدقاء</span></button>
-  <button class="bn bn-center" id="bn-reels" onclick="goPage('reels-page')">
-    <div class="bn-bubble"><i class="fas fa-clapperboard"></i></div>
-    <span style="font-weight:800;font-size:.58rem">ريلز</span>
+  <button class="bn bn-center" id="bn-random" onclick="goPage('random-page')">
+    <div class="bn-bubble"><i class="fas fa-shuffle"></i></div>
+    <span style="font-weight:800;font-size:.58rem">عشوائي</span>
   </button>
   <button class="bn" id="bn-search-nav" onclick="goPage('search-page')"><i class="fas fa-search"></i><span>بحث</span></button>
   <button class="bn" id="bn-profile" onclick="goPage('profile-page')"><i class="fas fa-user"></i><span>حسابي</span></button>
