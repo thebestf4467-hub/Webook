@@ -4,29 +4,32 @@ import {getFirestore,doc,collection,query,where,limit,getDoc,setDoc,updateDoc,ad
 const cfg={apiKey:"AIzaSyDE4KSopK_w6A2_ex7-hP0GrAel5Qx_E7o",authDomain:"webook-c6485.firebaseapp.com",projectId:"webook-c6485",storageBucket:"webook-c6485.firebasestorage.app",messagingSenderId:"571719069521",appId:"1:571719069521:web:499ca4529192160223ad70"};
 const app=getApps().length?getApps()[0]:initializeApp(cfg),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
 let me=null,mode="text",queueStop=null,ownStop=null,inviteStop=null,outgoingStop=null,matchStop=null,msgStop=null,queueing=false,activeMatch=null,peerUid=null,joining=false;
-const skipped=new Set(),outgoingStops=new Map();
+const skipped=new Set(),outgoingStops=new Map();let availablePeople=[],currentPersonIndex=0;
 const esc=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function status(s){$("randomStatus").textContent=s}
 function cleanListeners(){[queueStop,ownStop,inviteStop,outgoingStop,matchStop,msgStop].forEach(f=>{try{f?.()}catch(_){}});queueStop=ownStop=inviteStop=outgoingStop=matchStop=msgStop=null;outgoingStops.forEach(f=>f());outgoingStops.clear()}
 function showRoom(v){$("randomRoom").hidden=!v}
 function renderWaitlist(snap){
- const list=$("randomWaitlist"),people=snap.docs.filter(d=>d.id!==me?.uid&&d.data().mode===mode&&d.data().status==="waiting"&&!skipped.has(d.id));
- $("waitlistCount").textContent=people.length+" متصل";
- if(!people.length){list.innerHTML='<div class="waitlist-empty">لا يوجد أشخاص متاحون الآن. ابقَ في القائمة وسيظهر القادمون هنا.</div>';return}
- list.innerHTML=people.map(d=>{const p=d.data(),name=esc(p.name||"عضو Webook"),initial=esc((p.name||"W").trim().charAt(0));return '<article class="waitlist-card" data-uid="'+esc(d.id)+'"><div class="waitlist-avatar">'+initial+'</div><b>'+name+'</b><small>'+(p.mode==="video"?"متاح للفيديو":"متاح للمحادثة النصية")+'</small><div class="waitlist-actions"><button class="waitlist-invite" data-invite="'+esc(d.id)+'">دعوة</button><button class="waitlist-skip" data-skip="'+esc(d.id)+'">تخطي</button></div></article>'}).join("");
- list.querySelectorAll("[data-invite]").forEach(b=>b.onclick=()=>sendInvite(b.dataset.invite));
- list.querySelectorAll("[data-skip]").forEach(b=>b.onclick=()=>{skipped.add(b.dataset.skip);renderWaitlist(snap)});
+ availablePeople=snap.docs.filter(d=>d.id!==me?.uid&&d.data().mode===mode&&d.data().status==="waiting"&&!skipped.has(d.id));
+ $("waitlistCount").textContent=availablePeople.length+" شخص متاح";
+ if(currentPersonIndex>=availablePeople.length)currentPersonIndex=0;
+ const host=$("randomWaitlist");
+ if(!availablePeople.length){host.innerHTML='<div class="waitlist-empty">لا يوجد أشخاص متاحون حالياً. سنعرض أي شخص ينضم للقائمة هنا.</div>';return}
+ const d=availablePeople[currentPersonIndex],p=d.data(),name=esc(p.name||"عضو Webook"),bio=esc(p.bio||"لم يضف نبذة شخصية بعد"),photo=p.photoURL?'<img class="discovery-photo" src="'+esc(p.photoURL)+'" alt="">':'<div class="discovery-placeholder"><span>●</span><small>WEBOOK</small></div>';
+ const country=esc(p.country||"عضو Webook"),language=esc(p.language||"متاح للدردشة");
+ host.innerHTML='<article class="discovery-person-card"><div class="discovery-photo-wrap">'+photo+'<div class="discovery-shade"></div><div class="discovery-person-info"><h2>'+name+'</h2><p>'+bio+'</p><div class="discovery-meta"><span>'+country+'</span><span>'+language+'</span></div></div></div><div class="discovery-actions"><button class="discovery-skip" id="skipCurrent" aria-label="تخطي">✕</button><button class="discovery-invite" id="inviteCurrent">دعوة <span>➤</span></button><button class="discovery-next" id="nextCurrent" aria-label="الشخص التالي">➜</button></div></article>';
+ $("skipCurrent").onclick=()=>{skipped.add(d.id);currentPersonIndex=0;renderWaitlist(snap)};
+ $("nextCurrent").onclick=()=>{currentPersonIndex=(currentPersonIndex+1)%availablePeople.length;renderWaitlist(snap)};
+ $("inviteCurrent").onclick=async()=>{const b=$("inviteCurrent");b.disabled=true;await sendInvite(d.id);currentPersonIndex=availablePeople.length>1?(currentPersonIndex+1)%availablePeople.length:0;renderWaitlist(snap)};
 }
 function listenOutgoingInvites(){
- outgoingStop=onSnapshot(query(collection(db,"random_invites"),where("sender","==",me.uid),limit(30)),snap=>{
+ outgoingStop=onSnapshot(query(collection(db,"random_invites"),where("sender","==",me.uid),limit(30)),async snap=>{
   const pending=snap.docs.filter(d=>d.data().status==="pending");
   $("outgoingInviteCount").textContent=pending.length+" دعوات";
   const box=$("outgoingRandomInvites");
-  if(!pending.length){box.innerHTML='<div class="waitlist-empty">لا توجد دعوات معلّقة. اختر شخصاً من القائمة وأرسل له دعوة.</div>';return}
-  box.innerHTML=pending.map(d=>{
-   const x=d.data(),label=x.mode==="video"?"دعوة فيديو":"دعوة نصية";
-   return '<article class="waitlist-card pending-invite-card"><div class="waitlist-avatar">…</div><b>دعوة مرسلة</b><small>'+label+' · بانتظار الرد</small><span class="pending-state">بانتظار الرد</span></article>';
-  }).join("");
+  if(!pending.length){box.innerHTML='<div class="waitlist-empty">الدعوات المرسلة ستظهر هنا بانتظار الرد.</div>';return}
+  const cards=await Promise.all(pending.map(async d=>{const x=d.data();let p={};try{const s=await getDoc(doc(db,"public_profiles",x.receiver));if(s.exists())p=s.data()}catch(_){}const name=esc(p.name||"عضو Webook"),photo=p.photoURL?'<img src="'+esc(p.photoURL)+'" alt="">':esc((p.name||"W").slice(0,1));return '<article class="sent-person-chip"><div class="sent-person-avatar">'+photo+'</div><b>'+name+'</b><small>بانتظار الرد…</small></article>'}));
+  box.innerHTML=cards.join("");
  },e=>status("تعذر تحديث الدعوات المرسلة: "+e.message));
 }
 async function startSearch(){
