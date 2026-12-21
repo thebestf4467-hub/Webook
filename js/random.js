@@ -23,7 +23,6 @@ async function renderWaitlist(snap){
  $("waitlistCount").textContent=availablePeople.length+" شخص";
  const rail=$("availablePeopleRail");
  if(rail)rail.innerHTML=availablePeople.length?availablePeople.map(({doc:d,profile:p},i)=>'<button class="match-clean-person" data-person-index="'+i+'" type="button"><span class="match-clean-avatar">'+(p.photoURL?'<img src="'+esc(p.photoURL)+'" alt="">':esc((p.name||"W").slice(0,1)))+'</span><span class="match-clean-person-copy"><b>'+esc(p.name||"عضو Webook")+'</b><small>متاح الآن</small></span><span class="match-clean-person-arrow">↗</span></button>').join(""):'<p class="match-clean-empty">لا يوجد أشخاص متاحون حالياً.</p>';
- rail?.querySelectorAll("[data-person-index]").forEach(btn=>btn.onclick=()=>{currentPersonIndex=Number(btn.dataset.personIndex);renderWaitlist(snap)});
  if(currentPersonIndex>=availablePeople.length)currentPersonIndex=0;
  const host=$("randomWaitlist");
  host.hidden=true;
@@ -67,7 +66,7 @@ async function startSearch(){
   await setDoc(own,{uid:me.uid,name:profileSnap.data().name||me.displayName||"عضو Webook",mode,status:"waiting",createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
   ownStop=onSnapshot(own,s=>{const d=s.data();if(d?.status==="paired"&&d.matchId)joinMatch(d.matchId).catch(e=>status("تعذر فتح اللقاء: "+e.message))},e=>status("تعذر متابعة حالتك: "+e.message));
   queueStop=onSnapshot(query(collection(db,"random_queue"),where("status","==","waiting"),limit(60)),renderWaitlist,e=>status("تعذر تحميل قائمة الانتظار: "+e.message));
- }catch(e){queueing=false;document.querySelector("#view-chat")?.classList.remove("match-searching");$("chatStart").disabled=false;$("randomCancel").hidden=true;status(e.message);console.error(e)}
+ }catch(e){queueing=false;document.querySelector("#view-chat")?.classList.remove("match-searching");$("availablePeopleSection").hidden=true;$("chatStart").disabled=false;$("randomCancel").hidden=true;status(e.message);console.error(e)}
 }
 async function sendInvite(receiver){
  if(!queueing||!me)return;
@@ -137,7 +136,7 @@ async function joinMatch(id){
 async function sendText(e){e.preventDefault();const input=$("randomMessageInput"),value=input.value.trim();if(!value||!activeMatch||!me)return;const btn=$("randomMessageForm").querySelector("button");btn.disabled=true;try{await addDoc(collection(db,"random_matches",activeMatch,"messages"),{senderUid:me.uid,text:value,createdAt:serverTimestamp()});input.value=""}catch(e){status("تعذر إرسال الرسالة: "+e.message)}btn.disabled=false;input.focus()}
 async function leaveMatch(){if(!activeMatch||!me)return;await updateDoc(doc(db,"random_matches",activeMatch),{status:"ended",endedBy:me.uid,endedAt:serverTimestamp()}).catch(()=>{});resetRoom(false)}
 function resetRoom(){document.querySelector("#view-chat")?.classList.remove("match-searching");$("availablePeopleSection").hidden=true;$("randomWaitlist").hidden=true;cleanListeners();activeMatch=null;peerUid=null;queueing=false;joining=false;showRoom(false);$("randomMessages").innerHTML="";$("chatStart").disabled=false;status("انتهى اللقاء. يمكنك دخول قائمة الانتظار مجدداً.")}
-async function cancelSearch(){queueing=false;document.querySelector("#view-chat")?.classList.remove("match-searching");$("randomWaitlist").hidden=true;cleanListeners();await updateDoc(doc(db,"random_queue",me.uid),{status:"left",updatedAt:serverTimestamp()}).catch(()=>{});$("randomCancel").hidden=true;$("chatStart").disabled=false;status("أصبحت غير ظاهر في قائمة الانتظار.");$("waitlistCount").textContent="0 متصل";$("randomWaitlist").innerHTML='<div class="waitlist-empty">أنت خارج قائمة الانتظار.</div>'}
+async function cancelSearch(){queueing=false;document.querySelector("#view-chat")?.classList.remove("match-searching");$("availablePeopleSection").hidden=true;$("randomWaitlist").hidden=true;cleanListeners();await updateDoc(doc(db,"random_queue",me.uid),{status:"left",updatedAt:serverTimestamp()}).catch(()=>{});$("randomCancel").hidden=true;$("chatStart").disabled=false;status("أصبحت غير ظاهر في قائمة الانتظار.");$("waitlistCount").textContent="0 متصل";$("randomWaitlist").innerHTML='<div class="waitlist-empty">أنت خارج قائمة الانتظار.</div>'}
 $("matchFilterToggle")?.addEventListener("click",()=>{const panel=$("matchFilterPanel");if(panel)panel.hidden=!panel.hidden});
 $("matchDiscoverMode")?.addEventListener("change",e=>{if(e.target.value==="text"||e.target.value==="video"){mode=e.target.value;document.querySelectorAll("[data-mode]").forEach(x=>x.classList.toggle("active",x.dataset.mode===mode));if(queueing)status("تم تغيير نوع التواصل. أوقف البحث ثم ابدأه مجدداً لتطبيق الاختيار.")}});
 $("chatStart").onclick=startSearch;
