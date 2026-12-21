@@ -48,7 +48,7 @@ async function loadConnections(){
   const acceptedOutgoing=outSnap.docs.filter(d=>d.data().status==="accepted");
   const ids=[...new Set([...acceptedIncoming.map(d=>d.data().from),...acceptedOutgoing.map(d=>d.data().to)])];
   if(!ids.length){friendsBox.innerHTML='<div class="empty-state"><span>◎</span><b>لا توجد صداقات بعد</b><p>عندما تقبل طلباً أو يقبلك شخص، سيظهر هنا.</p></div>';return}
-  const cards=await Promise.all(ids.map(async uid=>{let name="عضو Webook";try{const p=await getDoc(doc(db,"public_profiles",uid));if(p.exists())name=p.data().name||name}catch(_){}return '<article class="person-card"><div class="person-avatar">'+safe(name.slice(0,1))+'</div><div class="person-info"><b>'+safe(name)+'</b><p>صديق في Webook</p></div></article>'}));
+  const cards=await Promise.all(ids.map(async uid=>{let name="عضو Webook";try{const p=await getDoc(doc(db,"public_profiles",uid));if(p.exists())name=p.data().name||name}catch(_){}return '<article class="person-card"><div class="person-avatar">'+safe(name.slice(0,1))+'</div><div class="person-info"><b>'+safe(name)+'</b><p>صديق في Webook</p></div><button class="person-action" data-chat-peer="'+safe(uid)+'" data-chat-name="'+safe(name)+'">مراسلة</button></article>'}));
   friendsBox.innerHTML=cards.join("");
  }catch(e){
   incoming.innerHTML='<div class="empty-state"><b>تعذر تحميل الطلبات</b><p>تحقق من قواعد Firestore واتصالك.</p></div>';
