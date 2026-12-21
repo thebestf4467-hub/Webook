@@ -2,11 +2,13 @@
 
 // Webook Service Worker — Ice Cyan Edition
 // Cache version updated so installed clients replace the previous shell.
-const CACHE = 'webook-ice-v2';
+const CACHE = 'webook-ice-v3';
 const ASSETS = [
   '/Webook/',
   '/Webook/index.html',
-  '/Webook/manifest.json'
+  '/Webook/manifest.json',
+  '/Webook/css/app.css',
+  '/Webook/js/app.js'
 ];
 
 // Install: cache the application shell. Do not fail installation if an
