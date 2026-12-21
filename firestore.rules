@@ -22,7 +22,10 @@ service cloud.firestore {
         && request.resource.data.name.size() >= 2
         && request.resource.data.bio is string
         && request.resource.data.bio.size() <= 160
-        && request.resource.data.ageConfirmed == true;
+        && request.resource.data.ageConfirmed == resource.data.ageConfirmed
+          || (owner(uid)
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','bio','updatedAt','ageConfirmed'])
+            && request.resource.data.ageConfirmed == true);
       allow delete: if false;
 
       match /blocked/{targetUid} {
