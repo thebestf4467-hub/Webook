@@ -292,3 +292,12 @@
 #view-chat .match-clean-person:active{transform:scale(.99)}
 
 #view-chat.match-searching .match-clean-footnote{display:none!important}
+
+/* Rebuilt matching flow: one queue, one selectable people list, no legacy invite panels */
+#view-chat .match-clean-invites,
+#view-chat .match-clean-selected{display:none!important}
+#view-chat .match-clean-people[hidden]{display:none!important}
+#view-chat .match-clean-people-list{display:grid;gap:10px}
+#view-chat .match-clean-person{width:100%;text-align:right;display:flex;align-items:center;gap:12px}
+#view-chat .match-clean-person-copy{display:flex;flex-direction:column;flex:1;min-width:0}
+#view-chat .match-clean-person-arrow{white-space:nowrap}
