@@ -55,7 +55,7 @@ function listenOutgoingInvites(){
 async function startSearch(){
  if(!me){status("سجّل الدخول أولاً.");$("loginOpen")?.click();return}
  if(queueing||activeMatch)return;
- queueing=true;skipped.clear();invitedPeople.clear();currentPersonIndex=0;document.querySelector("#view-chat")?.classList.add("match-searching");$("randomWaitlist").hidden=true;$("chatStart").disabled=true;$("randomCancel").hidden=false;
+ queueing=true;skipped.clear();invitedPeople.clear();currentPersonIndex=0;document.querySelector("#view-chat")?.classList.add("match-searching");$("availablePeopleSection").hidden=false;$("randomWaitlist").hidden=true;$("chatStart").disabled=true;$("randomCancel").hidden=false;
  status("أنت الآن في قائمة الانتظار. اختر شخصاً وأرسل له دعوة.");
  try{
   const profileSnap=await getDoc(doc(db,"public_profiles",me.uid));
@@ -136,7 +136,7 @@ async function joinMatch(id){
 }
 async function sendText(e){e.preventDefault();const input=$("randomMessageInput"),value=input.value.trim();if(!value||!activeMatch||!me)return;const btn=$("randomMessageForm").querySelector("button");btn.disabled=true;try{await addDoc(collection(db,"random_matches",activeMatch,"messages"),{senderUid:me.uid,text:value,createdAt:serverTimestamp()});input.value=""}catch(e){status("تعذر إرسال الرسالة: "+e.message)}btn.disabled=false;input.focus()}
 async function leaveMatch(){if(!activeMatch||!me)return;await updateDoc(doc(db,"random_matches",activeMatch),{status:"ended",endedBy:me.uid,endedAt:serverTimestamp()}).catch(()=>{});resetRoom(false)}
-function resetRoom(){document.querySelector("#view-chat")?.classList.remove("match-searching");$("randomWaitlist").hidden=true;cleanListeners();activeMatch=null;peerUid=null;queueing=false;joining=false;showRoom(false);$("randomMessages").innerHTML="";$("chatStart").disabled=false;status("انتهى اللقاء. يمكنك دخول قائمة الانتظار مجدداً.")}
+function resetRoom(){document.querySelector("#view-chat")?.classList.remove("match-searching");$("availablePeopleSection").hidden=true;$("randomWaitlist").hidden=true;cleanListeners();activeMatch=null;peerUid=null;queueing=false;joining=false;showRoom(false);$("randomMessages").innerHTML="";$("chatStart").disabled=false;status("انتهى اللقاء. يمكنك دخول قائمة الانتظار مجدداً.")}
 async function cancelSearch(){queueing=false;document.querySelector("#view-chat")?.classList.remove("match-searching");$("randomWaitlist").hidden=true;cleanListeners();await updateDoc(doc(db,"random_queue",me.uid),{status:"left",updatedAt:serverTimestamp()}).catch(()=>{});$("randomCancel").hidden=true;$("chatStart").disabled=false;status("أصبحت غير ظاهر في قائمة الانتظار.");$("waitlistCount").textContent="0 متصل";$("randomWaitlist").innerHTML='<div class="waitlist-empty">أنت خارج قائمة الانتظار.</div>'}
 $("matchFilterToggle")?.addEventListener("click",()=>{const panel=$("matchFilterPanel");if(panel)panel.hidden=!panel.hidden});
 $("matchDiscoverMode")?.addEventListener("change",e=>{if(e.target.value==="text"||e.target.value==="video"){mode=e.target.value;document.querySelectorAll("[data-mode]").forEach(x=>x.classList.toggle("active",x.dataset.mode===mode));if(queueing)status("تم تغيير نوع التواصل. أوقف البحث ثم ابدأه مجدداً لتطبيق الاختيار.")}});
@@ -145,6 +145,6 @@ $("chatStart").onclick=startSearch;
 $("randomCancel").onclick=cancelSearch;$("randomLeave").onclick=leaveMatch;$("randomNext").onclick=leaveMatch;$("randomMessageForm").onsubmit=sendText;
 $("randomCall").onclick=()=>{if(peerUid)window.startWebookCall?.(peerUid,$("randomPeerName").textContent,true)};
 document.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>{mode=b.dataset.mode;document.querySelectorAll("[data-mode]").forEach(x=>x.classList.toggle("active",x.dataset.mode===mode));if(queueing)status("غيّرت نوع التواصل. أوقف الظهور ثم ادخل مجدداً لتحديث القائمة.")}));
-onAuthStateChanged(auth,u=>{me=u;cleanListeners();if(!u){queueing=false;activeMatch=null;document.querySelector("#view-chat")?.classList.remove("match-searching");showRoom(false);return}listenInvites();listenOutgoingInvites()});
+onAuthStateChanged(auth,u=>{me=u;cleanListeners();if(!u){queueing=false;activeMatch=null;document.querySelector("#view-chat")?.classList.remove("match-searching");$("availablePeopleSection").hidden=true;showRoom(false);return}listenInvites();listenOutgoingInvites()});
 window.webookRandomNext=leaveMatch;
 window.webookCallSendText=async value=>{if(!activeMatch||!me)throw Error("لا توجد محادثة عشوائية نشطة.");await addDoc(collection(db,"random_matches",activeMatch,"messages"),{senderUid:me.uid,text:String(value).slice(0,1000),createdAt:serverTimestamp()})};
