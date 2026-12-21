@@ -32,7 +32,7 @@ service cloud.firestore {
     }
 
     match /public_profiles/{uid} {
-      allow read: if signedIn() && resource.data.discoverable == true && resource.data.status == 'active';
+      allow read: if signedIn() && resource.data.discoverable == true;
       allow create: if owner(uid)
         && request.resource.data.uid == uid
         && request.resource.data.ageConfirmed == true
