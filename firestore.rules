@@ -8,7 +8,7 @@ service cloud.firestore {
       allow create: if isOwner(uid)
         && request.resource.data.uid == uid
         && request.resource.data.email == request.auth.token.email
-        && request.resource.data.keys().hasOnly(['uid','name','email','ageConfirmed','createdAt','status'])
+        && request.resource.data.keys().hasOnly(['uid','name','email','bio','ageConfirmed','createdAt','status'])
         && request.resource.data.name is string
         && request.resource.data.name.size() >= 2
         && request.resource.data.ageConfirmed == false
@@ -17,12 +17,16 @@ service cloud.firestore {
       allow update: if isOwner(uid)
         && request.resource.data.uid == resource.data.uid
         && request.resource.data.email == resource.data.email
-        && request.resource.data.keys().hasOnly(['uid','name','email','ageConfirmed','createdAt','status']);
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','bio','updatedAt'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 2
+        && request.resource.data.bio is string
+        && request.resource.data.bio.size() <= 160;
       allow delete: if false;
     }
 
-    // Queue, matches and messages will be enabled only with the finalized
-    // matching design and rules. No broad authenticated-user access.
+    // Social content, presence, queues, matches and messages remain denied
+    // until their dedicated data model and least-privilege rules are deployed.
     match /{document=**} {
       allow read, write: if false;
     }
