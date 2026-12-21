@@ -5,7 +5,7 @@ import {getFirestore,collection,doc,addDoc,setDoc,getDoc,updateDoc,onSnapshot,qu
 const cfg={apiKey:"AIzaSyDE4KSopK_w6A2_ex7-hP0GrAel5Qx_E7o",authDomain:"webook-c6485.firebaseapp.com",projectId:"webook-c6485",storageBucket:"webook-c6485.firebasestorage.app",messagingSenderId:"571719069521",appId:"1:571719069521:web:499ca4529192160223ad70"};
 const app=getApps().length?getApps()[0]:initializeApp(cfg),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
 
-let me=null,pc=null,local=null,remote=null,current=null,unsubs=[],incomingStop=null;
+let me=null,pc=null,local=null,remote=null,current=null,unsubs=[],incomingStop=null,pendingIce=[];
 const seen=new Set();
 const rtcConfig={iceServers:[
  {urls:["stun:stun.l.google.com:19302","stun:stun1.l.google.com:19302"]}
@@ -15,7 +15,7 @@ function panel(){
  if($("callPanel"))return;
  const el=document.createElement("section");
  el.id="callPanel";el.className="call-panel";el.hidden=true;
- el.innerHTML='<header><b id="callTitle">اتصال Webook</b><button id="callClose" type="button">×</button></header><div class="call-videos"><video id="remoteVideo" autoplay playsinline></video><video id="localVideo" autoplay muted playsinline></video></div><p id="callStatus">جارٍ الاتصال…</p><div class="call-actions"><button id="callMute" type="button">كتم الصوت</button><button id="callCamera" type="button">إيقاف الكاميرا</button><button id="callEnd" type="button">إنهاء</button><button id="callAccept" type="button" hidden disabled>قبول الاتصال</button><button id="callReject" type="button" hidden>رفض</button></div>';
+ el.innerHTML='<video id="remoteVideo" class="call-remote" autoplay playsinline></video><div class="call-shade"></div><header class="call-top"><b id="callTitle">اتصال Webook</b><button id="callClose" type="button" aria-label="إغلاق">×</button></header><video id="localVideo" class="call-local" autoplay muted playsinline></video><p id="callStatus" class="call-status">جارٍ الاتصال…</p><div class="call-actions"><button id="callMute" type="button">كتم الصوت</button><button id="callCamera" type="button">إيقاف الكاميرا</button><button id="callEnd" type="button">إنهاء</button><button id="callAccept" type="button" hidden disabled>قبول الاتصال</button><button id="callReject" type="button" hidden>رفض</button></div>';
  document.body.appendChild(el);
  $("callClose").onclick=endCall;
  $("callEnd").onclick=()=>finish("ended");
@@ -24,7 +24,6 @@ function panel(){
  $("callMute").onclick=()=>{const t=local?.getAudioTracks()[0];if(t)t.enabled=!t.enabled;$("callMute").textContent=t?.enabled?"كتم الصوت":"تشغيل الصوت"};
  $("callCamera").onclick=()=>{const t=local?.getVideoTracks()[0];if(t)t.enabled=!t.enabled;$("callCamera").textContent=t?.enabled?"إيقاف الكاميرا":"تشغيل الكاميرا"};
 }
-
 function watch(ref,fn){
  unsubs.push(onSnapshot(ref,fn,e=>{$("callStatus").textContent="تعذر الاتصال: "+e.message}));
 }
@@ -32,13 +31,27 @@ async function media(video){
  if(!navigator.mediaDevices?.getUserMedia)throw Error("يلزم HTTPS ومتصفح يدعم الكاميرا والميكروفون.");
  return navigator.mediaDevices.getUserMedia({audio:true,video:video?{facingMode:"user"}:false});
 }
+async function flushIce(){
+ if(!pc?.remoteDescription)return;
+ const items=pendingIce.splice(0);
+ for(const candidate of items){
+  try{await pc.addIceCandidate(new RTCIceCandidate(candidate))}
+  catch(err){console.warn("Queued ICE candidate failed",err)}
+ }
+}
 function peer(id,caller){
  pc=new RTCPeerConnection(rtcConfig);
  remote=new MediaStream();
- $("remoteVideo").srcObject=remote;
- pc.ontrack=e=>{
-  if(e.streams?.[0])e.streams[0].getTracks().forEach(t=>{if(!remote.getTracks().some(x=>x.id===t.id))remote.addTrack(t)});
-  else if(!remote.getTracks().some(t=>t.id===e.track.id))remote.addTrack(e.track);
+ const rv=$("remoteVideo");
+ rv.srcObject=remote;rv.autoplay=true;rv.playsInline=true;rv.muted=false;
+ pc.ontrack=async e=>{
+  if(e.streams?.[0]){
+   const stream=e.streams[0];
+   stream.getTracks().forEach(t=>{if(!remote.getTracks().some(x=>x.id===t.id))remote.addTrack(t)});
+  }else if(!remote.getTracks().some(t=>t.id===e.track.id))remote.addTrack(e.track);
+  rv.srcObject=remote;
+  try{await rv.play()}catch(err){console.warn("Remote video autoplay pending user gesture",err)}
+  $("callStatus").textContent="وصلت وسائط الطرف الآخر";
  };
  pc.onicecandidate=async e=>{
   if(!e.candidate)return;
@@ -47,20 +60,23 @@ function peer(id,caller){
  };
  pc.onconnectionstatechange=()=>{
   const state=pc?.connectionState;
-  $("callStatus").textContent=state==="connected"?"تم الاتصال بنجاح":state==="failed"?"تعذر ربط الشبكة. قد تحتاج المكالمة إلى خادم TURN.":state==="disconnected"?"انقطع الاتصال مؤقتاً، جارٍ إعادة المحاولة…":"حالة الاتصال: "+state;
+  if(state==="connected")$("callStatus").textContent="تم الاتصال بنجاح";
+  else if(state==="failed")$("callStatus").textContent="فشل ربط الشبكة. يلزم خادم TURN لبعض الشبكات.";
+  else if(state==="disconnected")$("callStatus").textContent="انقطع الاتصال مؤقتاً…";
  };
  local?.getTracks().forEach(t=>pc.addTrack(t,local));
 }
 function listenCandidates(id,side){
  const stop=onSnapshot(collection(db,"calls",id,side),snap=>{
   snap.docChanges().forEach(change=>{
-   if(change.type!=="added"||!pc?.remoteDescription)return;
-   pc.addIceCandidate(new RTCIceCandidate(change.doc.data())).catch(err=>console.warn("ICE candidate",err));
+   if(change.type!=="added")return;
+   const candidate=change.doc.data();
+   if(!pc?.remoteDescription)pendingIce.push(candidate);
+   else pc.addIceCandidate(new RTCIceCandidate(candidate)).catch(err=>console.warn("ICE candidate",err));
   });
  },err=>{$("callStatus").textContent="تعذر استقبال بيانات الشبكة: "+err.message});
  unsubs.push(stop);
 }
-
 async function startCall(uid,name,video=false){
  if(!me){$("loginOpen")?.click();return}
  if(!uid||uid===me.uid||current)return;
@@ -90,7 +106,7 @@ async function startCall(uid,name,video=false){
     setTimeout(endCall,900);return;
    }
    if(data.answer&&!pc?.currentRemoteDescription){
-    try{await pc.setRemoteDescription(new RTCSessionDescription(data.answer));listenCandidates(ref.id,"calleeCandidates")}
+    try{await pc.setRemoteDescription(new RTCSessionDescription(data.answer));await flushIce();listenCandidates(ref.id,"calleeCandidates")}
     catch(err){$("callStatus").textContent="تعذر تثبيت الاتصال: "+err.message}
    }
   });
@@ -107,6 +123,7 @@ async function acceptCall(){
   $("localVideo").srcObject=local;
   peer(call.id,false);
   await pc.setRemoteDescription(new RTCSessionDescription(call.offer));
+  await flushIce();
   listenCandidates(call.id,"callerCandidates");
   const answer=await pc.createAnswer();
   await pc.setLocalDescription(answer);
@@ -130,7 +147,7 @@ async function finish(status){
  endCall();
 }
 function endCall(){
- unsubs.forEach(stop=>stop());unsubs=[];
+ unsubs.forEach(stop=>stop());unsubs=[];pendingIce=[];
  pc?.close();pc=null;
  local?.getTracks().forEach(t=>t.stop());local=null;
  if($("remoteVideo"))$("remoteVideo").srcObject=null;
