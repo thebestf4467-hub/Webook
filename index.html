@@ -46,8 +46,12 @@
   <button class="outline-btn" id="randomCancel" hidden>إيقاف</button>
   <p id="randomStatus" class="random-status" aria-live="polite">ابدأ الاكتشاف لعرض الأشخاص المتاحين.</p>
  </div>
- <section class="waitlist-section outgoing-waitlist"><div class="waitlist-heading"><div><span class="eyebrow">SENT INVITATIONS</span><h2>بانتظار ردهم</h2></div><span id="outgoingInviteCount" class="waitlist-count">0 دعوات</span></div>
-  <div id="outgoingRandomInvites" class="random-waitlist" aria-label="الدعوات المرسلة"><div class="waitlist-empty">الدعوات التي ترسلها ستظهر هنا.</div></div>
+ <section class="waitlist-section unified-people-panel">
+  <div class="waitlist-heading"><div><span class="eyebrow">PEOPLE</span><h2>الأشخاص والانتظار</h2></div><span id="outgoingInviteCount" class="waitlist-count">0 بانتظار الرد</span></div>
+  <div class="unified-rail-label">الأشخاص المتاحون</div>
+  <div id="availablePeopleRail" class="unified-people-rail" aria-label="الأشخاص المتاحون"><div class="waitlist-empty">ابدأ الاكتشاف لعرض الأشخاص.</div></div>
+  <div class="unified-rail-label">الدعوات المرسلة — بانتظار الرد</div>
+  <div id="outgoingRandomInvites" class="unified-people-rail pending-people-rail" aria-label="الدعوات المرسلة"><div class="waitlist-empty">لا توجد دعوات معلقة.</div></div>
  </section>
  <section class="discovery-stage">
   <div id="randomWaitlist" class="random-waitlist discovery-card-host" aria-label="اكتشاف الأشخاص"><div class="waitlist-empty">اضغط ابدأ الاكتشاف لعرض أول شخص.</div></div>
