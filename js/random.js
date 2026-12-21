@@ -3,11 +3,11 @@ import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.
 import {getFirestore,doc,collection,query,where,limit,getDoc,setDoc,updateDoc,addDoc,onSnapshot,runTransaction,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 const cfg={apiKey:"AIzaSyDE4KSopK_w6A2_ex7-hP0GrAel5Qx_E7o",authDomain:"webook-c6485.firebaseapp.com",projectId:"webook-c6485",storageBucket:"webook-c6485.firebasestorage.app",messagingSenderId:"571719069521",appId:"1:571719069521:web:499ca4529192160223ad70"};
 const app=getApps().length?getApps()[0]:initializeApp(cfg),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
-let me=null,mode="text",queueStop=null,ownStop=null,inviteStop=null,matchStop=null,msgStop=null,queueing=false,activeMatch=null,peerUid=null,joining=false;
+let me=null,mode="text",queueStop=null,ownStop=null,inviteStop=null,outgoingStop=null,matchStop=null,msgStop=null,queueing=false,activeMatch=null,peerUid=null,joining=false;
 const skipped=new Set(),outgoingStops=new Map();
 const esc=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function status(s){$("randomStatus").textContent=s}
-function cleanListeners(){[queueStop,ownStop,inviteStop,matchStop,msgStop].forEach(f=>{try{f?.()}catch(_){}});queueStop=ownStop=inviteStop=matchStop=msgStop=null;outgoingStops.forEach(f=>f());outgoingStops.clear()}
+function cleanListeners(){[queueStop,ownStop,inviteStop,outgoingStop,matchStop,msgStop].forEach(f=>{try{f?.()}catch(_){}});queueStop=ownStop=inviteStop=outgoingStop=matchStop=msgStop=null;outgoingStops.forEach(f=>f());outgoingStops.clear()}
 function showRoom(v){$("randomRoom").hidden=!v}
 function renderWaitlist(snap){
  const list=$("randomWaitlist"),people=snap.docs.filter(d=>d.id!==me?.uid&&d.data().mode===mode&&d.data().status==="waiting"&&!skipped.has(d.id));
@@ -16,6 +16,18 @@ function renderWaitlist(snap){
  list.innerHTML=people.map(d=>{const p=d.data(),name=esc(p.name||"عضو Webook"),initial=esc((p.name||"W").trim().charAt(0));return '<article class="waitlist-card" data-uid="'+esc(d.id)+'"><div class="waitlist-avatar">'+initial+'</div><b>'+name+'</b><small>'+(p.mode==="video"?"متاح للفيديو":"متاح للمحادثة النصية")+'</small><div class="waitlist-actions"><button class="waitlist-invite" data-invite="'+esc(d.id)+'">دعوة</button><button class="waitlist-skip" data-skip="'+esc(d.id)+'">تخطي</button></div></article>'}).join("");
  list.querySelectorAll("[data-invite]").forEach(b=>b.onclick=()=>sendInvite(b.dataset.invite));
  list.querySelectorAll("[data-skip]").forEach(b=>b.onclick=()=>{skipped.add(b.dataset.skip);renderWaitlist(snap)});
+}
+function listenOutgoingInvites(){
+ outgoingStop=onSnapshot(query(collection(db,"random_invites"),where("sender","==",me.uid),limit(30)),snap=>{
+  const pending=snap.docs.filter(d=>d.data().status==="pending");
+  $("outgoingInviteCount").textContent=pending.length+" دعوات";
+  const box=$("outgoingRandomInvites");
+  if(!pending.length){box.innerHTML='<div class="waitlist-empty">لا توجد دعوات معلّقة. اختر شخصاً من القائمة وأرسل له دعوة.</div>';return}
+  box.innerHTML=pending.map(d=>{
+   const x=d.data(),label=x.mode==="video"?"دعوة فيديو":"دعوة نصية";
+   return '<article class="waitlist-card pending-invite-card"><div class="waitlist-avatar">…</div><b>دعوة مرسلة</b><small>'+label+' · بانتظار الرد</small><span class="pending-state">بانتظار الرد</span></article>';
+  }).join("");
+ },e=>status("تعذر تحديث الدعوات المرسلة: "+e.message));
 }
 async function startSearch(){
  if(!me){status("سجّل الدخول أولاً.");$("loginOpen")?.click();return}
@@ -40,7 +52,7 @@ async function sendInvite(receiver){
   const existing=await getDoc(doc(db,"random_queue",receiver));
   if(!existing.exists()||existing.data().status!=="waiting"||existing.data().mode!==mode)throw Error("هذا الشخص لم يعد متاحاً.");
   const ref=await addDoc(collection(db,"random_invites"),{sender:me.uid,receiver,mode,status:"pending",createdAt:serverTimestamp()});
-  status("أرسلنا الدعوة. بانتظار رد الطرف الآخر.");
+  status("تم إرسال الدعوة. ستبقى بالأعلى حتى يرد الطرف الآخر.");
   const stop=onSnapshot(ref,s=>{const d=s.data();if(!d)return;if(d.status==="accepted"&&d.matchId){stop();outgoingStops.delete(ref.id);joinMatch(d.matchId)}else if(["rejected","cancelled"].includes(d.status)){stop();outgoingStops.delete(ref.id);status("لم يتم قبول الدعوة.")}});
   outgoingStops.set(ref.id,stop);
  }catch(e){status("تعذر إرسال الدعوة: "+e.message)}
@@ -104,6 +116,6 @@ async function cancelSearch(){queueing=false;cleanListeners();await updateDoc(do
 $("chatStart").onclick=startSearch;$("randomCancel").onclick=cancelSearch;$("randomLeave").onclick=leaveMatch;$("randomNext").onclick=leaveMatch;$("randomMessageForm").onsubmit=sendText;
 $("randomCall").onclick=()=>{if(peerUid)window.startWebookCall?.(peerUid,$("randomPeerName").textContent,true)};
 document.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>{mode=b.dataset.mode;document.querySelectorAll("[data-mode]").forEach(x=>x.classList.toggle("active",x.dataset.mode===mode));if(queueing)status("غيّرت نوع التواصل. أوقف الظهور ثم ادخل مجدداً لتحديث القائمة.")}));
-onAuthStateChanged(auth,u=>{me=u;cleanListeners();if(!u){queueing=false;activeMatch=null;showRoom(false);return}listenInvites()});
+onAuthStateChanged(auth,u=>{me=u;cleanListeners();if(!u){queueing=false;activeMatch=null;showRoom(false);return}listenInvites();listenOutgoingInvites()});
 window.webookRandomNext=leaveMatch;
 window.webookCallSendText=async value=>{if(!activeMatch||!me)throw Error("لا توجد محادثة عشوائية نشطة.");await addDoc(collection(db,"random_matches",activeMatch,"messages"),{senderUid:me.uid,text:String(value).slice(0,1000),createdAt:serverTimestamp()})};
