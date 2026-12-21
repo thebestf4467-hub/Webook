@@ -1,62 +1,87 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function signedIn() { return request.auth != null; }
-    function owner(uid) { return signedIn() && request.auth.uid == uid; }
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function owner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
     function notBlocked(a, b) {
       return !exists(/databases/$(database)/documents/wb_users/$(a)/blocked/$(b))
         && !exists(/databases/$(database)/documents/wb_users/$(b)/blocked/$(a));
+    }
+
+    function activeAdultProfile(uid) {
+      return exists(/databases/$(database)/documents/public_profiles/$(uid))
+        && get(/databases/$(database)/documents/public_profiles/$(uid)).data.ageConfirmed == true
+        && get(/databases/$(database)/documents/public_profiles/$(uid)).data.status == 'active';
     }
 
     match /wb_users/{uid} {
       allow create: if owner(uid)
         && request.resource.data.uid == uid
         && request.resource.data.email == request.auth.token.email
-        && request.resource.data.keys().hasOnly(['uid','name','email','bio','ageConfirmed','createdAt','status'])
+        && request.resource.data.keys().hasOnly([
+          'uid', 'name', 'email', 'bio', 'ageConfirmed', 'createdAt', 'status'
+        ])
         && request.resource.data.name is string
         && request.resource.data.name.size() >= 2
         && request.resource.data.ageConfirmed is bool
         && request.resource.data.status == 'active';
+
       allow read: if owner(uid);
+
       allow update: if owner(uid)
         && request.resource.data.uid == resource.data.uid
         && request.resource.data.email == resource.data.email
         && request.resource.data.diff(resource.data).affectedKeys()
-          .hasOnly(['name','bio','updatedAt','ageConfirmed'])
+          .hasOnly(['name', 'bio', 'updatedAt', 'ageConfirmed'])
         && request.resource.data.name is string
         && request.resource.data.name.size() >= 2
         && request.resource.data.bio is string
         && request.resource.data.bio.size() <= 160
         && request.resource.data.ageConfirmed is bool;
+
       allow delete: if false;
 
       match /blocked/{targetUid} {
         allow read: if owner(uid);
-        allow create: if owner(uid) && targetUid != uid
+        allow create: if owner(uid)
+          && targetUid != uid
           && request.resource.data.uid == targetUid
-          && request.resource.data.keys().hasOnly(['uid','createdAt']);
+          && request.resource.data.keys().hasOnly(['uid', 'createdAt']);
         allow delete: if owner(uid) && targetUid != uid;
         allow update: if false;
       }
     }
 
     match /public_profiles/{uid} {
-      allow read: if owner(uid) || (signedIn() && resource.data.discoverable == true);
+      allow read: if owner(uid)
+        || (signedIn() && resource.data.discoverable == true);
+
       allow create: if owner(uid)
         && request.resource.data.uid == uid
         && request.resource.data.ageConfirmed == true
         && request.resource.data.discoverable is bool
         && request.resource.data.status == 'active'
-        && request.resource.data.keys().hasOnly(['uid','name','bio','ageConfirmed','discoverable','status','updatedAt']);
+        && request.resource.data.keys().hasOnly([
+          'uid', 'name', 'bio', 'ageConfirmed', 'discoverable', 'status', 'updatedAt'
+        ]);
+
       allow update: if owner(uid)
         && request.resource.data.uid == resource.data.uid
         && request.resource.data.ageConfirmed == true
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','bio','discoverable','updatedAt'])
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['name', 'bio', 'discoverable', 'updatedAt'])
         && request.resource.data.name is string
         && request.resource.data.name.size() >= 2
         && request.resource.data.bio is string
         && request.resource.data.bio.size() <= 160
         && request.resource.data.discoverable is bool;
+
       allow delete: if owner(uid);
     }
 
@@ -65,52 +90,136 @@ service cloud.firestore {
         && request.resource.data.from == request.auth.uid
         && request.resource.data.to is string
         && request.resource.data.to != request.auth.uid
-        && exists(/databases/$(database)/documents/public_profiles/$(request.resource.data.to))
-        && get(/databases/$(database)/documents/public_profiles/$(request.resource.data.to)).data.ageConfirmed == true
-        && get(/databases/$(database)/documents/public_profiles/$(request.resource.data.to)).data.status == 'active'
+        && activeAdultProfile(request.resource.data.to)
+        && get(/databases/$(database)/documents/public_profiles/$(request.resource.data.to)).data.discoverable == true
         && notBlocked(request.auth.uid, request.resource.data.to)
         && request.resource.data.status == 'pending'
-        && request.resource.data.keys().hasOnly(['from','to','status','createdAt']);
+        && request.resource.data.keys().hasOnly(['from', 'to', 'status', 'createdAt']);
+
       allow read: if signedIn()
-        && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
+        && (resource.data.from == request.auth.uid
+          || resource.data.to == request.auth.uid);
+
       allow update: if signedIn()
         && resource.data.to == request.auth.uid
         && resource.data.status == 'pending'
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
-        && request.resource.data.status in ['accepted','rejected'];
+        && request.resource.data.status in ['accepted', 'rejected'];
+
       allow delete: if signedIn() && resource.data.from == request.auth.uid;
     }
 
-    // WebRTC call signaling
+    match /conversations/{conversationId} {
+      function otherFrom(data) {
+        return data.participants[0] == request.auth.uid
+          ? data.participants[1] : data.participants[0];
+      }
+
+      function conversationAllowed() {
+        let c = get(/databases/$(database)/documents/conversations/$(conversationId)).data;
+        let other = c.participants[0] == request.auth.uid
+          ? c.participants[1] : c.participants[0];
+        return signedIn()
+          && request.auth.uid in c.participants
+          && notBlocked(request.auth.uid, other);
+      }
+
+      allow create: if signedIn()
+        && request.resource.data.participants is list
+        && request.resource.data.participants.size() == 2
+        && request.resource.data.participants[0] is string
+        && request.resource.data.participants[1] is string
+        && request.resource.data.participants[0] != request.resource.data.participants[1]
+        && request.auth.uid in request.resource.data.participants
+        && activeAdultProfile(otherFrom(request.resource.data))
+        && notBlocked(request.auth.uid, otherFrom(request.resource.data))
+        && request.resource.data.keys().hasOnly([
+          'participants', 'createdAt', 'updatedAt', 'lastMessage', 'lastSender'
+        ]);
+
+      allow read: if signedIn()
+        && request.auth.uid in resource.data.participants;
+
+      allow update: if signedIn()
+        && request.auth.uid in resource.data.participants
+        && notBlocked(
+          request.auth.uid,
+          resource.data.participants[0] == request.auth.uid
+            ? resource.data.participants[1] : resource.data.participants[0]
+        )
+        && request.resource.data.participants == resource.data.participants
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['lastMessage', 'lastSender', 'updatedAt'])
+        && request.resource.data.lastSender == request.auth.uid
+        && request.resource.data.lastMessage is string
+        && request.resource.data.lastMessage.size() <= 120;
+
+      allow delete: if false;
+
+      match /messages/{messageId} {
+        allow read: if conversationAllowed();
+
+        allow create: if conversationAllowed()
+          && request.resource.data.senderUid == request.auth.uid
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 2000
+          && request.resource.data.keys().hasOnly(['senderUid', 'text', 'createdAt']);
+
+        allow update, delete: if false;
+      }
+    }
+
     match /calls/{callId} {
       allow create: if signedIn()
         && request.resource.data.caller == request.auth.uid
         && request.resource.data.callee is string
         && request.resource.data.callee != request.auth.uid
         && request.resource.data.status == 'ringing'
-        && request.resource.data.type in ['audio','video']
-        && exists(/databases/$(database)/documents/public_profiles/$(request.resource.data.callee))
-        && get(/databases/$(database)/documents/public_profiles/$(request.resource.data.callee)).data.ageConfirmed == true
-        && get(/databases/$(database)/documents/public_profiles/$(request.resource.data.callee)).data.status == 'active'
+        && request.resource.data.type in ['audio', 'video']
+        && activeAdultProfile(request.resource.data.callee)
         && notBlocked(request.auth.uid, request.resource.data.callee)
-        && request.resource.data.keys().hasOnly(['caller','callee','callerName','calleeName','type','status','createdAt']);
+        && request.resource.data.keys().hasOnly([
+          'caller', 'callee', 'callerName', 'calleeName', 'type', 'status', 'createdAt'
+        ]);
+
       allow read: if signedIn()
         && (request.auth.uid == resource.data.caller
-            || request.auth.uid == resource.data.callee);
+          || request.auth.uid == resource.data.callee);
+
       allow update: if signedIn()
-        && request.auth.uid in [resource.data.caller,resource.data.callee]
-        && notBlocked(resource.data.caller,resource.data.callee)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['offer','answer','status'])
+        && (request.auth.uid == resource.data.caller
+          || request.auth.uid == resource.data.callee)
+        && notBlocked(resource.data.caller, resource.data.callee)
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['offer', 'answer', 'status'])
         && (
-          (request.auth.uid == resource.data.caller && !('offer' in resource.data) && request.resource.data.offer is map)
-          || (request.auth.uid == resource.data.callee && resource.data.status == 'ringing' && request.resource.data.status in ['active','rejected','ended'] && (!('answer' in request.resource.data) || request.resource.data.answer is map))
-          || (request.auth.uid in [resource.data.caller,resource.data.callee] && request.resource.data.status == 'ended')
+          (request.auth.uid == resource.data.caller
+            && !('offer' in resource.data)
+            && request.resource.data.offer is map)
+          ||
+          (request.auth.uid == resource.data.callee
+            && resource.data.status == 'ringing'
+            && request.resource.data.status in ['active', 'rejected', 'ended']
+            && (!('answer' in request.resource.data)
+              || request.resource.data.answer is map))
+          ||
+          ((request.auth.uid == resource.data.caller
+              || request.auth.uid == resource.data.callee)
+            && request.resource.data.status == 'ended')
         );
+
       allow delete: if false;
+
       match /{candidateCollection}/{candidateId} {
-        allow read, create: if signedIn()
-          && candidateCollection in ['callerCandidates','calleeCandidates']
-          && request.auth.uid in [get(/databases/$(database)/documents/calls/$(callId)).data.caller,get(/databases/$(database)/documents/calls/$(callId)).data.callee];
+        function callParticipant() {
+          let c = get(/databases/$(database)/documents/calls/$(callId)).data;
+          return signedIn()
+            && (request.auth.uid == c.caller || request.auth.uid == c.callee);
+        }
+
+        allow read, create: if callParticipant()
+          && candidateCollection in ['callerCandidates', 'calleeCandidates'];
         allow update, delete: if false;
       }
     }
@@ -120,26 +229,62 @@ service cloud.firestore {
         && request.resource.data.reporterUid == request.auth.uid
         && request.resource.data.targetUid is string
         && request.resource.data.targetUid != request.auth.uid
-        && request.resource.data.reason in ['harassment','spam','fake','underage','other']
+        && request.resource.data.reason in ['harassment', 'spam', 'fake', 'underage', 'other']
         && request.resource.data.details is string
         && request.resource.data.details.size() <= 500
         && request.resource.data.status == 'open'
-        && request.resource.data.keys().hasOnly(['reporterUid','targetUid','reason','details','status','createdAt']);
+        && request.resource.data.keys().hasOnly([
+          'reporterUid', 'targetUid', 'reason', 'details', 'status', 'createdAt'
+        ]);
       allow read, update, delete: if false;
     }
 
+    match /random_queue/{uid} {
+      allow create: if owner(uid)
+        && request.resource.data.uid == uid
+        && request.resource.data.name is string
+        && request.resource.data.mode in ['text', 'video']
+        && request.resource.data.status == 'waiting'
+        && request.resource.data.keys().hasOnly([
+          'uid', 'name', 'mode', 'status', 'createdAt', 'updatedAt'
+        ]);
 
-    match /conversations/{conversationId} {
-      function otherFrom(data) {
-        return data.participants[0] == request.auth.uid ? data.participants[1] : data.participants[0];
-      }
-      function conversationAllowed() {
-        let c = get(/databases/$(database)/documents/conversations/$(conversationId)).data;
-        let other = c.participants[0] == request.auth.uid ? c.participants[1] : c.participants[0];
-        return signedIn()
-          && request.auth.uid in c.participants
-          && notBlocked(request.auth.uid, other);
-      }
+      allow read: if owner(uid)
+        || (signedIn() && resource.data.status == 'waiting');
+
+      allow update: if (
+        owner(uid)
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.name is string
+        && request.resource.data.mode in ['text', 'video']
+        && request.resource.data.status in ['waiting', 'paired', 'left']
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly([
+            'uid', 'name', 'mode', 'status', 'updatedAt',
+            'createdAt', 'matchId', 'matchedBy'
+          ])
+      ) || (
+        signedIn()
+        && request.auth.uid != uid
+        && resource.data.status == 'waiting'
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.mode == resource.data.mode
+        && request.resource.data.status == 'paired'
+        && request.resource.data.matchedBy == request.auth.uid
+        && request.resource.data.matchId is string
+        && existsAfter(/databases/$(database)/documents/random_queue/$(request.auth.uid))
+        && getAfter(/databases/$(database)/documents/random_queue/$(request.auth.uid)).data.status == 'paired'
+        && getAfter(/databases/$(database)/documents/random_queue/$(request.auth.uid)).data.mode == resource.data.mode
+        && getAfter(/databases/$(database)/documents/random_queue/$(request.auth.uid)).data.matchId == request.resource.data.matchId
+        && getAfter(/databases/$(database)/documents/random_queue/$(request.auth.uid)).data.matchedBy == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['status', 'matchedBy', 'matchId', 'updatedAt'])
+      );
+
+      allow delete: if owner(uid);
+    }
+
+    match /random_matches/{matchId} {
       allow create: if signedIn()
         && request.resource.data.participants is list
         && request.resource.data.participants.size() == 2
@@ -147,108 +292,36 @@ service cloud.firestore {
         && request.resource.data.participants[1] is string
         && request.resource.data.participants[0] != request.resource.data.participants[1]
         && request.auth.uid in request.resource.data.participants
-        && exists(/databases/$(database)/documents/public_profiles/$(otherFrom(request.resource.data)))
-        && get(/databases/$(database)/documents/public_profiles/$(otherFrom(request.resource.data))).data.ageConfirmed == true
-        && get(/databases/$(database)/documents/public_profiles/$(otherFrom(request.resource.data))).data.status == 'active'
-        && notBlocked(request.auth.uid, otherFrom(request.resource.data))
-        && request.resource.data.keys().hasOnly(['participants','createdAt','updatedAt','lastMessage','lastSender']);
-      allow read: if signedIn() && request.auth.uid in resource.data.participants;
-      allow update: if signedIn()
-        && request.auth.uid in resource.data.participants
-        && notBlocked(request.auth.uid, resource.data.participants[0] == request.auth.uid ? resource.data.participants[1] : resource.data.participants[0])
-        && request.resource.data.participants == resource.data.participants
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastMessage','lastSender','updatedAt'])
-        && request.resource.data.lastSender == request.auth.uid
-        && request.resource.data.lastMessage is string
-        && request.resource.data.lastMessage.size() <= 120;
-      allow delete: if false;
-      match /messages/{messageId} {
-        function participant() {
-          return conversationAllowed();
-        }
-        allow read: if participant();
-        allow create: if participant()
-          && request.resource.data.senderUid == request.auth.uid
-          && request.resource.data.text is string
-          && request.resource.data.text.size() > 0
-          && request.resource.data.text.size() <= 2000
-          && request.resource.data.keys().hasOnly(['senderUid','text','createdAt']);
-        allow update, delete: if false;
-      }
-    }
-
-
-    // RANDOM MATCHMAKING QUEUE
-    match /random_queue/{uid} {
-      // A user may create only their own waiting queue entry.
-      allow create: if owner(uid)
-        && request.resource.data.uid == uid
-        && request.resource.data.name is string
-        && request.resource.data.mode in ['text','video']
-        && request.resource.data.status == 'waiting'
-        && request.resource.data.keys().hasOnly(['uid','name','mode','status','createdAt','updatedAt']);
-
-      // Users may read their own entry. Matchmakers may discover waiting entries only.
-      allow read: if owner(uid)
-        || (signedIn() && resource.data.status == 'waiting');
-
-      // The owner may change only their own queue state.
-      allow update: if (
-          owner(uid)
-          && request.resource.data.uid == resource.data.uid
-          && request.resource.data.name is string
-          && request.resource.data.mode in ['text','video']
-          && request.resource.data.status in ['waiting','paired','left']
-          && request.resource.data.diff(resource.data).affectedKeys()
-            .hasOnly(['uid','name','mode','status','updatedAt','createdAt','matchId','matchedBy'])
-        ) || (
-          // Another user may claim this entry only while both users are waiting
-          // and the claiming user's own queue entry exists in the same mode.
-          signedIn()
-          && request.auth.uid != uid
-          && resource.data.status == 'waiting'
-          && exists(/databases/$(database)/documents/random_queue/$(request.auth.uid))
-          && getAfter(/databases/$(database)/documents/random_queue/$(request.auth.uid)).data.status == 'paired'
-          && getAfter(/databases/$(database)/documents/random_queue/$(request.auth.uid)).data.mode == resource.data.mode
-          && getAfter(/databases/$(database)/documents/random_queue/$(request.auth.uid)).data.matchedBy == request.auth.uid
-          && getAfter(/databases/$(database)/documents/random_queue/$(request.auth.uid)).data.matchId is string
-          && request.resource.data.uid == resource.data.uid
-          && request.resource.data.status == 'paired'
-          && request.resource.data.matchedBy == request.auth.uid
-          && request.resource.data.matchId == getAfter(/databases/$(database)/documents/random_queue/$(request.auth.uid)).data.matchId
-          && request.resource.data.diff(resource.data).affectedKeys()
-            .hasOnly(['status','matchedBy','matchId','updatedAt'])
-        );
-
-      allow delete: if owner(uid);
-    }
-
-    // RANDOM MATCH SESSIONS
-    match /random_matches/{matchId} {
-      allow create: if signedIn()
-        && request.resource.data.participants is list
-        && request.resource.data.participants.size() == 2
-        && request.auth.uid in request.resource.data.participants
-        && request.resource.data.participants[0] != request.resource.data.participants[1]
-        && request.resource.data.mode in ['text','video']
+        && request.resource.data.mode in ['text', 'video']
         && request.resource.data.status == 'active'
         && request.resource.data.createdBy == request.auth.uid
+        && notBlocked(
+          request.resource.data.participants[0],
+          request.resource.data.participants[1]
+        )
+        && existsAfter(/databases/$(database)/documents/random_queue/$(request.resource.data.participants[0]))
+        && existsAfter(/databases/$(database)/documents/random_queue/$(request.resource.data.participants[1]))
         && getAfter(/databases/$(database)/documents/random_queue/$(request.resource.data.participants[0])).data.status == 'paired'
         && getAfter(/databases/$(database)/documents/random_queue/$(request.resource.data.participants[1])).data.status == 'paired'
         && getAfter(/databases/$(database)/documents/random_queue/$(request.resource.data.participants[0])).data.matchId == matchId
         && getAfter(/databases/$(database)/documents/random_queue/$(request.resource.data.participants[1])).data.matchId == matchId
         && getAfter(/databases/$(database)/documents/random_queue/$(request.resource.data.participants[0])).data.mode == request.resource.data.mode
         && getAfter(/databases/$(database)/documents/random_queue/$(request.resource.data.participants[1])).data.mode == request.resource.data.mode
-        && notBlocked(request.resource.data.participants[0], request.resource.data.participants[1])
-        && request.resource.data.keys().hasOnly(['participants','mode','status','createdBy','createdAt']);
+        && request.resource.data.keys().hasOnly([
+          'participants', 'mode', 'status', 'createdBy', 'createdAt'
+        ]);
+
       allow read: if signedIn()
         && request.auth.uid in resource.data.participants;
+
       allow update: if signedIn()
         && request.auth.uid in resource.data.participants
         && request.resource.data.participants == resource.data.participants
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','endedBy','endedAt'])
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['status', 'endedBy', 'endedAt'])
         && request.resource.data.status == 'ended'
         && request.resource.data.endedBy == request.auth.uid;
+
       allow delete: if false;
 
       match /messages/{messageId} {
@@ -259,13 +332,16 @@ service cloud.firestore {
             && m.status == 'active'
             && notBlocked(m.participants[0], m.participants[1]);
         }
+
         allow read: if matchParticipant();
+
         allow create: if matchParticipant()
           && request.resource.data.senderUid == request.auth.uid
           && request.resource.data.text is string
           && request.resource.data.text.size() > 0
           && request.resource.data.text.size() <= 1000
-          && request.resource.data.keys().hasOnly(['senderUid','text','createdAt']);
+          && request.resource.data.keys().hasOnly(['senderUid', 'text', 'createdAt']);
+
         allow update, delete: if false;
       }
     }
