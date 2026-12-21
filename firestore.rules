@@ -137,8 +137,13 @@ service cloud.firestore {
           'participants', 'createdAt', 'updatedAt', 'lastMessage', 'lastSender'
         ]);
 
+      // Permit an authenticated user to check whether a deterministic
+      // conversation document exists. Existing conversations remain participant-only.
       allow read: if signedIn()
-        && request.auth.uid in resource.data.participants;
+        && (
+          !exists(/databases/$(database)/documents/conversations/$(conversationId))
+          || request.auth.uid in resource.data.participants
+        );
 
       allow update: if signedIn()
         && request.auth.uid in resource.data.participants
@@ -240,33 +245,26 @@ service cloud.firestore {
     }
 
     match /random_queue/{uid} {
-      // A signed-in user can manage only their own queue document.
-      // Keep this rule independent from stale legacy fields in older queue entries.
-      function validOwnQueueEntry() {
-        return request.resource.data.uid == uid
-          && request.resource.data.mode in ['text', 'video']
-          && request.resource.data.status in ['waiting', 'paired', 'left']
-          && request.resource.data.name is string;
-      }
-
+      // Each user may create and manage only their own queue record.
+      // The document path binds the permission to the authenticated UID.
       allow create: if owner(uid)
-        && validOwnQueueEntry()
+        && request.resource.data.uid == uid
+        && request.resource.data.mode in ['text', 'video']
         && request.resource.data.status == 'waiting';
 
       allow read: if owner(uid)
         || (signedIn() && resource.data.status == 'waiting');
 
-      // The queue owner can safely restart, update, or cancel their own search.
       allow update: if (
-        owner(uid) && validOwnQueueEntry()
+        owner(uid)
+        && request.resource.data.uid == uid
+        && request.resource.data.mode in ['text', 'video']
+        && request.resource.data.status in ['waiting', 'paired', 'left']
       ) || (
-        // A second user may pair this waiting record only in the same
-        // atomic transaction that pairs their own record with the same match id.
         signedIn()
         && request.auth.uid != uid
         && resource.data.status == 'waiting'
         && request.resource.data.uid == resource.data.uid
-        && request.resource.data.name == resource.data.name
         && request.resource.data.mode == resource.data.mode
         && request.resource.data.status == 'paired'
         && request.resource.data.matchedBy == request.auth.uid
