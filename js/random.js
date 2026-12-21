@@ -3,7 +3,7 @@ import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.
 import {getFirestore,doc,collection,query,where,limit,getDocs,getDoc,setDoc,updateDoc,addDoc,onSnapshot,runTransaction,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 const cfg={apiKey:"AIzaSyDE4KSopK_w6A2_ex7-hP0GrAel5Qx_E7o",authDomain:"webook-c6485.firebaseapp.com",projectId:"webook-c6485",storageBucket:"webook-c6485.firebasestorage.app",messagingSenderId:"571719069521",appId:"1:571719069521:web:499ca4529192160223ad70"};
 const app=getApps().length?getApps()[0]:initializeApp(cfg),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
-let me=null,mode="text",queueStop=null,ownStop=null,matchStop=null,msgStop=null,queueing=false,activeMatch=null,peerUid=null,attempting=false;
+let me=null,mode="text",queueStop=null,ownStop=null,matchStop=null,msgStop=null,queueing=false,activeMatch=null,peerUid=null,attempting=false,joining=false;
 const esc=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function status(s){$("randomStatus").textContent=s}
 function cleanupListeners(){[queueStop,ownStop,matchStop,msgStop].forEach(f=>{try{f?.()}catch(_){}});queueStop=ownStop=matchStop=msgStop=null}
@@ -19,7 +19,7 @@ async function startSearch(){
  queueing=true;$("chatStart").disabled=true;$("randomCancel").hidden=false;status("نبحث عن شخص اختار "+(mode==="video"?"الفيديو":"المحادثة النصية")+"…");
  const ownRef=doc(db,"random_queue",me.uid);
  try{
-  await setDoc(ownRef,{uid:me.uid,name:me.displayName||profile.data().name||"عضو Webook",mode,status:"waiting",createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
+  await setDoc(ownRef,{uid:me.uid,name:me.displayName||profile.data().name||"عضو Webook",mode,status:"waiting",createdAt:serverTimestamp(),updatedAt:serverTimestamp()},{merge:true});
   ownStop=onSnapshot(ownRef,s=>{const d=s.data();if(d?.status==="paired"&&d.matchId&&!activeMatch)joinMatch(d.matchId)},e=>status("تعذر متابعة البحث: "+e.message));
   queueStop=onSnapshot(query(collection(db,"random_queue"),where("status","==","waiting"),limit(40)),snap=>{if(!queueing||attempting)return;const candidate=snap.docs.find(d=>d.id!==me.uid&&d.data().mode===mode&&d.data().status==="waiting");if(candidate)claim(candidate.id).catch(e=>console.warn("match attempt",e))},e=>status("تعذر البحث عن مستخدمين: "+e.message));
  }catch(e){queueing=false;$("chatStart").disabled=false;$("randomCancel").hidden=true;status("تعذر بدء البحث: "+e.message)}
@@ -33,10 +33,8 @@ async function claim(otherUid){
    if(!mine.exists()||!other.exists())return false;
    const a=mine.data(),b=other.data();
    if(a.status!=="waiting"||b.status!=="waiting"||a.mode!==mode||b.mode!==mode||b.uid===me.uid)return false;
-   const blocked=await getDoc(doc(db,"wb_users",me.uid,"blocked",otherUid));
-   if(blocked.exists())return false;
-   const id=matchRef.id;
-   tx.update(ownRef,{status:"paired",matchId:id,matchedBy:otherUid,updatedAt:serverTimestamp()});
+      const id=matchRef.id;
+   tx.update(ownRef,{status:"paired",matchId:id,matchedBy:me.uid,updatedAt:serverTimestamp()});
    tx.update(otherRef,{status:"paired",matchId:id,matchedBy:me.uid,updatedAt:serverTimestamp()});
    tx.set(matchRef,{participants:[me.uid,otherUid],mode,status:"active",createdBy:me.uid,createdAt:serverTimestamp()});
    return id;
@@ -46,10 +44,10 @@ async function claim(otherUid){
  finally{attempting=false}
 }
 async function joinMatch(id){
- if(activeMatch||!me)return;
+ if(activeMatch||joining||!me)return;joining=true;
  const ref=doc(db,"random_matches",id),snap=await getDoc(ref);
- if(!snap.exists()||!snap.data().participants.includes(me.uid))return;
- activeMatch=id;queueing=false;peerUid=snap.data().participants.find(x=>x!==me.uid);
+ if(!snap.exists()||!snap.data().participants.includes(me.uid)){joining=false;return;}
+ activeMatch=id;joining=false;queueing=false;peerUid=snap.data().participants.find(x=>x!==me.uid);
  cleanupListeners();showRoom(true);$("chatStart").disabled=false;
  const peer=await getDoc(doc(db,"public_profiles",peerUid));
  const peerName=peer.exists()?peer.data().name||"شخص جديد":"شخص جديد";
@@ -78,7 +76,7 @@ async function leaveMatch(){
  resetRoom(true)
 }
 function resetRoom(reopen){
- cleanupListeners();activeMatch=null;peerUid=null;queueing=false;attempting=false;showRoom(false);$("chatStart").disabled=false;$("randomMessages").innerHTML="";status("انتهت المطابقة. يمكنك البحث عن شخص آخر.");
+ cleanupListeners();activeMatch=null;peerUid=null;queueing=false;attempting=false;joining=false;showRoom(false);$("chatStart").disabled=false;$("randomMessages").innerHTML="";status("انتهت المطابقة. يمكنك البحث عن شخص آخر.");
  if(reopen&&me)startSearch()
 }
 async function cancelSearch(){
