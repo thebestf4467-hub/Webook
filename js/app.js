@@ -3,7 +3,7 @@ import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmai
 import {getFirestore,doc,setDoc,getDoc,serverTimestamp,collection,query,where,limit,getDocs,addDoc,updateDoc,deleteDoc} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 const config={apiKey:"AIzaSyDE4KSopK_w6A2_ex7-hP0GrAel5Qx_E7o",authDomain:"webook-c6485.firebaseapp.com",projectId:"webook-c6485",storageBucket:"webook-c6485.firebasestorage.app",messagingSenderId:"571719069521",appId:"1:571719069521:web:499ca4529192160223ad70"};
 const app=initializeApp(config),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
-let mode="text",authMode="login",user=null,ageAccepted=sessionStorage.getItem("wb_age_ok")==="1",toastTimer,reportTarget=null,profileData=null;
+let mode="text",authMode="login",user=null,ageAccepted=false,toastTimer,reportTarget=null,profileData=null;
 function toast(s){$("toast").textContent=s;$("toast").classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").classList.remove("show"),3200)}
 function go(view){document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+view));document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===view));if(view==="discover")loadPeople();window.scrollTo({top:0,behavior:"smooth"})}
 document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.view)));
@@ -13,9 +13,9 @@ function openAuth(which="login"){authMode=which;document.querySelectorAll("[data
 $("loginOpen").onclick=()=>openAuth();$("profileAuth").onclick=()=>openAuth();$("profileOpen").onclick=()=>go("profile");
 document.querySelectorAll("[data-auth]").forEach(b=>b.onclick=()=>openAuth(b.dataset.auth));
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>$(b.dataset.close).close());
-async function startChat(){go("chat");if(!user){openAuth("signup");toast("أنشئ حساباً أولاً.");return}if(!ageAccepted){$("ageDialog").showModal();return}toast("المطابقة العشوائية لم تُفعّل بعد؛ لن نعرض لك أشخاصاً وهميين.")}
+async function startChat(){go("chat");if(!user){openAuth("signup");toast("أنشئ حساباً أولاً.");return}try{const p=await getDoc(doc(db,"wb_users",user.uid));profileData=p.exists()?p.data():{};if(profileData.ageConfirmed!==true){$("ageDialog").showModal();return}ageAccepted=true;toast("المطابقة العشوائية لم تُفعّل بعد؛ لن نعرض لك أشخاصاً وهميين.")}catch(e){toast("تعذر التحقق من حالة الحساب.")}}
 $("startRandom").onclick=$("chatStart").onclick=startChat;
-$("ageContinue").onclick=async()=>{if(!$("ageCheck").checked){toast("يرجى تأكيد أن عمرك 18 عاماً أو أكثر.");return}try{await updateDoc(doc(db,"wb_users",user.uid),{ageConfirmed:true,updatedAt:serverTimestamp()});await setDoc(doc(db,"public_profiles",user.uid),{uid:user.uid,name:user.displayName||"عضو Webook",bio:profileData?.bio||"",ageConfirmed:true,discoverable:true,status:"active",updatedAt:serverTimestamp()},{merge:true});ageAccepted=true;sessionStorage.setItem("wb_age_ok","1");$("ageDialog").close();toast("تم حفظ إقرار العمر في حسابك.");}catch(e){toast("تعذر حفظ الإقرار. انشر قواعد Firestore الجديدة أولاً.")}};
+$("ageContinue").onclick=async()=>{if(!$("ageCheck").checked){toast("يرجى تأكيد أن عمرك 18 عاماً أو أكثر.");return}try{await updateDoc(doc(db,"wb_users",user.uid),{ageConfirmed:true,updatedAt:serverTimestamp()});await setDoc(doc(db,"public_profiles",user.uid),{uid:user.uid,name:user.displayName||"عضو Webook",bio:profileData?.bio||"",ageConfirmed:true,discoverable:true,status:"active",updatedAt:serverTimestamp()},{merge:true});ageAccepted=true;$("ageDialog").close();toast("تم حفظ إقرار العمر في حسابك.");}catch(e){toast("تعذر حفظ الإقرار. انشر قواعد Firestore الجديدة أولاً.")}};
 $("filterToggle").onclick=()=>$("filterPanel").hidden=!$("filterPanel").hidden;
 $("peopleSearch").addEventListener("input",()=>loadPeople());
 $("completeProfile").onclick=()=>{if(!user){openAuth("signup");return}openProfileEditor()};
@@ -36,5 +36,5 @@ $("searchOpen").onclick=()=>{go("discover");$("peopleSearch").focus()};
 $("addStory").onclick=()=>toast(user?"نشر القصص قيد التطوير.":"سجّل الدخول أولاً.");
 $("privacySettings").onclick=()=>toast("يمكنك إخفاء ملفك من خيار الخصوصية في حسابك.");
 $("blockedUsers").onclick=()=>toast("إدارة الحظر قيد التطوير.");
-$("reportCenter").onclick=()=>{if(!user){openAuth();return}reportTarget=null;$("reportDialog").showModal()};
+$("reportCenter").onclick=()=>toast("للإبلاغ عن حساب، افتح صفحة اكتشف ثم اضغط ⋯ بجانب الحساب.");
 if("serviceWorker"in navigator&&location.protocol.startsWith("http"))addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
