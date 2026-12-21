@@ -14,7 +14,7 @@ $("loginOpen").onclick=()=>openAuth();$("profileAuth").onclick=()=>openAuth();$(
 document.querySelectorAll("[data-auth]").forEach(b=>b.onclick=()=>openAuth(b.dataset.auth));
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>$(b.dataset.close).close());
 async function startChat(){go("chat");if(!user){openAuth("signup");toast("أنشئ حساباً أولاً.");return}toast("المطابقة العشوائية لم تُفعّل بعد؛ لن نعرض لك أشخاصاً وهميين.")}
-$("startRandom").onclick=$("chatStart").onclick=startChat;
+$("startRandom").onclick=startChat;
 $("ageContinue").onclick=async()=>{if(!$("ageCheck").checked){toast("يرجى تأكيد أن عمرك 18 عاماً أو أكثر.");return}try{await updateDoc(doc(db,"wb_users",user.uid),{ageConfirmed:true,updatedAt:serverTimestamp()});await setDoc(doc(db,"public_profiles",user.uid),{uid:user.uid,name:user.displayName||"عضو Webook",bio:profileData?.bio||"",ageConfirmed:true,discoverable:true,status:"active",updatedAt:serverTimestamp()},{merge:true});ageAccepted=true;$("ageDialog").close();toast("تم حفظ إقرار العمر في حسابك.");}catch(e){toast("تعذر حفظ الإقرار. انشر قواعد Firestore الجديدة أولاً.")}};
 $("filterToggle").onclick=()=>$("filterPanel").hidden=!$("filterPanel").hidden;
 $("peopleSearch").addEventListener("input",()=>loadPeople());
