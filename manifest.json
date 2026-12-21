@@ -1,13 +1,13 @@
 {
-  "name": "Webook",
+  "name": "Webook — تواصل بلا حدود",
   "short_name": "Webook",
-  "description": "لقاءات عفوية ومحادثات جديدة",
+  "description": "دردشة عشوائية وتواصل آمن مع أشخاص جدد.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#10100f",
-  "theme_color": "#10100f",
+  "background_color": "#030a10",
+  "theme_color": "#030a10",
   "lang": "ar",
   "dir": "rtl",
   "icons": []
