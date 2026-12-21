@@ -83,7 +83,7 @@ function startNoticeListener(){
   snap.docChanges().forEach(change=>{
    const data=change.doc.data();
    if(data.lastSender&&data.lastSender!==user.uid&&data.lastMessage&&document.visibilityState==="hidden"){
-    try{new Notification("رسالة جديدة على Webook",{body:String(data.lastMessage).slice(0,100),icon:"./icons/icon-192.png",tag:"webook-"+change.doc.id})}catch(_){}
+    try{new Notification("رسالة جديدة على Webook",{body:String(data.lastMessage).slice(0,100),tag:"webook-"+change.doc.id})}catch(_){}
    }
   });
  },()=>{if(stopNoticeListener){stopNoticeListener();stopNoticeListener=null}});
