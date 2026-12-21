@@ -1,6 +1,6 @@
 import {getApps,initializeApp} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
 import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-import {getFirestore,doc,collection,query,where,limit,getDocs,getDoc,setDoc,updateDoc,deleteDoc,addDoc,onSnapshot,runTransaction,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+import {getFirestore,doc,collection,query,where,limit,getDocs,getDoc,setDoc,updateDoc,addDoc,onSnapshot,runTransaction,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 const cfg={apiKey:"AIzaSyDE4KSopK_w6A2_ex7-hP0GrAel5Qx_E7o",authDomain:"webook-c6485.firebaseapp.com",projectId:"webook-c6485",storageBucket:"webook-c6485.firebasestorage.app",messagingSenderId:"571719069521",appId:"1:571719069521:web:499ca4529192160223ad70"};
 const app=getApps().length?getApps()[0]:initializeApp(cfg),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
 let me=null,mode="text",queueStop=null,ownStop=null,matchStop=null,msgStop=null,queueing=false,activeMatch=null,peerUid=null,attempting=false,joining=false;
@@ -33,10 +33,9 @@ async function startSearch(){
   if(!["text","video"].includes(mode))mode="text";
   status("نبحث عن شخص اختار "+(mode==="video"?"الفيديو":"المحادثة النصية")+"…");
   const ownRef=doc(db,"random_queue",me.uid);
-  stage="تنظيف سجل مطابقة سابق";
-  // Remove any stale/legacy queue document first so the next write is evaluated as CREATE.
-  await deleteDoc(ownRef);
   stage="إضافة حسابك إلى طابور المطابقة";
+  // Overwrite the signed-in user's own queue entry. This creates it when absent
+  // and resets stale entries without a separate delete operation.
   await setDoc(ownRef,{uid:me.uid,name:me.displayName||profile.name||"عضو Webook",mode,status:"waiting",createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
   stage="متابعة حالة طابورك";
   ownStop=onSnapshot(ownRef,s=>{const d=s.data();if(d?.status==="paired"&&d.matchId&&!activeMatch)joinMatch(d.matchId).catch(e=>status("تعذر فتح المحادثة: "+e.message))},e=>status("خطأ في متابعة البحث: "+e.message));
