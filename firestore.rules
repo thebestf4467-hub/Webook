@@ -15,7 +15,7 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['uid','name','email','bio','ageConfirmed','createdAt','status'])
         && request.resource.data.name is string
         && request.resource.data.name.size() >= 2
-        && request.resource.data.ageConfirmed == false
+        && request.resource.data.ageConfirmed == true
         && request.resource.data.status == 'active';
       allow read: if owner(uid);
       allow update: if owner(uid)
@@ -45,7 +45,7 @@ service cloud.firestore {
     }
 
     match /public_profiles/{uid} {
-      allow read: if signedIn() && resource.data.discoverable == true;
+      allow read: if owner(uid) || (signedIn() && resource.data.discoverable == true);
       allow create: if owner(uid)
         && request.resource.data.uid == uid
         && request.resource.data.ageConfirmed == true
