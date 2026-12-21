@@ -38,41 +38,40 @@
  <div class="people-list" id="peopleList"><div class="empty-state tall"><span>⌕</span><b>اكتشف مجتمع Webook</b><p>سجّل الدخول لعرض الحسابات العامة.</p><button class="outline-btn" id="completeProfile">أكمل ملفك الشخصي</button></div></div>
 </section>
 <section class="view" id="view-chat">
- <div class="match-page-head">
-  <span class="eyebrow">WEBOOK / CONNECT</span>
-  <h1>اعثر على <em>شخص يشبه اهتمامك</em></h1>
-  <p>تواصل مع أشخاص متاحين الآن. اختر، أرسل دعوة، وابدأ الحديث عندما يوافق الطرفان.</p>
- </div>
- <div class="match-control-panel">
-  <div class="match-mode-row">
-   <div class="mode-pills centered"><button class="mode active" data-mode="text">Aa <span>محادثة نصية</span></button><button class="mode" data-mode="video">▣ <span>فيديو</span></button></div>
-   <span class="match-live-indicator"><i></i> اتصال مباشر</span>
+ <main class="match-clean">
+  <div class="match-clean-intro">
+   <span class="match-clean-kicker">WEBOOK MATCH</span>
+   <h1>لقاء جديد،<br><span>شخص جديد.</span></h1>
+   <p>ابدأ المطابقة واكتشف أشخاصاً متاحين الآن.</p>
   </div>
-  <div class="match-search-row">
-   <label class="match-search"><span>⌕</span><input id="randomPeopleSearch" type="search" placeholder="ابحث عن شخص بالاسم أو النبذة..." autocomplete="off"></label>
-   <button class="match-filter-btn" id="matchFilterToggle" type="button">☷ <span>الفلاتر</span></button>
+  <div class="match-clean-launch">
+   <div class="match-clean-modes" role="group" aria-label="نوع المحادثة">
+    <button class="match-clean-mode active" data-mode="text" type="button">محادثة نصية</button>
+    <button class="match-clean-mode" data-mode="video" type="button">محادثة فيديو</button>
+   </div>
+   <button id="chatStart" class="match-clean-start" type="button"><span class="match-start-symbol">↗</span><span>ابدأ المطابقة</span></button>
+   <button id="randomCancel" class="match-clean-cancel" type="button" hidden>إيقاف البحث</button>
+   <p id="randomStatus" class="match-clean-status" aria-live="polite">أنت غير متصل بالمطابقة حالياً.</p>
   </div>
-  <div class="filter-panel" id="matchFilterPanel" hidden><label>نوع التواصل<select id="matchDiscoverMode"><option value="all">الكل</option><option value="text">محادثة نصية</option><option value="video">محادثة فيديو</option></select></label><p>تظهر الحسابات المتاحة فعلياً فقط.</p></div>
-  <div class="match-actions-row">
-   <button class="primary-btn match-start-btn" id="chatStart"><span>ابدأ البحث</span><b>⌕</b></button>
-   <button class="outline-btn match-stop-btn" id="randomCancel" hidden>إيقاف البحث</button>
+  <div class="match-clean-people">
+   <div class="match-clean-section-head"><h2>متاحون الآن</h2><span id="waitlistCount">0 شخص</span></div>
+   <div id="availablePeopleRail" class="match-clean-people-list"><p class="match-clean-empty">سيظهر الأشخاص المتاحون هنا.</p></div>
   </div>
-  <p id="randomStatus" class="random-status" aria-live="polite">اختر نوع المحادثة ثم ابدأ البحث عن أشخاص متاحين.</p>
- </div>
- <div class="unified-people-panel match-unified-panel">
-  <div class="unified-panel-heading"><div><span class="eyebrow">AVAILABLE NOW</span><h2>الأشخاص المتاحون</h2></div><span id="waitlistCount" class="waitlist-count">0 متاح</span></div>
-  <div class="unified-rail-label">اختر شخصاً لعرض ملفه</div>
-  <div id="availablePeopleRail" class="unified-people-rail" aria-label="الأشخاص المتاحون"><div class="waitlist-empty">ابدأ البحث لعرض الأشخاص المتاحين.</div></div>
-  <div class="match-divider"></div>
-  <div class="unified-panel-heading pending-heading"><div><span class="eyebrow">YOUR INVITATIONS</span><h2>طلبات التواصل</h2></div><span id="outgoingInviteCount" class="waitlist-count">0 دعوات</span></div>
-  <div id="outgoingRandomInvites" class="random-waitlist match-outgoing" aria-label="الدعوات المرسلة"><div class="waitlist-empty">لا توجد دعوات معلّقة.</div></div>
-  <div id="randomInvitations" class="random-invitations match-incoming" hidden><div class="unified-panel-heading"><div><span class="eyebrow">INCOMING</span><h2>دعوات واردة</h2></div><span class="waitlist-count">بانتظار ردك</span></div><div id="incomingRandomInvites"></div></div>
-  <div class="match-divider"></div>
-  <div class="match-selected-heading"><div><span class="eyebrow">SELECTED PERSON</span><h2>ملف الشخص</h2></div><span class="match-hint">اسحب لاكتشاف المزيد</span></div>
-  <div id="randomWaitlist" class="random-waitlist discovery-card-host" aria-label="ملف الشخص"><div class="waitlist-empty">ابدأ البحث حتى تظهر الملفات المتاحة.</div></div>
- </div>
- <section id="randomRoom" class="random-room match-room" hidden><header><b id="randomPeerName">تم العثور على شخص</b><button id="randomLeave" class="person-more" aria-label="إنهاء">×</button></header><div id="randomMessages" class="random-messages"></div><form id="randomMessageForm" class="random-message-form"><input id="randomMessageInput" maxlength="1000" placeholder="اكتب رسالة..." autocomplete="off" required><button class="primary-btn">إرسال</button></form><div class="random-room-actions"><button id="randomNext" class="outline-btn">إنهاء اللقاء</button><button id="randomCall" class="outline-btn" hidden>بدء مكالمة فيديو</button></div></section>
- <small class="muted match-safety-note">خصوصيتك مهمة: لا تشارك معلوماتك الشخصية، ويمكنك إنهاء اللقاء أو الإبلاغ في أي وقت.</small>
+  <div class="match-clean-invites">
+   <div class="match-clean-section-head"><h2>دعواتك</h2><span id="outgoingInviteCount">0</span></div>
+   <div id="outgoingRandomInvites"><p class="match-clean-empty">لا توجد دعوات مرسلة.</p></div>
+   <div id="randomInvitations" hidden><div class="match-clean-section-head"><h2>دعوات واردة</h2><span>جديدة</span></div><div id="incomingRandomInvites"></div></div>
+  </div>
+  <div id="randomWaitlist" class="match-clean-selected"><p class="match-clean-empty">اختر شخصاً من المتاحين لإرسال دعوة.</p></div>
+  <section id="randomRoom" class="match-clean-room" hidden>
+   <header><b id="randomPeerName">محادثة جديدة</b><button id="randomLeave" type="button" aria-label="إنهاء المحادثة">×</button></header>
+   <div id="randomMessages" class="random-messages"></div>
+   <form id="randomMessageForm"><input id="randomMessageInput" maxlength="1000" placeholder="اكتب رسالة..." autocomplete="off" required><button class="match-clean-send">إرسال</button></form>
+   <button id="randomNext" class="match-clean-end" type="button">إنهاء اللقاء</button>
+   <button id="randomCall" hidden type="button">بدء مكالمة فيديو</button>
+  </section>
+  <p class="match-clean-footnote">تواصل باحترام. يمكنك إنهاء اللقاء أو الإبلاغ عن أي إساءة.</p>
+ </main>
 </section>
 <section class="view" id="view-messages">
  <div class="page-title"><span class="eyebrow">STAY CONNECTED</span><h1>رسائلك</h1><p>كل محادثاتك في مكان واحد.</p></div>
