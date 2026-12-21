@@ -4,13 +4,14 @@ import {getFirestore,doc,collection,query,where,limit,getDoc,setDoc,updateDoc,ad
 const cfg={apiKey:"AIzaSyDE4KSopK_w6A2_ex7-hP0GrAel5Qx_E7o",authDomain:"webook-c6485.firebaseapp.com",projectId:"webook-c6485",storageBucket:"webook-c6485.firebasestorage.app",messagingSenderId:"571719069521",appId:"1:571719069521:web:499ca4529192160223ad70"};
 const app=getApps().length?getApps()[0]:initializeApp(cfg),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
 let me=null,mode="text",queueStop=null,ownStop=null,inviteStop=null,outgoingStop=null,matchStop=null,msgStop=null,queueing=false,activeMatch=null,peerUid=null,joining=false;
-const skipped=new Set(),outgoingStops=new Map();let availablePeople=[],currentPersonIndex=0;
+const skipped=new Set(),outgoingStops=new Map();let availablePeople=[],currentPersonIndex=0,lastQueueSnapshot=null;const invitedPeople=new Set();
 const esc=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function status(s){$("randomStatus").textContent=s}
 function cleanListeners(){[queueStop,ownStop,inviteStop,outgoingStop,matchStop,msgStop].forEach(f=>{try{f?.()}catch(_){}});queueStop=ownStop=inviteStop=outgoingStop=matchStop=msgStop=null;outgoingStops.forEach(f=>f());outgoingStops.clear()}
 function showRoom(v){$("randomRoom").hidden=!v}
 function renderWaitlist(snap){
- availablePeople=snap.docs.filter(d=>d.id!==me?.uid&&d.data().mode===mode&&d.data().status==="waiting"&&!skipped.has(d.id));
+ lastQueueSnapshot=snap;
+ availablePeople=snap.docs.filter(d=>d.id!==me?.uid&&d.data().mode===mode&&d.data().status==="waiting"&&!skipped.has(d.id)&&!invitedPeople.has(d.id));
  $("waitlistCount").textContent=availablePeople.length+" شخص متاح";
  if(currentPersonIndex>=availablePeople.length)currentPersonIndex=0;
  const host=$("randomWaitlist");
@@ -35,7 +36,7 @@ function listenOutgoingInvites(){
 async function startSearch(){
  if(!me){status("سجّل الدخول أولاً.");$("loginOpen")?.click();return}
  if(queueing||activeMatch)return;
- queueing=true;skipped.clear();$("chatStart").disabled=true;$("randomCancel").hidden=false;
+ queueing=true;skipped.clear();invitedPeople.clear();currentPersonIndex=0;$("chatStart").disabled=true;$("randomCancel").hidden=false;
  status("أنت الآن في قائمة الانتظار. اختر شخصاً وأرسل له دعوة.");
  try{
   const profileSnap=await getDoc(doc(db,"public_profiles",me.uid));
@@ -55,7 +56,9 @@ async function sendInvite(receiver){
   const existing=await getDoc(doc(db,"random_queue",receiver));
   if(!existing.exists()||existing.data().status!=="waiting"||existing.data().mode!==mode)throw Error("هذا الشخص لم يعد متاحاً.");
   const ref=await addDoc(collection(db,"random_invites"),{sender:me.uid,receiver,mode,status:"pending",createdAt:serverTimestamp()});
+  invitedPeople.add(receiver);
   status("تم إرسال الدعوة. ستبقى بالأعلى حتى يرد الطرف الآخر.");
+  if(lastQueueSnapshot)renderWaitlist(lastQueueSnapshot);
   const stop=onSnapshot(ref,s=>{const d=s.data();if(!d)return;if(d.status==="accepted"&&d.matchId){stop();outgoingStops.delete(ref.id);joinMatch(d.matchId)}else if(["rejected","cancelled"].includes(d.status)){stop();outgoingStops.delete(ref.id);status("لم يتم قبول الدعوة.")}});
   outgoingStops.set(ref.id,stop);
  }catch(e){status("تعذر إرسال الدعوة: "+e.message)}
