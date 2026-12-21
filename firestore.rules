@@ -321,25 +321,49 @@ service cloud.firestore {
         && request.resource.data.receiver != request.auth.uid
         && request.resource.data.mode in ['text', 'video']
         && request.resource.data.status == 'pending'
+        && request.resource.data.keys().hasOnly([
+          'sender', 'receiver', 'mode', 'status', 'createdAt'
+        ])
         && exists(/databases/$(database)/documents/random_queue/$(request.auth.uid))
-        && get(/databases/$(database)/documents/random_queue/$(request.auth.uid)).data.status == 'waiting'
         && exists(/databases/$(database)/documents/random_queue/$(request.resource.data.receiver))
+        && get(/databases/$(database)/documents/random_queue/$(request.auth.uid)).data.status == 'waiting'
         && get(/databases/$(database)/documents/random_queue/$(request.resource.data.receiver)).data.status == 'waiting'
+        && get(/databases/$(database)/documents/random_queue/$(request.auth.uid)).data.mode == request.resource.data.mode
         && get(/databases/$(database)/documents/random_queue/$(request.resource.data.receiver)).data.mode == request.resource.data.mode
-        && request.resource.data.keys().hasOnly(['sender','receiver','mode','status','createdAt']);
+        && activeAdultProfile(request.auth.uid)
+        && activeAdultProfile(request.resource.data.receiver)
+        && notBlocked(request.auth.uid, request.resource.data.receiver);
+
       allow read: if signedIn()
-        && request.auth.uid in [resource.data.sender, resource.data.receiver];
+        && (resource.data.sender == request.auth.uid
+          || resource.data.receiver == request.auth.uid);
+
       allow update: if signedIn()
-        && request.auth.uid == resource.data.receiver
+        && resource.data.receiver == request.auth.uid
         && resource.data.status == 'pending'
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','matchId','respondedAt'])
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['status', 'matchId', 'respondedAt'])
+        && request.resource.data.status in ['accepted', 'rejected']
         && (
           request.resource.data.status == 'rejected'
-          || (request.resource.data.status == 'accepted'
-            && request.resource.data.matchId is string
-            && existsAfter(/databases/$(database)/documents/random_matches/$(request.resource.data.matchId)))
+          || (
+            request.resource.data.matchId is string
+            && existsAfter(/databases/$(database)/documents/random_matches/$(request.resource.data.matchId))
+            && getAfter(/databases/$(database)/documents/random_matches/$(request.resource.data.matchId)).data.status == 'active'
+            && request.auth.uid in getAfter(/databases/$(database)/documents/random_matches/$(request.resource.data.matchId)).data.participants
+            && resource.data.sender in getAfter(/databases/$(database)/documents/random_matches/$(request.resource.data.matchId)).data.participants
+            && existsAfter(/databases/$(database)/documents/random_queue/$(request.auth.uid))
+            && existsAfter(/databases/$(database)/documents/random_queue/$(resource.data.sender))
+            && getAfter(/databases/$(database)/documents/random_queue/$(request.auth.uid)).data.status == 'paired'
+            && getAfter(/databases/$(database)/documents/random_queue/$(resource.data.sender)).data.status == 'paired'
+            && getAfter(/databases/$(database)/documents/random_queue/$(request.auth.uid)).data.matchId == request.resource.data.matchId
+            && getAfter(/databases/$(database)/documents/random_queue/$(resource.data.sender)).data.matchId == request.resource.data.matchId
+          )
         );
-      allow delete: if false;
+
+      allow delete: if signedIn()
+        && resource.data.sender == request.auth.uid
+        && resource.data.status == 'pending';
     }
 
     match /random_matches/{matchId} {
