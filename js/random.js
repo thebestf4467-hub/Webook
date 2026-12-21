@@ -41,7 +41,7 @@ function listenOutgoingInvites(){
   $("outgoingInviteCount").textContent=pending.length+" بانتظار الرد";
   const box=$("outgoingRandomInvites");
   if(!pending.length){box.innerHTML='<div class="waitlist-empty">الدعوات المرسلة ستظهر هنا بانتظار الرد.</div>';return}
-  const cards=await Promise.all(pending.map(async d=>{const x=d.data();let p={};try{const s=await getDoc(doc(db,"public_profiles",x.receiver));if(s.exists())p=s.data()}catch(_){}const name=esc(p.name||"عضو Webook"),photo=p.photoURL?'<img src="'+esc(p.photoURL)+'" alt="">':esc((p.name||"W").slice(0,1));return '<article class="unified-person-chip pending-chip"><span class="unified-person-avatar">'+photo+'</span><b>'+name+'</b><small>بانتظار الرد…</small></article>''}));
+  const cards=await Promise.all(pending.map(async d=>{const x=d.data();let p={};try{const s=await getDoc(doc(db,"public_profiles",x.receiver));if(s.exists())p=s.data()}catch(_){}const name=esc(p.name||"عضو Webook"),photo=p.photoURL?'<img src="'+esc(p.photoURL)+'" alt="">':esc((p.name||"W").slice(0,1));return '<article class="sent-person-chip"><div class="sent-person-avatar">'+photo+'</div><b>'+name+'</b><small>بانتظار الرد…</small></article>'}));
   box.innerHTML=cards.join("");
  },e=>status("تعذر تحديث الدعوات المرسلة: "+e.message));
 }
@@ -132,32 +132,8 @@ async function leaveMatch(){if(!activeMatch||!me)return;await updateDoc(doc(db,"
 function resetRoom(){cleanListeners();activeMatch=null;peerUid=null;queueing=false;joining=false;showRoom(false);$("randomMessages").innerHTML="";$("chatStart").disabled=false;status("انتهى اللقاء. يمكنك دخول قائمة الانتظار مجدداً.")}
 async function cancelSearch(){queueing=false;cleanListeners();await updateDoc(doc(db,"random_queue",me.uid),{status:"left",updatedAt:serverTimestamp()}).catch(()=>{});$("randomCancel").hidden=true;$("chatStart").disabled=false;status("أصبحت غير ظاهر في قائمة الانتظار.");$("waitlistCount").textContent="0 متصل";$("randomWaitlist").innerHTML='<div class="waitlist-empty">أنت خارج قائمة الانتظار.</div>'}
 $("chatStart").onclick=startSearch;
-$("openRandomSearch")?.addEventListener("click",()=>{$("randomSearchDialog").showModal();$("realPeopleSearchInput").focus()});
-let realSearchTimer=null,realSearchVersion=0;
-$("realPeopleSearchInput")?.addEventListener("input",()=>{
- clearTimeout(realSearchTimer);
- const term=$("realPeopleSearchInput").value.trim().toLocaleLowerCase(),version=++realSearchVersion;
- const results=$("realSearchResults"),label=$("realSearchStatus");
- if(!term){results.innerHTML="";label.textContent="اكتب للبحث في الحسابات العامة المتاحة.";return}
- label.textContent="جارٍ البحث في الحسابات العامة…";
- realSearchTimer=setTimeout(async()=>{
-  try{
-   const snap=await getDocs(query(collection(db,"public_profiles"),where("discoverable","==",true),limit(100)));
-   if(version!==realSearchVersion)return;
-   const found=snap.docs.filter(d=>d.id!==me?.uid).map(d=>({id:d.id,p:d.data()})).filter(x=>(x.p.status==="active"&&x.p.ageConfirmed===true)&&((x.p.name||"").toLocaleLowerCase().includes(term)||(x.p.bio||"").toLocaleLowerCase().includes(term))).slice(0,30);
-   label.textContent=found.length?("نتائج البحث: "+found.length):"لم نعثر على أشخاص بهذا الاسم أو الوصف.";
-   results.innerHTML=found.map(x=>'<button class="real-search-result" data-uid="'+esc(x.id)+'"><span class="unified-person-avatar">'+(x.p.photoURL?'<img src="'+esc(x.p.photoURL)+'" alt="">':esc((x.p.name||"W").slice(0,1)))+'</span><span><b>'+esc(x.p.name||"عضو Webook")+'</b><small>'+esc(x.p.bio||"لا توجد نبذة")+'</small></span><em>عرض</em></button>').join("");
-   results.querySelectorAll("[data-uid]").forEach(btn=>btn.onclick=async()=>{
-    const uid=btn.dataset.uid;
-    $("randomSearchDialog").close();
-    if(!queueing){status("ابدأ الاكتشاف أولاً حتى تتمكن من إرسال دعوة.");$("chatStart")?.scrollIntoView({behavior:"smooth",block:"center"});return}
-    const ix=availablePeople.findIndex(x=>x.doc.id===uid);
-    if(ix>=0){currentPersonIndex=ix;if(lastQueueSnapshot)renderWaitlist(lastQueueSnapshot);$("randomWaitlist")?.scrollIntoView({behavior:"smooth",block:"center"});return}
-    status("هذا الشخص موجود في الحسابات العامة لكنه ليس ضمن قائمة المنتظرين حالياً. لا يمكن إرسال دعوة إليه الآن.");
-   });
-  }catch(e){label.textContent="تعذر البحث: "+e.message;results.innerHTML=""}
- },300);
-});$("randomCancel").onclick=cancelSearch;$("randomLeave").onclick=leaveMatch;$("randomNext").onclick=leaveMatch;$("randomMessageForm").onsubmit=sendText;
+$("randomPeopleSearch")?.addEventListener("input",()=>{currentPersonIndex=0;if(lastQueueSnapshot)renderWaitlist(lastQueueSnapshot)});
+$("randomCancel").onclick=cancelSearch;$("randomLeave").onclick=leaveMatch;$("randomNext").onclick=leaveMatch;$("randomMessageForm").onsubmit=sendText;
 $("randomCall").onclick=()=>{if(peerUid)window.startWebookCall?.(peerUid,$("randomPeerName").textContent,true)};
 document.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>{mode=b.dataset.mode;document.querySelectorAll("[data-mode]").forEach(x=>x.classList.toggle("active",x.dataset.mode===mode));if(queueing)status("غيّرت نوع التواصل. أوقف الظهور ثم ادخل مجدداً لتحديث القائمة.")}));
 onAuthStateChanged(auth,u=>{me=u;cleanListeners();if(!u){queueing=false;activeMatch=null;showRoom(false);return}listenInvites();listenOutgoingInvites()});
