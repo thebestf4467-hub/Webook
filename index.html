@@ -39,17 +39,18 @@
 </section>
 <section class="view" id="view-chat">
  <div class="page-title"><span class="eyebrow">WEBOOK CONNECT</span><h1>الدردشة <em>العشوائية</em></h1><p>اختر طريقة التواصل، وادخل قائمة الانتظار. أرسل دعوة لمن تريد أو تخطَّ إلى شخص آخر.</p></div>
- <div class="chat-launch">
+ <div class="discovery-toolbar">
   <div class="mode-pills centered"><button class="mode active" data-mode="text">Aa <span>نصية</span></button><button class="mode" data-mode="video">▣ <span>فيديو</span></button></div>
-  <button class="primary-btn" id="chatStart">أنا متاح — دخول قائمة الانتظار <span>←</span></button>
-  <p id="randomStatus" class="random-status" aria-live="polite">أنت غير ظاهر في قائمة الانتظار حالياً.</p>
-  <button class="outline-btn" id="randomCancel" hidden>إيقاف الظهور</button>
+  <button class="primary-btn" id="chatStart">ابدأ الاكتشاف</button>
+  <button class="outline-btn" id="randomCancel" hidden>إيقاف</button>
+  <p id="randomStatus" class="random-status" aria-live="polite">ابدأ الاكتشاف لعرض الأشخاص المتاحين.</p>
  </div>
  <section class="waitlist-section outgoing-waitlist"><div class="waitlist-heading"><div><span class="eyebrow">SENT INVITATIONS</span><h2>بانتظار ردهم</h2></div><span id="outgoingInviteCount" class="waitlist-count">0 دعوات</span></div>
   <div id="outgoingRandomInvites" class="random-waitlist" aria-label="الدعوات المرسلة"><div class="waitlist-empty">الدعوات التي ترسلها ستظهر هنا.</div></div>
  </section>
- <section class="waitlist-section people-waitlist"><div class="waitlist-heading"><div><span class="eyebrow">AVAILABLE PEOPLE</span><h2>الأشخاص المتاحون</h2></div><span id="waitlistCount" class="waitlist-count">0 متصل</span></div>
-  <div id="randomWaitlist" class="random-waitlist" aria-label="الأشخاص المتاحون"><div class="waitlist-empty">لا يوجد أشخاص متاحون حالياً.</div></div>
+ <section class="discovery-stage">
+  <div id="randomWaitlist" class="random-waitlist discovery-card-host" aria-label="اكتشاف الأشخاص"><div class="waitlist-empty">اضغط ابدأ الاكتشاف لعرض أول شخص.</div></div>
+  <div class="discovery-count" id="waitlistCount">0 شخص متاح</div>
  </section>
  <section id="randomInvitations" class="random-invitations" hidden><div class="waitlist-heading"><div><span class="eyebrow">INVITATIONS</span><h2>دعوات واردة</h2></div><span class="waitlist-count">بانتظار ردك</span></div><div id="incomingRandomInvites"></div></section>
  <section id="randomRoom" class="random-room" hidden><header><b id="randomPeerName">تم العثور على شخص</b><button id="randomLeave" class="person-more" aria-label="إنهاء">×</button></header><div id="randomMessages" class="random-messages"></div><form id="randomMessageForm" class="random-message-form"><input id="randomMessageInput" maxlength="1000" placeholder="اكتب رسالة..." autocomplete="off" required><button class="primary-btn">إرسال</button></form><div class="random-room-actions"><button id="randomNext" class="outline-btn">شخص آخر</button><button id="randomCall" class="outline-btn" hidden>بدء مكالمة فيديو</button></div></section>
