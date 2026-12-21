@@ -8,7 +8,11 @@ const app=getApps().length?getApps()[0]:initializeApp(cfg),auth=getAuth(app),db=
 let me=null,pc=null,local=null,remote=null,current=null,unsubs=[],incomingStop=null,pendingIce=[];
 const seen=new Set();
 const rtcConfig={iceServers:[
- {urls:["stun:stun.l.google.com:19302","stun:stun1.l.google.com:19302"]}
+ {urls:["stun:stun.l.google.com:19302","stun:stun1.l.google.com:19302","stun:stun.relay.metered.ca:80"]},
+ {urls:"turn:global.relay.metered.ca:80",username:"a026eaff7ebdfb5c724fa18a",credential:"9M/DC3TY3B7RUpWX"},
+ {urls:"turn:global.relay.metered.ca:80?transport=tcp",username:"a026eaff7ebdfb5c724fa18a",credential:"9M/DC3TY3B7RUpWX"},
+ {urls:"turn:global.relay.metered.ca:443",username:"a026eaff7ebdfb5c724fa18a",credential:"9M/DC3TY3B7RUpWX"},
+ {urls:"turns:global.relay.metered.ca:443?transport=tcp",username:"a026eaff7ebdfb5c724fa18a",credential:"9M/DC3TY3B7RUpWX"}
 ]};
 
 function panel(){
