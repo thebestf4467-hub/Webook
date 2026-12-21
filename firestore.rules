@@ -85,6 +85,38 @@ service cloud.firestore {
       allow delete: if signedIn() && resource.data.from == request.auth.uid;
     }
 
+    // WebRTC call signaling
+    match /calls/{callId} {
+      allow create: if signedIn()
+        && request.resource.data.caller == request.auth.uid
+        && request.resource.data.callee is string
+        && request.resource.data.callee != request.auth.uid
+        && request.resource.data.status == 'ringing'
+        && request.resource.data.type in ['audio','video']
+        && exists(/databases/$(database)/documents/public_profiles/$(request.resource.data.callee))
+        && get(/databases/$(database)/documents/public_profiles/$(request.resource.data.callee)).data.ageConfirmed == true
+        && get(/databases/$(database)/documents/public_profiles/$(request.resource.data.callee)).data.status == 'active'
+        && notBlocked(request.auth.uid, request.resource.data.callee)
+        && request.resource.data.keys().hasOnly(['caller','callee','callerName','calleeName','type','status','createdAt']);
+      allow read: if signedIn() && request.auth.uid in [resource.data.caller,resource.data.callee];
+      allow update: if signedIn()
+        && request.auth.uid in [resource.data.caller,resource.data.callee]
+        && notBlocked(resource.data.caller,resource.data.callee)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['offer','answer','status'])
+        && (
+          (request.auth.uid == resource.data.caller && !('offer' in resource.data) && request.resource.data.offer is map)
+          || (request.auth.uid == resource.data.callee && resource.data.status == 'ringing' && request.resource.data.status in ['active','rejected','ended'] && (!('answer' in request.resource.data) || request.resource.data.answer is map))
+          || (request.auth.uid in [resource.data.caller,resource.data.callee] && request.resource.data.status == 'ended')
+        );
+      allow delete: if false;
+      match /{candidateCollection}/{candidateId} {
+        allow read, create: if signedIn()
+          && candidateCollection in ['callerCandidates','calleeCandidates']
+          && request.auth.uid in [get(/databases/$(database)/documents/calls/$(callId)).data.caller,get(/databases/$(database)/documents/calls/$(callId)).data.callee];
+        allow update, delete: if false;
+      }
+    }
+
     match /reports/{reportId} {
       allow create: if signedIn()
         && request.resource.data.reporterUid == request.auth.uid
