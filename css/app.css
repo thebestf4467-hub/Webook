@@ -290,3 +290,5 @@
 #view-chat .match-clean-people{margin-top:22px}
 #view-chat .match-clean-person{cursor:pointer}
 #view-chat .match-clean-person:active{transform:scale(.99)}
+
+#view-chat.match-searching .match-clean-footnote{display:none!important}
