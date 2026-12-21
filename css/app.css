@@ -15,3 +15,6 @@
 .dm-form .primary-btn{width:auto;padding:0 18px}.dm-row{display:flex;align-items:center;gap:12px;text-align:right;width:100%;padding:12px;background:#10212b;border:1px solid #243944;border-radius:14px;color:inherit;margin:6px 0}
 .dm-row span:nth-child(2){display:flex;flex-direction:column;gap:4px;flex:1;min-width:0}.dm-row small{opacity:.65;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dm-empty{text-align:center;opacity:.65;margin:auto}
+
+/* Block list dialog */
+#blockedList{display:grid;grid-template-columns:1fr;max-height:55vh;overflow:auto;padding:2px}
