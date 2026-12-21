@@ -30,7 +30,6 @@ async function startSearch(){
   const profile=profileSnap.data();
   if(profile.ageConfirmed!==true||profile.status!=="active")throw new Error("ملفك العام غير مكتمل أو غير نشط.");
   if(profile.discoverable!==true)throw new Error("فعّل ظهور حسابك من إعدادات الخصوصية أولاً.");
-  mode=document.querySelector("#view-chat .mode-pills .mode.active")?.dataset.mode||mode;
   if(!["text","video"].includes(mode))mode="text";
   status("نبحث عن شخص اختار "+(mode==="video"?"الفيديو":"المحادثة النصية")+"…");
   const ownRef=doc(db,"random_queue",me.uid);
@@ -108,5 +107,5 @@ async function cancelSearch(){
 }
 $("chatStart").onclick=startSearch;$("randomCancel").onclick=cancelSearch;$("randomLeave").onclick=leaveMatch;$("randomNext").onclick=leaveMatch;$("randomMessageForm").onsubmit=sendText;
 $("randomCall").onclick=()=>{if(peerUid)window.startWebookCall?.(peerUid,$("randomPeerName").textContent,true)};
-document.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>{mode=b.dataset.mode}));
+document.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>{mode=b.dataset.mode;document.querySelectorAll("[data-mode]").forEach(x=>x.classList.toggle("active",x.dataset.mode===mode))}));
 onAuthStateChanged(auth,u=>{me=u;if(!u){cleanupListeners();queueing=false;activeMatch=null;showRoom(false)}});
