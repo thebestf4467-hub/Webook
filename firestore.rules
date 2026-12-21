@@ -240,34 +240,33 @@ service cloud.firestore {
     }
 
     match /random_queue/{uid} {
+      function validQueueEntry() {
+        return request.resource.data.uid == uid
+          && request.resource.data.name is string
+          && request.resource.data.name.size() <= 80
+          && request.resource.data.mode in ['text', 'video']
+          && request.resource.data.status in ['waiting', 'paired', 'left']
+          && request.resource.data.keys().hasOnly([
+            'uid', 'name', 'mode', 'status', 'createdAt', 'updatedAt',
+            'matchId', 'matchedBy'
+          ]);
+      }
+
       allow create: if owner(uid)
-        && request.resource.data.uid == uid
-        && request.resource.data.name is string
-        && request.resource.data.mode in ['text', 'video']
-        && request.resource.data.status == 'waiting'
-        && request.resource.data.keys().hasOnly([
-          'uid', 'name', 'mode', 'status', 'createdAt', 'updatedAt'
-        ]);
+        && validQueueEntry()
+        && request.resource.data.status == 'waiting';
 
       allow read: if owner(uid)
         || (signedIn() && resource.data.status == 'waiting');
 
       allow update: if (
-        owner(uid)
-        && request.resource.data.uid == resource.data.uid
-        && request.resource.data.name is string
-        && request.resource.data.mode in ['text', 'video']
-        && request.resource.data.status in ['waiting', 'paired', 'left']
-        && request.resource.data.diff(resource.data).affectedKeys()
-          .hasOnly([
-            'uid', 'name', 'mode', 'status', 'updatedAt',
-            'createdAt', 'matchId', 'matchedBy'
-          ])
+        owner(uid) && validQueueEntry()
       ) || (
         signedIn()
         && request.auth.uid != uid
         && resource.data.status == 'waiting'
         && request.resource.data.uid == resource.data.uid
+        && request.resource.data.name == resource.data.name
         && request.resource.data.mode == resource.data.mode
         && request.resource.data.status == 'paired'
         && request.resource.data.matchedBy == request.auth.uid
