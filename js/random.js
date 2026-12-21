@@ -11,7 +11,7 @@ function cleanListeners(){[queueStop,ownStop,inviteStop,outgoingStop,matchStop,m
 function showRoom(v){$("randomRoom").hidden=!v}
 async function renderWaitlist(snap){
  lastQueueSnapshot=snap;
- const version=++renderVersion,term=($("randomPeopleSearch")?.value||"").trim().toLocaleLowerCase();
+ const version=++renderVersion;
  const queue=snap.docs.filter(d=>d.id!==me?.uid&&d.data().mode===mode&&d.data().status==="waiting"&&!skipped.has(d.id)&&!invitedPeople.has(d.id));
  const people=await Promise.all(queue.map(async d=>{
   let p=profileCache.get(d.id);
@@ -19,21 +19,18 @@ async function renderWaitlist(snap){
   return {doc:d,profile:p};
  }));
  if(version!==renderVersion)return;
- availablePeople=people.filter(({profile:p})=>(p.name||"").toLocaleLowerCase().includes(term)||(p.bio||"").toLocaleLowerCase().includes(term));
- $("waitlistCount").textContent=availablePeople.length+" شخص متاح";
+ availablePeople=people;
+ $("waitlistCount").textContent=availablePeople.length+" شخص";
  const rail=$("availablePeopleRail");
- if(rail)rail.innerHTML=availablePeople.length?availablePeople.map(({doc:d,profile:p},i)=>'<button class="unified-person-chip" data-person-index="'+i+'"><span class="unified-person-avatar">'+(p.photoURL?'<img src="'+esc(p.photoURL)+'" alt="">':esc((p.name||"W").slice(0,1)))+'</span><b>'+esc(p.name||"عضو Webook")+'</b><small>متاح</small></button>').join(""):'<div class="waitlist-empty">'+(term?'لا توجد نتائج.':'لا يوجد أشخاص متاحون حالياً.')+'</div>';
- rail?.querySelectorAll("[data-person-index]").forEach(btn=>btn.onclick=()=>{currentPersonIndex=Number(btn.dataset.personIndex);renderWaitlist(snap);$("randomWaitlist")?.scrollIntoView({behavior:"smooth",block:"center"})});
-
+ if(rail)rail.innerHTML=availablePeople.length?availablePeople.map(({doc:d,profile:p},i)=>'<button class="match-clean-person" data-person-index="'+i+'" type="button"><span class="match-clean-avatar">'+(p.photoURL?'<img src="'+esc(p.photoURL)+'" alt="">':esc((p.name||"W").slice(0,1)))+'</span><span class="match-clean-person-copy"><b>'+esc(p.name||"عضو Webook")+'</b><small>متاح الآن</small></span><span class="match-clean-person-arrow">↗</span></button>').join(""):'<p class="match-clean-empty">لا يوجد أشخاص متاحون حالياً.</p>';
+ rail?.querySelectorAll("[data-person-index]").forEach(btn=>btn.onclick=()=>{currentPersonIndex=Number(btn.dataset.personIndex);renderWaitlist(snap)});
  if(currentPersonIndex>=availablePeople.length)currentPersonIndex=0;
  const host=$("randomWaitlist");
- if(!availablePeople.length){host.innerHTML='<div class="waitlist-empty">'+(term?'لا توجد نتائج تطابق بحثك.':'لا يوجد أشخاص متاحون حالياً.')+'</div>';return}
- const {doc:d,profile:p}=availablePeople[currentPersonIndex],name=esc(p.name||d.data().name||"عضو Webook"),bio=esc(p.bio||"لم يضف نبذة شخصية بعد"),photo=p.photoURL?'<img class="discovery-photo" src="'+esc(p.photoURL)+'" alt="">':'<div class="discovery-placeholder"><span>●</span><small>WEBOOK</small></div>';
- const country=esc(p.country||"عضو Webook"),language=esc(p.language||"متاح للدردشة");
- host.innerHTML='<article class="discovery-person-card"><div class="discovery-photo-wrap">'+photo+'<div class="discovery-shade"></div><div class="discovery-person-info"><h2>'+name+'</h2><p>'+bio+'</p><div class="discovery-meta"><span>'+country+'</span><span>'+language+'</span></div></div></div><div class="discovery-actions"><button class="discovery-skip" id="skipCurrent" aria-label="تخطي">✕</button><button class="discovery-invite" id="inviteCurrent">دعوة <span>➤</span></button><button class="discovery-next" id="nextCurrent" aria-label="الشخص التالي">➜</button></div></article>';
- $("skipCurrent").onclick=()=>{skipped.add(d.id);currentPersonIndex=0;renderWaitlist(snap)};
- $("nextCurrent").onclick=()=>{currentPersonIndex=(currentPersonIndex+1)%availablePeople.length;renderWaitlist(snap)};
- $("inviteCurrent").onclick=async()=>{const b=$("inviteCurrent");b.disabled=true;await sendInvite(d.id);currentPersonIndex=0;if(lastQueueSnapshot)renderWaitlist(lastQueueSnapshot)};
+ if(!availablePeople.length){host.innerHTML='<p class="match-clean-empty">عندما يظهر شخص متاح، يمكنك إرسال دعوة مباشرة من هنا.</p>';return}
+ const {doc:d,profile:p}=availablePeople[currentPersonIndex],name=esc(p.name||d.data().name||"عضو Webook"),bio=esc(p.bio||"متاح للتعارف والدردشة");
+ const photo=p.photoURL?'<img src="'+esc(p.photoURL)+'" alt="">':'<span>'+esc((p.name||"W").slice(0,1))+'</span>';
+ host.innerHTML='<article class="match-clean-profile"><div class="match-clean-profile-avatar">'+photo+'</div><div class="match-clean-profile-info"><small>اقتراح لك</small><h3>'+name+'</h3><p>'+bio+'</p></div><button id="inviteCurrent" type="button">إرسال دعوة <span>↗</span></button></article>';
+ $("inviteCurrent").onclick=async()=>{const btn=$("inviteCurrent");btn.disabled=true;await sendInvite(d.id);currentPersonIndex=0;if(lastQueueSnapshot)renderWaitlist(lastQueueSnapshot)};
 }
 function listenOutgoingInvites(){
  outgoingStop=onSnapshot(query(collection(db,"random_invites"),where("sender","==",me.uid),limit(30)),async snap=>{
@@ -134,7 +131,7 @@ async function cancelSearch(){queueing=false;cleanListeners();await updateDoc(do
 $("matchFilterToggle")?.addEventListener("click",()=>{const panel=$("matchFilterPanel");if(panel)panel.hidden=!panel.hidden});
 $("matchDiscoverMode")?.addEventListener("change",e=>{if(e.target.value==="text"||e.target.value==="video"){mode=e.target.value;document.querySelectorAll("[data-mode]").forEach(x=>x.classList.toggle("active",x.dataset.mode===mode));if(queueing)status("تم تغيير نوع التواصل. أوقف البحث ثم ابدأه مجدداً لتطبيق الاختيار.")}});
 $("chatStart").onclick=startSearch;
-$("randomPeopleSearch")?.addEventListener("input",()=>{currentPersonIndex=0;if(lastQueueSnapshot)renderWaitlist(lastQueueSnapshot)});
+
 $("randomCancel").onclick=cancelSearch;$("randomLeave").onclick=leaveMatch;$("randomNext").onclick=leaveMatch;$("randomMessageForm").onsubmit=sendText;
 $("randomCall").onclick=()=>{if(peerUid)window.startWebookCall?.(peerUid,$("randomPeerName").textContent,true)};
 document.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>{mode=b.dataset.mode;document.querySelectorAll("[data-mode]").forEach(x=>x.classList.toggle("active",x.dataset.mode===mode));if(queueing)status("غيّرت نوع التواصل. أوقف الظهور ثم ادخل مجدداً لتحديث القائمة.")}));
