@@ -138,3 +138,7 @@
 .real-search-result>span:nth-child(2){display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
 .real-search-result small{color:#9bb5c1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .real-search-result em{font-size:12px;color:#4de0e8;font-style:normal}
+
+.random-inline-search{max-width:720px;margin:14px auto 18px;border:1px solid #28566a;background:#081923;border-radius:16px}
+.random-inline-search input{width:100%;min-width:0;color:#effaff;background:transparent;border:0;outline:0;padding:14px;font:inherit}
+.random-inline-search input::placeholder{color:#8da8b5}
