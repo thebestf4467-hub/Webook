@@ -4,24 +4,32 @@ import {getFirestore,doc,collection,query,where,limit,getDoc,setDoc,updateDoc,ad
 const cfg={apiKey:"AIzaSyDE4KSopK_w6A2_ex7-hP0GrAel5Qx_E7o",authDomain:"webook-c6485.firebaseapp.com",projectId:"webook-c6485",storageBucket:"webook-c6485.firebasestorage.app",messagingSenderId:"571719069521",appId:"1:571719069521:web:499ca4529192160223ad70"};
 const app=getApps().length?getApps()[0]:initializeApp(cfg),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
 let me=null,mode="text",queueStop=null,ownStop=null,inviteStop=null,outgoingStop=null,matchStop=null,msgStop=null,queueing=false,activeMatch=null,peerUid=null,joining=false;
-const skipped=new Set(),outgoingStops=new Map();let availablePeople=[],currentPersonIndex=0,lastQueueSnapshot=null;const invitedPeople=new Set();
+const skipped=new Set(),outgoingStops=new Map(),profileCache=new Map();let availablePeople=[],currentPersonIndex=0,lastQueueSnapshot=null,renderVersion=0;const invitedPeople=new Set();
 const esc=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function status(s){$("randomStatus").textContent=s}
 function cleanListeners(){[queueStop,ownStop,inviteStop,outgoingStop,matchStop,msgStop].forEach(f=>{try{f?.()}catch(_){}});queueStop=ownStop=inviteStop=outgoingStop=matchStop=msgStop=null;outgoingStops.forEach(f=>f());outgoingStops.clear()}
 function showRoom(v){$("randomRoom").hidden=!v}
-function renderWaitlist(snap){
+async function renderWaitlist(snap){
  lastQueueSnapshot=snap;
- availablePeople=snap.docs.filter(d=>d.id!==me?.uid&&d.data().mode===mode&&d.data().status==="waiting"&&!skipped.has(d.id)&&!invitedPeople.has(d.id));
+ const version=++renderVersion,term=($("randomPeopleSearch")?.value||"").trim().toLocaleLowerCase();
+ const queue=snap.docs.filter(d=>d.id!==me?.uid&&d.data().mode===mode&&d.data().status==="waiting"&&!skipped.has(d.id)&&!invitedPeople.has(d.id));
+ const people=await Promise.all(queue.map(async d=>{
+  let p=profileCache.get(d.id);
+  if(!p){try{const ps=await getDoc(doc(db,"public_profiles",d.id));p=ps.exists()?ps.data():{uid:d.id,name:d.data().name||"عضو Webook"};}catch(_){p={uid:d.id,name:d.data().name||"عضو Webook"}}profileCache.set(d.id,p)}
+  return {doc:d,profile:p};
+ }));
+ if(version!==renderVersion)return;
+ availablePeople=people.filter(({profile:p})=>(p.name||"").toLocaleLowerCase().includes(term)||(p.bio||"").toLocaleLowerCase().includes(term));
  $("waitlistCount").textContent=availablePeople.length+" شخص متاح";
  if(currentPersonIndex>=availablePeople.length)currentPersonIndex=0;
  const host=$("randomWaitlist");
- if(!availablePeople.length){host.innerHTML='<div class="waitlist-empty">لا يوجد أشخاص متاحون حالياً. سنعرض أي شخص ينضم للقائمة هنا.</div>';return}
- const d=availablePeople[currentPersonIndex],p=d.data(),name=esc(p.name||"عضو Webook"),bio=esc(p.bio||"لم يضف نبذة شخصية بعد"),photo=p.photoURL?'<img class="discovery-photo" src="'+esc(p.photoURL)+'" alt="">':'<div class="discovery-placeholder"><span>●</span><small>WEBOOK</small></div>';
+ if(!availablePeople.length){host.innerHTML='<div class="waitlist-empty">'+(term?'لا توجد نتائج تطابق بحثك.':'لا يوجد أشخاص متاحون حالياً.')+'</div>';return}
+ const {doc:d,profile:p}=availablePeople[currentPersonIndex],name=esc(p.name||d.data().name||"عضو Webook"),bio=esc(p.bio||"لم يضف نبذة شخصية بعد"),photo=p.photoURL?'<img class="discovery-photo" src="'+esc(p.photoURL)+'" alt="">':'<div class="discovery-placeholder"><span>●</span><small>WEBOOK</small></div>';
  const country=esc(p.country||"عضو Webook"),language=esc(p.language||"متاح للدردشة");
  host.innerHTML='<article class="discovery-person-card"><div class="discovery-photo-wrap">'+photo+'<div class="discovery-shade"></div><div class="discovery-person-info"><h2>'+name+'</h2><p>'+bio+'</p><div class="discovery-meta"><span>'+country+'</span><span>'+language+'</span></div></div></div><div class="discovery-actions"><button class="discovery-skip" id="skipCurrent" aria-label="تخطي">✕</button><button class="discovery-invite" id="inviteCurrent">دعوة <span>➤</span></button><button class="discovery-next" id="nextCurrent" aria-label="الشخص التالي">➜</button></div></article>';
  $("skipCurrent").onclick=()=>{skipped.add(d.id);currentPersonIndex=0;renderWaitlist(snap)};
  $("nextCurrent").onclick=()=>{currentPersonIndex=(currentPersonIndex+1)%availablePeople.length;renderWaitlist(snap)};
- $("inviteCurrent").onclick=async()=>{const b=$("inviteCurrent");b.disabled=true;await sendInvite(d.id);currentPersonIndex=availablePeople.length>1?(currentPersonIndex+1)%availablePeople.length:0;renderWaitlist(snap)};
+ $("inviteCurrent").onclick=async()=>{const b=$("inviteCurrent");b.disabled=true;await sendInvite(d.id);currentPersonIndex=0;if(lastQueueSnapshot)renderWaitlist(lastQueueSnapshot)};
 }
 function listenOutgoingInvites(){
  outgoingStop=onSnapshot(query(collection(db,"random_invites"),where("sender","==",me.uid),limit(30)),async snap=>{
@@ -119,7 +127,8 @@ async function sendText(e){e.preventDefault();const input=$("randomMessageInput"
 async function leaveMatch(){if(!activeMatch||!me)return;await updateDoc(doc(db,"random_matches",activeMatch),{status:"ended",endedBy:me.uid,endedAt:serverTimestamp()}).catch(()=>{});resetRoom(false)}
 function resetRoom(){cleanListeners();activeMatch=null;peerUid=null;queueing=false;joining=false;showRoom(false);$("randomMessages").innerHTML="";$("chatStart").disabled=false;status("انتهى اللقاء. يمكنك دخول قائمة الانتظار مجدداً.")}
 async function cancelSearch(){queueing=false;cleanListeners();await updateDoc(doc(db,"random_queue",me.uid),{status:"left",updatedAt:serverTimestamp()}).catch(()=>{});$("randomCancel").hidden=true;$("chatStart").disabled=false;status("أصبحت غير ظاهر في قائمة الانتظار.");$("waitlistCount").textContent="0 متصل";$("randomWaitlist").innerHTML='<div class="waitlist-empty">أنت خارج قائمة الانتظار.</div>'}
-$("chatStart").onclick=startSearch;$("randomCancel").onclick=cancelSearch;$("randomLeave").onclick=leaveMatch;$("randomNext").onclick=leaveMatch;$("randomMessageForm").onsubmit=sendText;
+$("chatStart").onclick=startSearch;
+$("randomPeopleSearch")?.addEventListener("input",()=>{currentPersonIndex=0;if(lastQueueSnapshot)renderWaitlist(lastQueueSnapshot)});$("randomCancel").onclick=cancelSearch;$("randomLeave").onclick=leaveMatch;$("randomNext").onclick=leaveMatch;$("randomMessageForm").onsubmit=sendText;
 $("randomCall").onclick=()=>{if(peerUid)window.startWebookCall?.(peerUid,$("randomPeerName").textContent,true)};
 document.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>{mode=b.dataset.mode;document.querySelectorAll("[data-mode]").forEach(x=>x.classList.toggle("active",x.dataset.mode===mode));if(queueing)status("غيّرت نوع التواصل. أوقف الظهور ثم ادخل مجدداً لتحديث القائمة.")}));
 onAuthStateChanged(auth,u=>{me=u;cleanListeners();if(!u){queueing=false;activeMatch=null;showRoom(false);return}listenInvites();listenOutgoingInvites()});
