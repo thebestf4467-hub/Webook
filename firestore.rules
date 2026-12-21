@@ -38,11 +38,12 @@ service cloud.firestore {
         && request.resource.data.uid == resource.data.uid
         && request.resource.data.email == resource.data.email
         && request.resource.data.diff(resource.data).affectedKeys()
-          .hasOnly(['name', 'bio', 'updatedAt', 'ageConfirmed'])
+          .hasOnly(['name', 'bio', 'photoURL', 'updatedAt', 'ageConfirmed'])
         && request.resource.data.name is string
         && request.resource.data.name.size() >= 2
         && request.resource.data.bio is string
         && request.resource.data.bio.size() <= 160
+        && (!('photoURL' in request.resource.data) || request.resource.data.photoURL is string)
         && request.resource.data.ageConfirmed is bool;
 
       allow delete: if false;
@@ -75,11 +76,12 @@ service cloud.firestore {
         && request.resource.data.uid == resource.data.uid
         && request.resource.data.ageConfirmed == true
         && request.resource.data.diff(resource.data).affectedKeys()
-          .hasOnly(['name', 'bio', 'discoverable', 'updatedAt'])
+          .hasOnly(['name', 'bio', 'photoURL', 'discoverable', 'updatedAt'])
         && request.resource.data.name is string
         && request.resource.data.name.size() >= 2
         && request.resource.data.bio is string
         && request.resource.data.bio.size() <= 160
+        && (!('photoURL' in request.resource.data) || request.resource.data.photoURL is string)
         && request.resource.data.discoverable is bool;
 
       allow delete: if owner(uid);
@@ -227,6 +229,37 @@ service cloud.firestore {
           && candidateCollection in ['callerCandidates', 'calleeCandidates'];
         allow update, delete: if false;
       }
+    }
+
+
+    match /posts/{postId} {
+      allow read: if signedIn() && resource.data.status == 'published';
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'published'
+        && request.resource.data.name is string
+        && request.resource.data.text is string
+        && request.resource.data.text.size() <= 1200
+        && request.resource.data.mediaURL is string
+        && request.resource.data.mediaType is string
+        && request.resource.data.photoURL is string
+        && request.resource.data.keys().hasOnly(['uid','name','photoURL','text','mediaURL','mediaType','status','createdAt']);
+      allow update, delete: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+
+    match /stories/{storyId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.mediaURL is string
+        && request.resource.data.mediaType is string
+        && request.resource.data.name is string
+        && request.resource.data.photoURL is string
+        && request.resource.data.caption is string
+        && request.resource.data.caption.size() <= 120
+        && request.resource.data.expiresAt is timestamp
+        && request.resource.data.keys().hasOnly(['uid','name','photoURL','mediaURL','mediaType','caption','createdAt','expiresAt']);
+      allow update, delete: if signedIn() && resource.data.uid == request.auth.uid;
     }
 
     match /reports/{reportId} {
