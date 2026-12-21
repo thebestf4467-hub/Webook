@@ -1,0 +1,30 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
+
+    match /wb_users/{uid} {
+      allow create: if isOwner(uid)
+        && request.resource.data.uid == uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.keys().hasOnly(['uid','name','email','ageConfirmed','createdAt','status'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 2
+        && request.resource.data.ageConfirmed == false
+        && request.resource.data.status == 'active';
+      allow read: if isOwner(uid);
+      allow update: if isOwner(uid)
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.email == resource.data.email
+        && request.resource.data.keys().hasOnly(['uid','name','email','ageConfirmed','createdAt','status']);
+      allow delete: if false;
+    }
+
+    // Queue, matches and messages will be enabled only with the finalized
+    // matching design and rules. No broad authenticated-user access.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
