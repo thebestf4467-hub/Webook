@@ -178,19 +178,22 @@ service cloud.firestore {
 
     // RANDOM MATCHMAKING QUEUE
     match /random_queue/{uid} {
-      allow create: if owner(uid)
+      // A signed-in user may create or maintain only their own queue document.
+      allow create: if signedIn()
+        && request.auth.uid == uid
         && request.resource.data.uid == uid
-        && request.resource.data.mode in ['text','video']
         && request.resource.data.status == 'waiting'
-        && request.resource.data.name is string
+        && request.resource.data.mode in ['text','video']
         && request.resource.data.keys().hasOnly(['uid','name','mode','status','createdAt','updatedAt']);
       allow read: if owner(uid)
         || (signedIn() && resource.data.status == 'waiting');
+      // Queue owner can update/cancel their own entry; another signed-in
+      // matcher can only atomically mark a waiting entry as paired.
       allow update: if (
           owner(uid)
-          && request.resource.data.uid == resource.data.uid
+          && request.resource.data.uid == uid
           && request.resource.data.diff(resource.data).affectedKeys()
-            .hasOnly(['name','mode','status','updatedAt','createdAt','matchId','matchedBy'])
+            .hasOnly(['uid','name','mode','status','updatedAt','createdAt','matchId','matchedBy'])
           && request.resource.data.status in ['waiting','paired','left']
           && request.resource.data.mode in ['text','video']
         ) || (
