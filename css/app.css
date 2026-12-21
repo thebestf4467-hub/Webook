@@ -286,7 +286,7 @@
 /* Match screen: progressive reveal */
 #view-chat .match-clean-people[hidden],
 #view-chat .match-clean-selected[hidden]{display:none!important}
-#view-chat .match-clean-invites{display:none!important}
+#view-chat.match-searching .match-clean-invites{display:none!important}
 #view-chat .match-clean-people{margin-top:22px}
 #view-chat .match-clean-person{cursor:pointer}
 #view-chat .match-clean-person:active{transform:scale(.99)}
