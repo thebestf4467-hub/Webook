@@ -5,7 +5,7 @@ const cfg={apiKey:"AIzaSyDE4KSopK_w6A2_ex7-hP0GrAel5Qx_E7o",authDomain:"webook-c
 const app=getApps().length?getApps()[0]:initializeApp(cfg),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
 let me=null,mode="text",queueStop=null,ownStop=null,matchStop=null,msgStop=null,queueing=false,activeMatch=null,peerUid=null,attempting=false,joining=false;
 const esc=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function status(s){$("randomStatus").textContent=s}
+function status(s){$("randomStatus").textContent=s;const overlay=$("matchOverlayStatus");if(overlay)overlay.textContent=s}
 function cleanupListeners(){[queueStop,ownStop,matchStop,msgStop].forEach(f=>{try{f?.()}catch(_){}});queueStop=ownStop=matchStop=msgStop=null}
 function showRoom(show){$("randomRoom").hidden=!show;$("randomCancel").hidden=true;$("chatStart").hidden=show}
 async function startSearch(){
@@ -13,7 +13,7 @@ async function startSearch(){
  status("تم الضغط؛ نتحقق من تسجيل الدخول وإعدادات الحساب…");
  if(!me){status("يجب تسجيل الدخول أولاً.");$("loginOpen")?.click();return}
  if(queueing||activeMatch)return;
- queueing=true;$("chatStart").disabled=true;$("randomCancel").hidden=false;
+ queueing=true;$("chatStart").disabled=true;$("randomCancel").hidden=false;$("matchOverlay").hidden=false;
  try{
   stage="قراءة ملف الحساب";
   const userSnap=await getDoc(doc(db,"wb_users",me.uid));
@@ -41,7 +41,7 @@ async function startSearch(){
   queueStop=onSnapshot(query(collection(db,"random_queue"),where("status","==","waiting"),limit(40)),snap=>{if(!queueing||attempting)return;const candidate=snap.docs.find(d=>d.id!==me.uid&&d.data().mode===mode&&d.data().status==="waiting");if(candidate)claim(candidate.id).catch(e=>{status("تعذر إتمام المطابقة: "+e.message);console.warn(e)})},e=>status("خطأ في البحث: "+e.message));
  }catch(e){
   console.error("Webook random search:",e);
-  queueing=false;$("chatStart").disabled=false;$("randomCancel").hidden=true;
+  queueing=false;$("chatStart").disabled=false;$("randomCancel").hidden=true;$("matchOverlay").hidden=true;
   status("تعذر بدء البحث ("+stage+"): "+(e.code==="permission-denied"?"صلاحيات Firestore رفضت العملية. ": "")+e.message);
  }
 }
@@ -70,7 +70,7 @@ async function joinMatch(id){
  const ref=doc(db,"random_matches",id),snap=await getDoc(ref);
  if(!snap.exists()||!snap.data().participants.includes(me.uid)){joining=false;return;}
  activeMatch=id;joining=false;queueing=false;peerUid=snap.data().participants.find(x=>x!==me.uid);
- cleanupListeners();showRoom(true);$("chatStart").disabled=false;
+ cleanupListeners();$("matchOverlay").hidden=true;showRoom(true);$("chatStart").disabled=false;
  const peer=await getDoc(doc(db,"public_profiles",peerUid));
  const peerName=peer.exists()?peer.data().name||"شخص جديد":"شخص جديد";
  $("randomPeerName").textContent=peerName;status("تم العثور على شخص. استمتع بمحادثة محترمة.");
@@ -98,14 +98,14 @@ async function leaveMatch(){
  resetRoom(true)
 }
 function resetRoom(reopen){
- cleanupListeners();activeMatch=null;peerUid=null;queueing=false;attempting=false;joining=false;showRoom(false);$("chatStart").disabled=false;$("randomMessages").innerHTML="";status("انتهت المطابقة. يمكنك البحث عن شخص آخر.");
+ cleanupListeners();activeMatch=null;peerUid=null;queueing=false;attempting=false;joining=false;$("matchOverlay").hidden=true;showRoom(false);$("chatStart").disabled=false;$("randomMessages").innerHTML="";status("انتهت المطابقة. يمكنك البحث عن شخص آخر.");
  if(reopen&&me)startSearch()
 }
 async function cancelSearch(){
- queueing=false;cleanupListeners();await updateDoc(doc(db,"random_queue",me.uid),{status:"left",updatedAt:serverTimestamp()}).catch(()=>{});
+ queueing=false;cleanupListeners();await updateDoc(doc(db,"random_queue",me.uid),{status:"left",updatedAt:serverTimestamp()}).catch(()=>{});$("matchOverlay").hidden=true;
  $("chatStart").disabled=false;$("randomCancel").hidden=true;status("تم إلغاء البحث.")
 }
-$("chatStart").onclick=startSearch;$("randomCancel").onclick=cancelSearch;$("randomLeave").onclick=leaveMatch;$("randomNext").onclick=leaveMatch;$("randomMessageForm").onsubmit=sendText;
+$("chatStart").onclick=startSearch;$("randomCancel").onclick=cancelSearch;$("matchOverlayCancel").onclick=cancelSearch;$("randomLeave").onclick=leaveMatch;$("randomNext").onclick=leaveMatch;$("randomMessageForm").onsubmit=sendText;
 $("randomCall").onclick=()=>{if(peerUid)window.startWebookCall?.(peerUid,$("randomPeerName").textContent,true)};
 document.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>{mode=b.dataset.mode;document.querySelectorAll("[data-mode]").forEach(x=>x.classList.toggle("active",x.dataset.mode===mode))}));
 onAuthStateChanged(auth,u=>{me=u;if(!u){cleanupListeners();queueing=false;activeMatch=null;showRoom(false)}});
