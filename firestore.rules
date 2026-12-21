@@ -2,10 +2,10 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
-    function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
+    function owner(uid) { return signedIn() && request.auth.uid == uid; }
 
     match /wb_users/{uid} {
-      allow create: if isOwner(uid)
+      allow create: if owner(uid)
         && request.resource.data.uid == uid
         && request.resource.data.email == request.auth.token.email
         && request.resource.data.keys().hasOnly(['uid','name','email','bio','ageConfirmed','createdAt','status'])
@@ -13,20 +13,74 @@ service cloud.firestore {
         && request.resource.data.name.size() >= 2
         && request.resource.data.ageConfirmed == false
         && request.resource.data.status == 'active';
-      allow read: if isOwner(uid);
-      allow update: if isOwner(uid)
+      allow read: if owner(uid);
+      allow update: if owner(uid)
         && request.resource.data.uid == resource.data.uid
         && request.resource.data.email == resource.data.email
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','bio','updatedAt'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','bio','updatedAt','ageConfirmed'])
         && request.resource.data.name is string
         && request.resource.data.name.size() >= 2
         && request.resource.data.bio is string
-        && request.resource.data.bio.size() <= 160;
+        && request.resource.data.bio.size() <= 160
+        && request.resource.data.ageConfirmed == true;
       allow delete: if false;
+
+      match /blocked/{targetUid} {
+        allow read, create, delete: if owner(uid) && targetUid != uid;
+        allow update: if false;
+      }
     }
 
-    // Social content, presence, queues, matches and messages remain denied
-    // until their dedicated data model and least-privilege rules are deployed.
+    match /public_profiles/{uid} {
+      allow read: if signedIn() && resource.data.discoverable == true && resource.data.status == 'active';
+      allow create: if owner(uid)
+        && request.resource.data.uid == uid
+        && request.resource.data.ageConfirmed == true
+        && request.resource.data.discoverable is bool
+        && request.resource.data.status == 'active'
+        && request.resource.data.keys().hasOnly(['uid','name','bio','ageConfirmed','discoverable','status','updatedAt']);
+      allow update: if owner(uid)
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.ageConfirmed == true
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','bio','discoverable','updatedAt'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 2
+        && request.resource.data.bio is string
+        && request.resource.data.bio.size() <= 160
+        && request.resource.data.discoverable is bool;
+      allow delete: if owner(uid);
+    }
+
+    match /friend_requests/{requestId} {
+      allow create: if signedIn()
+        && request.resource.data.from == request.auth.uid
+        && request.resource.data.to is string
+        && request.resource.data.to != request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.keys().hasOnly(['from','to','status','createdAt']);
+      allow read: if signedIn()
+        && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
+      allow update: if signedIn()
+        && resource.data.to == request.auth.uid
+        && resource.data.status == 'pending'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status in ['accepted','rejected'];
+      allow delete: if signedIn() && resource.data.from == request.auth.uid;
+    }
+
+    match /reports/{reportId} {
+      allow create: if signedIn()
+        && request.resource.data.reporterUid == request.auth.uid
+        && request.resource.data.targetUid is string
+        && request.resource.data.targetUid != request.auth.uid
+        && request.resource.data.reason in ['harassment','spam','fake','underage','other']
+        && request.resource.data.details is string
+        && request.resource.data.details.size() <= 500
+        && request.resource.data.status == 'open'
+        && request.resource.data.keys().hasOnly(['reporterUid','targetUid','reason','details','status','createdAt']);
+      allow read, update, delete: if false;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
