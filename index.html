@@ -246,6 +246,13 @@ button:focus-visible,a:focus-visible{outline:3px solid #ff784e55;outline-offset:
 .mz-product-card small{font-family:Alexandria,system-ui,sans-serif;font-size:9px;letter-spacing:0;font-weight:700;white-space:nowrap}
 .mz-category-tile b{font-family:Alexandria,system-ui,sans-serif;font-size:10px;letter-spacing:0;white-space:nowrap}
 @media(max-width:760px){.mz-product-card small{font-size:7px}.mz-category-tile b{font-size:8px}}
+
+/* Reuse exact category-strip SVG glyphs inside promotional cards */
+.mz-product-card .mz-card-symbol,.mz-product-card .mz-card-word{display:grid;place-items:center}
+.mz-product-card .mz-card-symbol svg,.mz-product-card .mz-card-word svg{width:58px;height:58px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.mz-category-tile i{display:grid;place-items:center}
+.mz-category-tile i svg{width:46px;height:46px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:760px){.mz-product-card .mz-card-symbol svg,.mz-product-card .mz-card-word svg{width:36px;height:36px}.mz-category-tile i svg{width:34px;height:34px}}
 </style>
 </head>
 <body>
@@ -268,8 +275,8 @@ button:focus-visible,a:focus-visible{outline:3px solid #ff784e55;outline-offset:
     </div>
     <div class="mz-visual mz-visual-stack" aria-hidden="true">
       <div class="mz-orbit"></div>
-      <div class="mz-product-card mz-card-back"><span class="mz-card-symbol">⌂</span><small>أجهزة المنزل</small></div>
-      <div class="mz-product-card mz-card-front"><span class="mz-card-word">✳</span><small>أجهزة العناية</small></div>
+      <div class="mz-product-card mz-card-back"><span class="mz-card-symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3.5 10.5 8.5-7 8.5 7"/><path d="M5.8 9.5V21h12.4V9.5M9.5 21v-6h5v6"/></svg></span><small>أجهزة المنزل</small></div>
+      <div class="mz-product-card mz-card-front"><span class="mz-card-word"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c2.2 3.2 5.5 6.2 5.5 10a5.5 5.5 0 0 1-11 0C6.5 9.2 9.8 6.2 12 3Z"/><path d="M9.5 14.5c.4 1.2 1.2 1.8 2.5 2"/></svg></span><small>أجهزة العناية</small></div>
       <div class="mz-float-tag">DISCOVER MORE <b>↗</b></div>
     </div>
   </article>
@@ -282,9 +289,9 @@ button:focus-visible,a:focus-visible{outline:3px solid #ff784e55;outline-offset:
       <button class="mz-cta mz-cta-dark" type="button" data-hero-target="categories">تصفّح الفئات <span>←</span></button>
     </div>
     <div class="mz-category-art" aria-hidden="true">
-      <div class="mz-category-tile tile-a"><span>01</span><b>أجهزة المنزل</b><i>⌂</i></div>
-      <div class="mz-category-tile tile-b"><span>02</span><b>أجهزة العناية</b><i>✳</i></div>
-      <div class="mz-category-tile tile-c"><span>03</span><b>أدوات المطبخ</b><i>＋</i></div>
+      <div class="mz-category-tile tile-a"><span>01</span><b>أجهزة المنزل</b><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3.5 10.5 8.5-7 8.5 7"/><path d="M5.8 9.5V21h12.4V9.5M9.5 21v-6h5v6"/></svg></i></div>
+      <div class="mz-category-tile tile-b"><span>02</span><b>أجهزة العناية</b><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c2.2 3.2 5.5 6.2 5.5 10a5.5 5.5 0 0 1-11 0C6.5 9.2 9.8 6.2 12 3Z"/><path d="M9.5 14.5c.4 1.2 1.2 1.8 2.5 2"/></svg></i></div>
+      <div class="mz-category-tile tile-c"><span>03</span><b>أدوات المطبخ</b><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 21 12 12 21 3 12 12 3Z"/></svg></i></div>
     </div>
   </article>
   <article class="hero-slide mz-slide mz-slide-three" data-theme="steel" aria-hidden="true">
