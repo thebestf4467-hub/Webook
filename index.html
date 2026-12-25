@@ -297,6 +297,12 @@ button:focus-visible,a:focus-visible{outline:3px solid #ff784e55;outline-offset:
 .newyear-flake-upper img{top:0}
 .newyear-flake-lower{top:50%;clip-path:none;animation:snowflakeLowerGate 10s cubic-bezier(.65,0,.25,1) .15s both}
 .newyear-flake-lower img{top:-100%}
+
+/* Optical correction: upper snowflake half is 2% shorter; lower half starts at the exact 49% seam */
+.newyear-flake-upper{top:0!important;height:49%!important}
+.newyear-flake-upper img{top:0!important;height:204.08163265%!important}
+.newyear-flake-lower{top:49%!important;height:51%!important}
+.newyear-flake-lower img{top:-96.07843137%!important;height:196.07843137%!important}
 </style>
 </head>
 <body>
