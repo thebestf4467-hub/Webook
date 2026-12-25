@@ -237,6 +237,10 @@ button:focus-visible,a:focus-visible{outline:3px solid #ff784e55;outline-offset:
 .mz-hero .mz-controls .hero-arrow{width:25px;height:25px;border:1px solid #ffffff35;border-radius:50%;background:#ffffff0b;color:#fff;display:grid;place-items:center;padding:0}
 .mz-hero .mz-controls .hero-arrow svg{width:12px;height:12px}
 @media(max-width:760px){.brand-word{width:7.3ch}.mz-hero .mz-controls{bottom:12px;gap:9px;padding:7px 10px}.mz-hero .mz-controls .hero-arrow{width:23px;height:23px}}
+
+/* Place campaign controls below the hero, outside the banner */
+.mz-hero .mz-controls{position:relative;inset:auto;left:auto;right:auto;bottom:auto;transform:none;width:max-content;max-width:calc(100% - 28px);margin:14px auto 0;z-index:3}
+.mz-hero{margin-bottom:0}
 </style>
 </head>
 <body>
@@ -289,6 +293,8 @@ button:focus-visible,a:focus-visible{outline:3px solid #ff784e55;outline-offset:
     <div class="mz-bottom-label">FIND YOUR NEXT FAVORITE</div>
   </article>
 </div>
+
+</section>
 <div class="hero-controls mz-controls">
   <div class="hero-dots" role="group" aria-label="اختيار الإعلان">
     <button class="hero-dot is-active" type="button" data-hero-dot="0" aria-label="الإعلان الأول" aria-pressed="true"></button>
@@ -297,11 +303,10 @@ button:focus-visible,a:focus-visible{outline:3px solid #ff784e55;outline-offset:
   </div>
   <span class="hero-count" id="heroCount" aria-live="polite">01 / 03</span>
   <div class="hero-arrows">
-    <button class="hero-arrow" id="heroPrev" type="button" aria-label="الإعلان السابق"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/></svg></button>
-    <button class="hero-arrow" id="heroNext" type="button" aria-label="الإعلان التالي"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5 7 7-7 7"/></svg></button>
+    <button class="hero-arrow" id="heroPrev" type="button" aria-label="الإعلان السابق"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5 7 7-7 7"/></svg></button>
+    <button class="hero-arrow" id="heroNext" type="button" aria-label="الإعلان التالي"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/></svg></button>
   </div>
 </div>
-</section>
 <section class="category-section" id="categories">
 <div class="section-head"><div><h2>تسوّق حسب الفئة</h2><p>اختر القسم الذي تبحث عنه</p></div><button class="textlink all-cats" id="openCategories">كل الفئات <span>←</span></button></div>
 <div class="category-strip" aria-label="التصنيفات">
