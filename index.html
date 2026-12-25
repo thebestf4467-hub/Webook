@@ -218,11 +218,12 @@ button:focus-visible,a:focus-visible{outline:3px solid #ff784e55;outline-offset:
 @media(prefers-reduced-motion:reduce){.mz-hero .mz-slide{transition:none}}
 
 /* MYZOON wordmark: MY stays fixed while ZOON unfolds from the Y */
-.brand-word{display:inline-flex;align-items:center;direction:ltr;white-space:nowrap;letter-spacing:1.4px;line-height:1;}
-.brand-my{display:inline-block;flex:0 0 auto;}
-.brand-zoon{display:inline-block;direction:ltr;overflow:hidden;white-space:nowrap;width:0;opacity:0;clip-path:inset(0 100% 0 0);animation:myzoonWordReveal 5.2s ease-in-out infinite;}
+.brand-word{display:inline-block;position:relative;width:6.1ch;height:1em;direction:ltr;white-space:nowrap;letter-spacing:1.4px;line-height:1;vertical-align:middle;}
+.brand-my{position:absolute;left:2.05ch;top:0;display:inline-block;white-space:nowrap;animation:myzoonMyMove 5.2s ease-in-out infinite;}
+.brand-zoon{position:absolute;left:2.05ch;top:0;display:inline-block;direction:ltr;overflow:hidden;white-space:nowrap;width:0;opacity:0;clip-path:inset(0 100% 0 0);animation:myzoonWordReveal 5.2s ease-in-out infinite;}
+@keyframes myzoonMyMove{0%,12%{left:2.05ch}28%,70%{left:0}86%,100%{left:2.05ch}}
 @keyframes myzoonWordReveal{0%,12%{width:0;opacity:0;clip-path:inset(0 100% 0 0)}28%,70%{width:4.05ch;opacity:1;clip-path:inset(0 0 0 0)}86%,100%{width:0;opacity:0;clip-path:inset(0 100% 0 0)}}
-@media(prefers-reduced-motion:reduce){.brand-zoon{width:4.05ch;opacity:1;clip-path:none;animation:none}}
+@media(prefers-reduced-motion:reduce){.brand-my{left:0;animation:none}.brand-zoon{left:2.05ch;width:4.05ch;opacity:1;clip-path:none;animation:none}}
 @media(max-width:760px){.brand{gap:8px}.brand-word{font-size:23px;letter-spacing:1px}}
 </style>
 </head>
