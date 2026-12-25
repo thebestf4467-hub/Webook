@@ -10,6 +10,15 @@ create table if not exists public.profiles (
   updated_at timestamptz not null default now()
 );
 
+-- Upgrade an existing profiles table safely (CREATE TABLE IF NOT EXISTS
+-- does not add columns to a table that already exists).
+alter table public.profiles
+  add column if not exists full_name text,
+  add column if not exists phone text,
+  add column if not exists avatar_url text,
+  add column if not exists created_at timestamptz not null default now(),
+  add column if not exists updated_at timestamptz not null default now();
+
 create table if not exists public.orders (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete restrict,
