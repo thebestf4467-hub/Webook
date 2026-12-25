@@ -310,6 +310,17 @@ button:focus-visible,a:focus-visible{outline:3px solid #ff784e55;outline-offset:
 .head-actions .iconbtn svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
 .head-actions .iconbtn:hover,.head-actions .iconbtn:focus-visible{background:#191b1e;border-color:#191b1e;color:#ff9879;transform:translateY(-1px);box-shadow:0 6px 16px #191b1e20;outline:none}
 @media(max-width:760px){.head-actions{gap:8px}.head-actions .iconbtn{width:48px;height:48px;min-width:48px;border-radius:15px}.head-actions .iconbtn svg{width:22px;height:22px}}
+
+/* Carousel controls are a sibling of the banner: keep them in normal document flow */
+.hero-controls.mz-controls{position:relative!important;inset:auto!important;left:auto!important;right:auto!important;bottom:auto!important;transform:none!important;z-index:1!important;display:flex;align-items:center;justify-content:center;gap:12px;width:max-content;max-width:calc(100% - 28px);margin:14px auto 28px!important;padding:7px 11px;border:1px solid #e6dfda;border-radius:30px;background:#fffdfa;box-shadow:0 4px 16px #2119140b}
+.hero-controls.mz-controls .hero-dots{display:flex;align-items:center;gap:8px}
+.hero-controls.mz-controls .hero-dot{width:6px;height:6px;min-width:6px;padding:0;border:0;border-radius:50%;background:#c9c2bc}
+.hero-controls.mz-controls .hero-dot.is-active{width:18px;background:#ed805f;border-radius:8px}
+.hero-controls.mz-controls .hero-count{color:#716a65;font:700 9px/1 Arial,sans-serif;letter-spacing:1px;white-space:nowrap}
+.hero-controls.mz-controls .hero-arrows{display:flex;gap:5px;margin-inline-start:0}
+.hero-controls.mz-controls .hero-arrow{width:25px;height:25px;border:1px solid #e8ded8;border-radius:50%;background:#fff;color:#d87555;display:grid;place-items:center;padding:0}
+.hero-controls.mz-controls .hero-arrow svg{width:12px;height:12px;stroke:currentColor}
+@media(max-width:760px){.hero-controls.mz-controls{margin:14px auto 30px!important;gap:9px;padding:7px 10px}.hero-controls.mz-controls .hero-arrow{width:23px;height:23px}}
 </style>
 </head>
 <body>
