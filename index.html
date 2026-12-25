@@ -189,6 +189,33 @@ button:focus-visible,a:focus-visible{outline:3px solid #ff784e55;outline-offset:
 @keyframes newyearGlow{to{transform:scale(1.14);opacity:.7}}
 @media(max-width:760px){.newyear-flake{width:min(76vw,310px)}.newyear-year{margin:25px 0 20px}.newyear-content h1{margin-top:19px}}
 @media(prefers-reduced-motion:reduce){.newyear-intro,.newyear-intro *{animation:none!important;transition:none!important}.newyear-flake{opacity:.15;transform:none}.newyear-flake-small{display:none}.newyear-content,.newyear-kicker,.newyear-year,.newyear-logo,.newyear-content h1,.newyear-content p{opacity:1}.flake-lines{stroke-dashoffset:0}}
+
+/* MYZOON hero redesign: three distinct editorial compositions */
+.mz-hero{height:420px;min-height:0;border-radius:26px;background:#17191c;box-shadow:0 18px 48px #17181918;isolation:isolate}
+.mz-hero:before,.mz-hero:after{display:none}
+.mz-hero .hero-track{position:absolute;inset:0}
+.mz-hero .mz-slide{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;gap:28px;padding:48px 58px 76px;overflow:hidden;opacity:0;visibility:hidden;transform:translateY(12px);transition:opacity .55s ease,transform .65s cubic-bezier(.2,.75,.25,1),visibility .55s}
+.mz-hero .mz-slide.is-active{opacity:1;visibility:visible;transform:translateY(0);z-index:2}
+.mz-copy,.mz-editorial,.mz-final-copy{position:relative;z-index:3;max-width:52%;padding:0}
+.mz-kicker{display:flex;align-items:center;gap:10px;color:#ff9a7b;font:700 10px Arial,sans-serif;letter-spacing:2px}
+.mz-kicker i{width:20px;height:2px;background:#ff784e;border-radius:2px}
+.mz-slide h1{font-size:clamp(32px,4.4vw,54px);line-height:1.35;letter-spacing:-1.5px;margin:18px 0 12px;font-weight:800}
+.mz-slide h1 em{font-style:normal;color:#ff9879}
+.mz-slide p{max-width:420px;color:#c5c5c5;font-size:12px;line-height:2.1;margin:0 0 22px}
+.mz-cta{display:inline-flex;align-items:center;gap:22px;border:0;border-radius:12px;background:#ff784e;color:#171819;padding:14px 19px;font-size:11px;font-weight:800;box-shadow:0 8px 20px #ff784e25;transition:transform .2s,box-shadow .2s}
+.mz-cta:hover{transform:translateY(-2px);box-shadow:0 12px 26px #ff784e38}.mz-cta span{font-size:17px;line-height:10px}
+.mz-visual{position:relative;flex:0 0 39%;height:270px;display:grid;place-items:center}
+.mz-orbit{position:absolute;width:250px;height:250px;border:1px solid #ffffff20;border-radius:50%;box-shadow:0 0 0 25px #ffffff06,0 0 0 54px #ffffff04}
+.mz-product-card{position:absolute;width:172px;height:205px;border-radius:20px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 22px 40px #0003}
+.mz-card-back{background:#e9cbb8;color:#29211e;transform:rotate(-11deg) translate(-24px,-5px)}.mz-card-front{background:linear-gradient(145deg,#ff9879,#e96c4b);color:#211614;transform:rotate(8deg) translate(25px,8px)}
+.mz-card-symbol{font-size:58px;line-height:1}.mz-card-word{font-size:60px;font-weight:800;letter-spacing:-7px}.mz-product-card small{font:700 8px Arial,sans-serif;letter-spacing:1.6px}
+.mz-float-tag{position:absolute;bottom:4px;right:2%;padding:10px 13px;border:1px solid #ffffff35;border-radius:9px;background:#151719;color:#ddd;font:700 8px Arial,sans-serif;letter-spacing:1.4px}.mz-float-tag b{color:#ff9879;margin-inline-start:12px;font-size:13px}
+.mz-slide-two{background:#eeeae3;color:#171819}.mz-slide-two .mz-kicker{color:#b95c40}.mz-slide-two p{color:#66615c}.mz-editorial-number{margin-top:27px;color:#b4aaa0;font:700 10px Arial,sans-serif;letter-spacing:2px}.mz-editorial-number span{font-size:8px;color:#8d837a;margin-inline-start:8px}.mz-slide-two h1 em{color:#c76547}.mz-cta-dark{background:#171819;color:#fff;box-shadow:none}
+.mz-category-art{position:relative;flex:0 0 40%;height:270px}.mz-category-tile{position:absolute;width:154px;height:185px;border-radius:18px;padding:15px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 18px 35px #30251e18}.mz-category-tile span{font:700 10px Arial,sans-serif;opacity:.6}.mz-category-tile b{font:800 12px Arial,sans-serif;letter-spacing:2px}.mz-category-tile i{font-style:normal;font-size:54px;line-height:1}.tile-a{background:#d9bca7;color:#3a2920;right:3%;top:7px;transform:rotate(-8deg)}.tile-b{background:#262b2d;color:#f5eee7;right:34%;top:58px;transform:rotate(7deg);z-index:2}.tile-c{background:#c96c4c;color:#251916;right:62%;top:5px;transform:rotate(11deg)}
+.mz-slide-three{background:radial-gradient(circle at 77% 48%,#353b40 0,#22272b 38%,#151719 78%)}.mz-final-copy{max-width:48%}.mz-word-art{flex:0 0 45%;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;line-height:.82;direction:ltr;transform:rotate(-7deg);color:#ffffff12;font:900 clamp(58px,9vw,112px) Arial,sans-serif;letter-spacing:-8px}.mz-word-art strong:last-child{color:#ff9879;opacity:.95}.mz-word-art strong:last-child span{color:#fff}.mz-word-art small{font:700 8px Arial,sans-serif;letter-spacing:3px;color:#ffffff78;margin:22px 0 0 8px}.mz-bottom-label{position:absolute;left:58px;bottom:31px;color:#ffffff6b;font:700 8px Arial,sans-serif;letter-spacing:2px}
+.mz-controls{left:26px;right:26px;bottom:18px;gap:12px}.mz-controls .hero-arrow{width:32px;height:32px}.mz-controls .hero-count{color:#ffffff80}
+@media(max-width:760px){.mz-hero{height:420px;border-radius:22px;margin-top:15px}.mz-hero .mz-slide{padding:30px 23px 75px;gap:0;align-items:flex-start}.mz-copy,.mz-editorial,.mz-final-copy{max-width:100%;width:100%;padding-top:2px}.mz-slide h1{font-size:31px;line-height:1.4;margin:15px 0 9px;letter-spacing:-.8px}.mz-slide p{font-size:10px;line-height:2;max-width:95%;margin-bottom:17px}.mz-kicker{font-size:8px;letter-spacing:1.5px}.mz-visual{position:absolute;right:-2px;bottom:5px;width:46%;height:160px;opacity:.9}.mz-orbit{width:135px;height:135px;box-shadow:0 0 0 14px #ffffff06}.mz-product-card{width:95px;height:120px;border-radius:13px;padding:11px}.mz-card-symbol{font-size:34px}.mz-card-word{font-size:39px;letter-spacing:-5px}.mz-product-card small{font-size:6px;letter-spacing:1px}.mz-float-tag{bottom:0;right:2%;font-size:6px;padding:7px 8px}.mz-slide-two{display:block!important}.mz-editorial-number{margin-top:20px}.mz-slide-two .mz-editorial{max-width:100%}.mz-category-art{position:absolute;right:0;bottom:4px;width:100%;height:155px;opacity:.96}.mz-category-tile{width:105px;height:125px;padding:10px;border-radius:13px}.mz-category-tile i{font-size:36px}.tile-a{right:8%;top:6px}.tile-b{right:37%;top:24px}.tile-c{right:66%;top:2px}.mz-slide-three{display:block!important}.mz-final-copy{max-width:100%}.mz-word-art{position:absolute;right:17px;bottom:35px;width:auto;font-size:59px;letter-spacing:-5px;opacity:.95}.mz-word-art small{font-size:6px;letter-spacing:2px;margin-top:14px}.mz-bottom-label{left:23px;bottom:32px;font-size:6px;letter-spacing:1.3px}.mz-controls{left:17px;right:17px;bottom:14px}.mz-controls .hero-arrow{width:29px;height:29px}}
+@media(prefers-reduced-motion:reduce){.mz-hero .mz-slide{transition:none}}
 </style>
 </head>
 <body>
@@ -200,32 +227,58 @@ button:focus-visible,a:focus-visible{outline:3px solid #ff784e55;outline-offset:
 <div class="head-actions"><button class="iconbtn" aria-label="المفضلة"><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.5 8.8c0 5-8.5 10-8.5 10s-8.5-5-8.5-10A4.6 4.6 0 0 1 12 6.2a4.6 4.6 0 0 1 8.5 2.6Z"/></svg></button><button class="iconbtn" id="cartButton" aria-label="سلة التسوق" title="سلة التسوق"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.2 10.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 2-1.6L22 8H6"/><circle cx="10" cy="20" r="1.2"/><circle cx="18" cy="20" r="1.2"/></svg></button><button class="iconbtn" id="accountButton" aria-label="حسابي"><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.2"/><path d="M5.5 20c.4-3.5 2.7-5.4 6.5-5.4s6.1 1.9 6.5 5.4"/></svg></button></div>
 </div></header>
 <main class="wrap" id="home">
-<section class="hero hero-slider" id="heroSlider" aria-label="إعلانات MYZOON" aria-roledescription="carousel">
+<section class="hero hero-slider mz-hero" id="heroSlider" aria-label="إعلانات MYZOON" aria-roledescription="carousel">
 <div class="hero-track" id="heroTrack">
-<article class="hero-slide is-active" data-theme="main" aria-hidden="false">
-<div class="hero-content"><div class="eyebrow">MYZOON · DISCOVER MORE</div><h1>كل ما تبحث عنه،<br>في مكان واحد.</h1><p>اكتشف تشكيلة متنوعة من المنتجات والأقسام، واجعل تجربة التسوق أسهل مع MYZOON.</p><button class="primary" type="button" data-hero-target="products">اكتشف المنتجات <span>←</span></button><span class="hero-note"><i></i> عالم متنوع بانتظارك</span></div>
-<div class="hero-art" aria-hidden="true"><span class="hero-art-ring"></span><span class="hero-art-core">M</span><span class="hero-art-tag">DISCOVER</span></div>
-</article>
-<article class="hero-slide" data-theme="warm" aria-hidden="true">
-<div class="hero-content"><div class="eyebrow">YOUR NEXT FAVORITE</div><h1>اختيارات أكثر،<br>في تجربة واحدة.</h1><p>تنقّل بين أقسام MYZOON واكتشف منتجات تناسب احتياجاتك اليومية، بكل سهولة.</p><button class="primary" type="button" data-hero-target="categories">تصفّح الأقسام <span>←</span></button><span class="hero-note"><i></i> اكتشف ما يناسبك</span></div>
-<div class="hero-art" aria-hidden="true"><span class="hero-art-ring"></span><span class="hero-art-core">01</span><span class="hero-art-tag">EXPLORE</span></div>
-</article>
-<article class="hero-slide" data-theme="steel" aria-hidden="true">
-<div class="hero-content"><div class="eyebrow">A BETTER WAY TO SHOP</div><h1>تسوّق بطريقتك،<br>واكتشف عالم MYZOON.</h1><p>من البحث إلى اختيار القسم المناسب، جمعنا لك تجربة واضحة وسلسة في مكان واحد.</p><button class="primary" type="button" data-hero-target="products">ابدأ الاستكشاف <span>←</span></button><span class="hero-note"><i></i> تجربة مصممة لتكون أبسط</span></div>
-<div class="hero-art" aria-hidden="true"><span class="hero-art-ring"></span><span class="hero-art-core">MX</span><span class="hero-art-tag">MYZOON STORE</span></div>
-</article>
+  <article class="hero-slide mz-slide mz-slide-one is-active" data-theme="main" aria-hidden="false">
+    <div class="mz-copy">
+      <span class="mz-kicker"><i></i> MYZOON MARKETPLACE</span>
+      <h1>كل يوم،<br><em>اكتشاف جديد.</em></h1>
+      <p>تصفّح عالماً من المنتجات المتنوعة، واختر ما يناسب يومك من مكان واحد.</p>
+      <button class="mz-cta" type="button" data-hero-target="products">اكتشف المنتجات <span>←</span></button>
+    </div>
+    <div class="mz-visual mz-visual-stack" aria-hidden="true">
+      <div class="mz-orbit"></div>
+      <div class="mz-product-card mz-card-back"><span class="mz-card-symbol">✳</span><small>DAILY FINDS</small></div>
+      <div class="mz-product-card mz-card-front"><span class="mz-card-word">M.</span><small>MADE FOR YOU</small></div>
+      <div class="mz-float-tag">DISCOVER MORE <b>↗</b></div>
+    </div>
+  </article>
+  <article class="hero-slide mz-slide mz-slide-two" data-theme="warm" aria-hidden="true">
+    <div class="mz-editorial">
+      <span class="mz-kicker"><i></i> YOUR PICKS, YOUR WAY</span>
+      <div class="mz-editorial-number">02 <span>/ COLLECTION</span></div>
+      <h1>اختياراتك<br><em>تبدأ من هنا.</em></h1>
+      <p>من احتياجات البيت إلى تفاصيلك اليومية؛ تنقّل بين الفئات واعثر على ما تبحث عنه بسهولة.</p>
+      <button class="mz-cta mz-cta-dark" type="button" data-hero-target="categories">تصفّح الفئات <span>←</span></button>
+    </div>
+    <div class="mz-category-art" aria-hidden="true">
+      <div class="mz-category-tile tile-a"><span>01</span><b>HOME</b><i>⌂</i></div>
+      <div class="mz-category-tile tile-b"><span>02</span><b>CARE</b><i>✳</i></div>
+      <div class="mz-category-tile tile-c"><span>03</span><b>MORE</b><i>＋</i></div>
+    </div>
+  </article>
+  <article class="hero-slide mz-slide mz-slide-three" data-theme="steel" aria-hidden="true">
+    <div class="mz-final-copy">
+      <span class="mz-kicker"><i></i> A BETTER SHOPPING SPACE</span>
+      <h1>مساحتك<br>للتسوّق <em>بذكاء.</em></h1>
+      <p>ابحث، قارن بين الخيارات، وانتقل إلى القسم المناسب بخطوات بسيطة.</p>
+      <button class="mz-cta" type="button" data-hero-target="products">ابدأ التسوّق <span>←</span></button>
+    </div>
+    <div class="mz-word-art" aria-hidden="true"><strong>MY</strong><strong>ZOON<span>.</span></strong><small>YOUR WORLD. YOUR ZONE.</small></div>
+    <div class="mz-bottom-label">FIND YOUR NEXT FAVORITE</div>
+  </article>
 </div>
-<div class="hero-controls">
-<div class="hero-dots" role="group" aria-label="اختيار الإعلان">
-<button class="hero-dot is-active" type="button" data-hero-dot="0" aria-label="الإعلان الأول" aria-pressed="true"></button>
-<button class="hero-dot" type="button" data-hero-dot="1" aria-label="الإعلان الثاني" aria-pressed="false"></button>
-<button class="hero-dot" type="button" data-hero-dot="2" aria-label="الإعلان الثالث" aria-pressed="false"></button>
-</div>
-<span class="hero-count" id="heroCount" aria-live="polite">01 / 03</span>
-<div class="hero-arrows">
-<button class="hero-arrow" id="heroPrev" type="button" aria-label="الإعلان السابق"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/></svg></button>
-<button class="hero-arrow" id="heroNext" type="button" aria-label="الإعلان التالي"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5 7 7-7 7"/></svg></button>
-</div>
+<div class="hero-controls mz-controls">
+  <div class="hero-dots" role="group" aria-label="اختيار الإعلان">
+    <button class="hero-dot is-active" type="button" data-hero-dot="0" aria-label="الإعلان الأول" aria-pressed="true"></button>
+    <button class="hero-dot" type="button" data-hero-dot="1" aria-label="الإعلان الثاني" aria-pressed="false"></button>
+    <button class="hero-dot" type="button" data-hero-dot="2" aria-label="الإعلان الثالث" aria-pressed="false"></button>
+  </div>
+  <span class="hero-count" id="heroCount" aria-live="polite">01 / 03</span>
+  <div class="hero-arrows">
+    <button class="hero-arrow" id="heroPrev" type="button" aria-label="الإعلان السابق"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/></svg></button>
+    <button class="hero-arrow" id="heroNext" type="button" aria-label="الإعلان التالي"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5 7 7-7 7"/></svg></button>
+  </div>
 </div>
 </section>
 <section class="category-section" id="categories">
