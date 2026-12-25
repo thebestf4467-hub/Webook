@@ -77,7 +77,7 @@ input[type=checkbox]{font-size:16px!important}
    <label class="field">التصنيف<select id="pCategory" required><option value="" disabled selected>اختر تصنيف المنتج</option><option>أجهزة العناية</option><option>أجهزة المنزل</option><option>أدوات المطبخ</option><option>عدد وادوات</option><option>منوعات</option><option>حقائب</option><option>منتجات العناية</option><option>أجهزة صيانة</option><option>أدوات زراعية</option><option>أجهزة طبية</option><option>أجهزة العناية الشخصية</option><option>ألعاب</option><option>إنارة وإضاءة</option><option>أجهزة المطبخ</option><option>جملة</option><option>أجهزة إنشائية</option><option>أجهزة رياضية</option><option>أجهزة دينية</option><option>مستلزمات السيارة</option><option>إلكترونيات و اكسسوارات</option><option>أثاث منزلي</option></select></label>
    <label class="field">السعر بالدينار<input id="pPrice" type="number" min="0" step="0.01" required></label>
    <label class="field">الكمية<input id="pStock" type="number" min="0" step="1" value="0" required></label>
-   <label class="field wide">رابط الصورة<input id="pImage" type="url" placeholder="https://..."></label>
+   <label class="field wide">صورة المنتج من الهاتف<input id="pImageFile" type="file" accept="image/*"><small id="pImageNote" class="muted">اختر صورة من مكتبة الصور أو الكاميرا. الحد الأقصى 5MB.</small><input id="pImage" type="hidden"></label>
    <label class="field wide">الوصف<textarea id="pDescription" rows="3" maxlength="3000"></textarea></label>
    <label class="field"><span><input id="pActive" type="checkbox" checked> منتج نشط</span></label>
    <div class="actions wide"><button id="saveProductBtn" class="btn accent" type="submit">حفظ المنتج</button><button id="cancelProductBtn" class="btn alt" type="button">إلغاء</button></div>
@@ -180,17 +180,28 @@ function renderProducts(){
  el('productsTable').innerHTML=rows.length?'<table><thead><tr><th>المنتج</th><th>التصنيف</th><th>السعر</th><th>الكمية</th><th>الحالة</th><th>الإجراءات</th></tr></thead><tbody>'+rows.map(product=>'<tr><td>'+escapeHTML(product.name)+'</td><td>'+escapeHTML(product.category)+'</td><td>'+money(product.price)+'</td><td>'+money(product.stock)+'</td><td><span class="pill '+(product.active?'good':'')+'">'+(product.active?'نشط':'مخفي')+'</span></td><td><div class="actions"><button class="btn alt small" type="button" data-edit="'+product.id+'">تعديل</button><button class="btn danger small" type="button" data-delete="'+product.id+'">حذف</button></div></td></tr>').join('')+'</tbody></table>':'<div class="empty">لا توجد منتجات مطابقة.</div>';
 }
 function openProductForm(product=null){
- el('productForm').reset();el('productId').value=product?.id||'';el('pName').value=product?.name||'';el('pCategory').value=product?.category||'';el('pPrice').value=product?.price??'';el('pStock').value=product?.stock??0;el('pImage').value=product?.image_url||'';el('pDescription').value=product?.description||'';el('pActive').checked=product?.active??true;el('productError').textContent='';el('productForm').classList.remove('hidden');el('productForm').scrollIntoView({behavior:'smooth',block:'start'});
+ el('productForm').reset();el('productId').value=product?.id||'';el('pName').value=product?.name||'';el('pCategory').value=product?.category||'';el('pPrice').value=product?.price??'';el('pStock').value=product?.stock??0;el('pImage').value=product?.image_url||'';el('pImageFile').value='';el('pImageNote').textContent=product?.image_url?'الصورة الحالية محفوظة. اختر صورة جديدة لاستبدالها.':'اختر صورة من مكتبة الصور أو الكاميرا. الحد الأقصى 5MB.';el('pDescription').value=product?.description||'';el('pActive').checked=product?.active??true;el('productError').textContent='';el('productForm').classList.remove('hidden');el('productForm').scrollIntoView({behavior:'smooth',block:'start'});
 }
 function closeProductForm(){el('productForm').reset();el('productId').value='';el('productForm').classList.add('hidden');el('productError').textContent=''}
 async function saveProduct(event){
  event.preventDefault();const button=el('saveProductBtn');if(button.disabled)return;
  const name=el('pName').value.trim(),category=el('pCategory').value.trim(),price=Number(el('pPrice').value),stock=Number(el('pStock').value);
  if(!name||!category||!Number.isFinite(price)||price<0||!Number.isInteger(stock)||stock<0){el('productError').textContent='تحقق من الاسم والتصنيف والسعر والكمية.';return}
- const image=el('pImage').value.trim();if(image&&!/^https?:\/\//i.test(image)){el('productError').textContent='رابط الصورة يجب أن يبدأ بـ https:// أو http://';return}
- const id=el('productId').value;const values={name,category,price,stock,image_url:image||null,description:el('pDescription').value.trim()||null,active:el('pActive').checked,updated_at:new Date().toISOString()};
+ const selectedFile=el('pImageFile').files?.[0]||null;
+ if(selectedFile&&(!selectedFile.type.startsWith('image/')||selectedFile.size>5*1024*1024)){el('productError').textContent='اختر ملف صورة صالحاً بحجم لا يتجاوز 5MB.';return}
+ const id=el('productId').value;let image=el('pImage').value.trim();
+ const values={name,category,price,stock,image_url:image||null,description:el('pDescription').value.trim()||null,active:el('pActive').checked,updated_at:new Date().toISOString()};
  setBusy(button,true,'جارٍ الحفظ...');el('productError').textContent='';
- try{const result=id?await db.from('myzoon_products').update(values).eq('id',id):await db.from('myzoon_products').insert(values);if(result.error)throw result.error;closeProductForm();await Promise.all([loadProducts(),loadOverview()]);notify(id?'تم تحديث المنتج':'تمت إضافة المنتج')}
+ try{
+  if(selectedFile){
+   const extension=(selectedFile.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';
+   const filePath='products/'+crypto.randomUUID()+'.'+extension;
+   const {error:uploadError}=await db.storage.from('myzoon-product-images').upload(filePath,selectedFile,{contentType:selectedFile.type,upsert:false});
+   if(uploadError)throw uploadError;
+   const {data:publicData}=db.storage.from('myzoon-product-images').getPublicUrl(filePath);
+   image=publicData.publicUrl;values.image_url=image;
+  }
+  const result=id?await db.from('myzoon_products').update(values).eq('id',id):await db.from('myzoon_products').insert(values);if(result.error)throw result.error;closeProductForm();await Promise.all([loadProducts(),loadOverview()]);notify(id?'تم تحديث المنتج':'تمت إضافة المنتج')}
  catch(error){el('productError').textContent='تعذر حفظ المنتج: '+error.message}
  finally{setBusy(button,false,'حفظ المنتج')}
 }
