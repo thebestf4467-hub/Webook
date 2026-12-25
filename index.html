@@ -139,35 +139,38 @@ button:focus-visible,a:focus-visible{outline:3px solid #ff784e55;outline-offset:
 @media(prefers-reduced-motion:reduce){.hero-slide{transition:none}}
 
 
-/* Temporary MEXO New Year 2027 opening */
+/* MEXO New Year motion intro — drawn snowflake sequence */
 .newyear-intro[hidden]{display:none!important}
-.newyear-intro{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#34302d 0%,#1b1b1c 42%,#101112 100%);color:#fff;opacity:1;visibility:visible;transition:opacity .75s ease,visibility .75s ease}
+.newyear-intro{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;overflow:hidden;background:#101112;color:#fff;opacity:1;visibility:visible;transition:opacity .8s ease,visibility .8s ease}
 .newyear-intro.is-leaving{opacity:0;visibility:hidden;pointer-events:none}
-.newyear-glow{position:absolute;width:min(85vw,620px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#ff784e23 0%,#ff784e0b 42%,transparent 70%);filter:blur(12px);animation:newyearGlow 3.8s ease-in-out infinite alternate}
-.newyear-content{position:relative;z-index:2;text-align:center;padding:24px;animation:newyearReveal 1.15s cubic-bezier(.18,.75,.25,1) both}
-.newyear-kicker{font:600 9px Arial,sans-serif;letter-spacing:3px;color:#ff9879;opacity:0;animation:newyearFade .7s .35s forwards}
-.newyear-mark{position:relative;width:92px;height:92px;margin:28px auto 15px;border:1px solid #ff987955;border-radius:28px;background:linear-gradient(145deg,#ffffff18,#ffffff05);box-shadow:0 15px 50px #0005,0 0 35px #ff784e18;display:grid;place-items:center;transform:scale(.65) rotate(-12deg);opacity:0;animation:newyearMark .9s .55s cubic-bezier(.16,1,.3,1) forwards}
-.newyear-mark span{font:800 58px Arial,sans-serif;color:#ff9879;letter-spacing:-5px}
-.newyear-mark i{position:absolute;right:-13px;top:-15px;font-style:normal;color:#fff;font-size:27px;text-shadow:0 0 18px #fff9;animation:newyearTwinkle 2s 1.2s infinite}
-.newyear-year{font:800 clamp(48px,13vw,76px)/1 Arial,sans-serif;letter-spacing:8px;color:#fff;margin:12px 0 18px;text-shadow:0 0 28px #ff784e33;opacity:0;animation:newyearFade .8s 1s forwards}
-.newyear-content h1{font:700 clamp(25px,7vw,36px)/1.65 Alexandria,system-ui,sans-serif;margin:0;opacity:0;animation:newyearFade .8s 1.35s forwards}
+.newyear-backdrop{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 48%,#30221d 0%,#171819 42%,#0b0c0d 100%)}
+.newyear-glow{position:absolute;width:min(90vw,650px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#ff784e25 0%,#ff784e0b 42%,transparent 70%);filter:blur(18px);animation:newyearGlow 4s ease-in-out infinite alternate}
+.newyear-scene{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.newyear-flake{position:absolute;width:min(66vw,330px);height:auto;color:#f5f0e9;filter:drop-shadow(0 0 16px #fff4);opacity:0;transform:scale(.42) rotate(-35deg);animation:flakeReveal 2.25s cubic-bezier(.15,.7,.2,1) .15s forwards}
+.flake-lines{stroke-dasharray:700;stroke-dashoffset:700;animation:flakeDraw 1.65s ease-out .35s forwards}
+.newyear-flake-small{position:absolute;width:7px;height:7px;border:1px solid #ff9879;border-radius:50%;background:#ff9879;box-shadow:0 0 14px #ff784e;opacity:0}
+.flake-a{left:18%;top:29%;animation:flakeParticle 2.4s 1.05s ease-out infinite}
+.flake-b{right:18%;top:34%;animation:flakeParticle 2.7s 1.25s ease-out infinite}
+.flake-c{right:27%;bottom:22%;animation:flakeParticle 2.9s 1.45s ease-out infinite}
+.newyear-content{position:relative;z-index:2;text-align:center;padding:24px;width:min(100%,560px);animation:newyearReveal 1s .2s both}
+.newyear-kicker{font:600 9px Arial,sans-serif;letter-spacing:3px;color:#ff9879;opacity:0;animation:newyearFade .7s 1.1s forwards}
+.newyear-year{font:800 clamp(54px,14vw,82px)/1 Arial,sans-serif;letter-spacing:8px;color:#fff;margin:30px 0 22px;text-shadow:0 0 30px #ff784e35;opacity:0;animation:newyearFade .75s 1.55s forwards}
+.newyear-logo{display:flex;justify-content:center;align-items:center;gap:3px;font:800 24px Arial,sans-serif;letter-spacing:3px;color:#fff;opacity:0;transform:translateY(15px);animation:logoReveal .8s 2s forwards}
+.newyear-logo span{display:grid;place-items:center;width:42px;height:42px;margin-inline-end:7px;border:1px solid #ff987977;border-radius:13px;background:linear-gradient(145deg,#ffffff18,#ffffff05);color:#ff9879;font-size:29px;letter-spacing:-2px}
+.newyear-content h1{font:700 clamp(25px,7vw,37px)/1.65 Alexandria,system-ui,sans-serif;margin:22px 0 0;opacity:0;animation:newyearFade .8s 2.35s forwards}
 .newyear-content h1 em{font-style:normal;color:#ff9879}
-.newyear-brand{font:800 13px Arial,sans-serif;letter-spacing:6px;color:#ff9879;margin-top:18px;opacity:0;animation:newyearFade .8s 1.65s forwards}
-.newyear-content p{font:400 11px Alexandria,system-ui,sans-serif;color:#c4c0bc;margin:12px 0 0;opacity:0;animation:newyearFade .8s 1.85s forwards}
-.newyear-snow{position:absolute;color:#fff;opacity:0;font-size:28px;text-shadow:0 0 20px #fff9;animation:newyearFloat 4.5s ease-in-out infinite}
-.newyear-snow-one{left:13%;top:24%;animation-delay:.2s}
-.newyear-snow-two{right:15%;top:30%;font-size:19px;animation-delay:1s}
-.newyear-snow-three{right:22%;bottom:20%;font-size:24px;animation-delay:1.8s}
+.newyear-content p{font:400 11px Alexandria,system-ui,sans-serif;color:#c4c0bc;margin:13px 0 0;opacity:0;animation:newyearFade .8s 2.65s forwards}
 .newyear-skip{position:absolute;z-index:4;bottom:calc(24px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);border:1px solid #ffffff30;border-radius:30px;background:#ffffff0b;color:#ddd;padding:10px 17px;font:10px Alexandria,system-ui,sans-serif;white-space:nowrap}
 .newyear-skip span{color:#ff9879;margin-inline-start:8px}
 @keyframes newyearReveal{from{transform:translateY(18px);opacity:0}to{transform:translateY(0);opacity:1}}
 @keyframes newyearFade{to{opacity:1}}
-@keyframes newyearMark{to{transform:scale(1) rotate(0);opacity:1}}
+@keyframes logoReveal{to{opacity:1;transform:translateY(0)}}
+@keyframes flakeDraw{to{stroke-dashoffset:0}}
+@keyframes flakeReveal{0%{opacity:0;transform:scale(.42) rotate(-35deg)}22%{opacity:1}65%{opacity:.9;transform:scale(1) rotate(0)}100%{opacity:.16;transform:scale(1.12) rotate(8deg)}}
+@keyframes flakeParticle{0%{opacity:0;transform:translateY(12px) scale(.4)}30%{opacity:.9}100%{opacity:0;transform:translateY(-65px) scale(1.4)}}
 @keyframes newyearGlow{to{transform:scale(1.14);opacity:.7}}
-@keyframes newyearTwinkle{0%,100%{transform:rotate(0) scale(1);opacity:.8}50%{transform:rotate(35deg) scale(1.25);opacity:1}}
-@keyframes newyearFloat{0%{transform:translateY(18px) rotate(-15deg) scale(.7);opacity:0}30%{opacity:.8}75%{opacity:.5}100%{transform:translateY(-42px) rotate(25deg) scale(1.1);opacity:0}}
-@media(max-width:760px){.newyear-mark{width:82px;height:82px;border-radius:25px}.newyear-mark span{font-size:52px}.newyear-content{padding:20px}}
-@media(prefers-reduced-motion:reduce){.newyear-intro,.newyear-intro *{animation:none!important;transition:none!important}.newyear-content,.newyear-kicker,.newyear-year,.newyear-content h1,.newyear-brand,.newyear-content p{opacity:1}.newyear-mark{opacity:1;transform:none}}
+@media(max-width:760px){.newyear-flake{width:min(76vw,310px)}.newyear-year{margin:25px 0 20px}.newyear-content h1{margin-top:19px}}
+@media(prefers-reduced-motion:reduce){.newyear-intro,.newyear-intro *{animation:none!important;transition:none!important}.newyear-flake{opacity:.15;transform:none}.newyear-content,.newyear-kicker,.newyear-year,.newyear-logo,.newyear-content h1,.newyear-content p{opacity:1}.flake-lines{stroke-dashoffset:0}}
 </style>
 </head>
 <body>
@@ -444,16 +447,24 @@ if(window.supabase?.createClient){
 
 </script>
 <div id="mexoNewYearIntro" class="newyear-intro" aria-label="افتتاحية MEXO لرأس السنة 2027" hidden>
- <div class="newyear-glow"></div>
- <div class="newyear-snow newyear-snow-one" aria-hidden="true">✳</div>
- <div class="newyear-snow newyear-snow-two" aria-hidden="true">✳</div>
- <div class="newyear-snow newyear-snow-three" aria-hidden="true">✳</div>
+ <div class="newyear-backdrop"></div><div class="newyear-glow"></div>
+ <div class="newyear-scene" aria-hidden="true">
+  <svg class="newyear-flake newyear-flake-main" viewBox="0 0 240 240">
+   <g class="flake-lines" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M120 18V222M31.6 69L208.4 171M31.6 171L208.4 69"/>
+    <path d="M120 18l-13 17m13-17 13 17M120 222l-13-17m13 17 13-17"/>
+    <path d="M31.6 69l21 1m-21-1 9-18m-9 18 21 1m155.8 101-21-1m21 1-9 18m9-18-21-1"/>
+    <path d="M31.6 171l21-1m-21 1 9 18m-9-18 21-1m155.8-102-21 1m21-1-9-18m9 18-21 1"/>
+    <path d="M120 65 91 94m29-29 29 29m-29 81-29-29m29 29 29-29"/>
+   </g>
+  </svg>
+  <span class="newyear-flake-small flake-a"></span><span class="newyear-flake-small flake-b"></span><span class="newyear-flake-small flake-c"></span>
+ </div>
  <div class="newyear-content">
   <div class="newyear-kicker">A NEW YEAR · A NEW WAY TO SHOP</div>
-  <div class="newyear-mark" aria-hidden="true"><span>M</span><i>✳</i></div>
   <div class="newyear-year">2027</div>
+  <div class="newyear-logo"><span>M</span><b>EXO</b></div>
   <h1>عام جديد،<br><em>وتسوّق أجمل.</em></h1>
-  <div class="newyear-brand">MEXO</div>
   <p>كل ما تحبه، في مكان واحد.</p>
  </div>
  <button class="newyear-skip" id="newyearSkip" type="button">تخطّي المقدمة <span>←</span></button>
