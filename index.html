@@ -361,6 +361,20 @@ button:focus-visible,a:focus-visible{outline:3px solid #ff784e55;outline-offset:
 .shop-total{display:flex;justify-content:space-between;align-items:center;padding:15px 0;margin-top:12px;border-top:1px solid #eee;font-size:13px}.shop-total strong{font-size:16px;color:#d87555}
 .shop-primary:disabled{opacity:.4}.shop-checkout{display:grid;gap:12px}.shop-back{border:0;background:transparent;color:#d87555;text-align:right;padding:5px 0}.shop-checkout label{display:grid;gap:6px;font-size:11px;color:#555}.shop-checkout input,.shop-checkout textarea{width:100%;border:1px solid #e4dfda;border-radius:11px;padding:12px;font-family:inherit;font-size:13px;background:#fff;color:#222;direction:rtl}.shop-success{text-align:center;padding:22px 5px}.shop-success-mark{width:58px;height:58px;margin:auto;border-radius:50%;display:grid;place-items:center;background:#fff0e9;color:#d87555;font-size:30px}.shop-success h3{font-size:18px}.shop-success p{font-size:12px;color:#777}.shop-success #shopOrderSummary{background:#f7f5f2;border-radius:12px;padding:12px;margin:15px 0;font-size:11px;line-height:2;text-align:right}
 @media(max-width:760px){.demo-products{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.demo-product-art{height:105px}.demo-product-info{padding:10px}.demo-product-info h3{font-size:12px}.demo-product-info button{font-size:11px}.demo-product:last-child{grid-column:1/-1;display:grid;grid-template-columns:42% 1fr}.demo-product:last-child .demo-product-art{height:100%;min-height:130px}}
+
+/* Province selection and live floating cart total */
+.province-field{border:0;padding:0;margin:0;min-width:0}
+.province-field legend{font-size:11px;color:#555;margin-bottom:8px}
+.province-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.province-option{min-height:38px;border:1px solid #e8e1db;border-radius:10px;background:#fff;color:#514943;font:inherit;font-size:11px;padding:6px}
+.province-option.is-selected{border-color:#e77e5c;background:#fff0e9;color:#b95435;font-weight:700}
+.floating-cart-total{position:fixed;z-index:90;left:16px;right:16px;bottom:calc(14px + env(safe-area-inset-bottom));display:none;align-items:center;justify-content:space-between;gap:12px;padding:13px 17px;border:1px solid #f0d8cd;border-radius:16px;background:#17191b;color:#fff;box-shadow:0 8px 28px #0002;text-align:right}
+.floating-cart-total.is-visible{display:flex}
+.floating-cart-label{font-size:13px;font-weight:700;color:#fff}
+.floating-cart-total strong{margin-inline-start:auto;font-size:15px;color:#ff9879;direction:rtl}
+.floating-cart-count{min-width:25px;height:25px;border-radius:50%;display:grid;place-items:center;background:#ed805f;color:#17191b;font-size:11px;font-weight:800}
+body{padding-bottom:0}
+@media(min-width:761px){.floating-cart-total{left:auto;right:calc((100% - min(1120px,100% - 40px))/2);width:300px}}
 </style>
 </head>
 <body>
@@ -475,6 +489,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #ff784e55;outline-offset:
 <div class="feature"><b>متابعة الطلبات</b><p>مكان واحد لمراجعة مشترياتك وحالة طلباتك.</p></div>
 </section>
 </main>
+<button class="floating-cart-total" id="floatingCartTotal" type="button" aria-label="فتح السلة"><span class="floating-cart-label">المجموع</span><strong id="floatingCartPrice">0 د.ع</strong><span class="floating-cart-count" id="floatingCartCount">0</span></button>
 <div class="shop-overlay" id="shopOverlay" aria-hidden="true">
  <section class="shop-drawer" role="dialog" aria-modal="true" aria-labelledby="shopTitle">
   <div class="shop-head"><div><h2 id="shopTitle">سلة التسوق</h2><p id="shopSubtitle">مراجعة المنتجات قبل إتمام الطلب</p></div><button class="shop-close" id="shopClose" type="button" aria-label="إغلاق">×</button></div>
@@ -483,7 +498,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #ff784e55;outline-offset:
    <button class="shop-back" id="backToCart" type="button">→ العودة إلى السلة</button>
    <label>الاسم الكامل<input name="name" required autocomplete="name" placeholder="اسم المستلم"></label>
    <label>رقم الهاتف<input name="phone" required inputmode="tel" autocomplete="tel" placeholder="07xxxxxxxxx"></label>
-   <label>المحافظة / المدينة<input name="city" required placeholder="مثلاً: الديوانية"></label>
+   <fieldset class="province-field"><legend>اختر المحافظة</legend><div class="province-grid" id="provinceGrid"><button type="button" class="province-option" data-province="بغداد">بغداد</button><button type="button" class="province-option" data-province="نينوى">نينوى</button><button type="button" class="province-option" data-province="البصرة">البصرة</button><button type="button" class="province-option" data-province="أربيل">أربيل</button><button type="button" class="province-option" data-province="النجف">النجف</button><button type="button" class="province-option" data-province="كربلاء">كربلاء</button><button type="button" class="province-option" data-province="الأنبار">الأنبار</button><button type="button" class="province-option" data-province="ديالى">ديالى</button><button type="button" class="province-option" data-province="كركوك">كركوك</button><button type="button" class="province-option" data-province="صلاح الدين">صلاح الدين</button><button type="button" class="province-option" data-province="واسط">واسط</button><button type="button" class="province-option" data-province="بابل">بابل</button><button type="button" class="province-option" data-province="الديوانية">الديوانية</button><button type="button" class="province-option" data-province="المثنى">المثنى</button><button type="button" class="province-option" data-province="ذي قار">ذي قار</button><button type="button" class="province-option" data-province="ميسان">ميسان</button><button type="button" class="province-option" data-province="دهوك">دهوك</button><button type="button" class="province-option" data-province="السليمانية">السليمانية</button></div><input type="hidden" name="city" id="selectedProvince" required></fieldset>
    <label>العنوان بالتفصيل<textarea name="address" required rows="3" placeholder="المنطقة، الشارع، أقرب نقطة دالة"></textarea></label>
    <div class="shop-total"><span>المبلغ التجريبي</span><strong id="checkoutTotal">0 د.ع</strong></div>
    <button class="shop-primary" type="submit">تأكيد الطلب التجريبي</button>
@@ -550,6 +565,9 @@ button:focus-visible,a:focus-visible{outline:3px solid #ff784e55;outline-offset:
  const checkoutTotal=document.getElementById('checkoutTotal');
  const go=document.getElementById('goCheckout');
  const cartButton=document.getElementById('cartButton');
+ const floating=document.getElementById('floatingCartTotal');
+ const floatingPrice=document.getElementById('floatingCartPrice');
+ const floatingCount=document.getElementById('floatingCartCount');
  const money=n=>new Intl.NumberFormat('ar-IQ').format(n)+' د.ع';
  const total=()=>Object.entries(cart).reduce((sum,[id,q])=>sum+products[id].price*q,0);
  const count=()=>Object.values(cart).reduce((a,b)=>a+b,0);
@@ -569,16 +587,24 @@ button:focus-visible,a:focus-visible{outline:3px solid #ff784e55;outline-offset:
   });
   const has=count()>0;empty.hidden=has;items.hidden=!has;totalEl.textContent=money(total());checkoutTotal.textContent=money(total());go.disabled=!has;
   cartButton?.setAttribute('aria-label',has?'سلة التسوق، '+count()+' منتجات':'سلة التسوق');cartButton?.setAttribute('data-count',String(count()));
+  floatingPrice.textContent=money(total());floatingCount.textContent=String(count());floating.classList.toggle('is-visible',has);
  }
  function change(id,delta){cart[id]=(cart[id]||0)+delta;if(cart[id]<=0)delete cart[id];render();}
  function open(){overlay.classList.add('open');overlay.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';render();}
  function close(){overlay.classList.remove('open');overlay.setAttribute('aria-hidden','true');document.body.style.overflow='';}
- document.querySelectorAll('[data-add-demo]').forEach(btn=>btn.addEventListener('click',()=>{change(btn.dataset.addDemo,1);open();}));
+ document.querySelectorAll('[data-add-demo]').forEach(btn=>btn.addEventListener('click',()=>change(btn.dataset.addDemo,1)));
  cartButton?.addEventListener('click',open);
+ floating?.addEventListener('click',open);
  document.getElementById('shopClose').addEventListener('click',close);
  overlay.addEventListener('click',e=>{if(e.target===overlay)close();});
  document.getElementById('goCheckout').addEventListener('click',()=>{document.getElementById('shopCartView').hidden=true;document.getElementById('shopCheckoutView').hidden=false;document.getElementById('shopTitle').textContent='إتمام الطلب';document.getElementById('shopSubtitle').textContent='أدخل بيانات التوصيل التجريبية';});
  document.getElementById('backToCart').addEventListener('click',()=>{document.getElementById('shopCheckoutView').hidden=true;document.getElementById('shopCartView').hidden=false;document.getElementById('shopTitle').textContent='سلة التسوق';document.getElementById('shopSubtitle').textContent='مراجعة المنتجات قبل إتمام الطلب';});
+ const provinceGrid=document.getElementById('provinceGrid');
+ provinceGrid.querySelectorAll('[data-province]').forEach(btn=>btn.addEventListener('click',()=>{
+  provinceGrid.querySelectorAll('[data-province]').forEach(b=>{b.classList.remove('is-selected');b.setAttribute('aria-pressed','false');});
+  btn.classList.add('is-selected');btn.setAttribute('aria-pressed','true');
+  document.getElementById('selectedProvince').value=btn.dataset.province;
+ }));
  document.getElementById('shopCheckoutView').addEventListener('submit',e=>{
   e.preventDefault();if(!count())return;
   const data=new FormData(e.currentTarget);const order='TEST-'+Date.now().toString().slice(-7);
