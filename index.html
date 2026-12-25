@@ -138,6 +138,36 @@ button:focus-visible,a:focus-visible{outline:3px solid #ff784e55;outline-offset:
 }
 @media(prefers-reduced-motion:reduce){.hero-slide{transition:none}}
 
+
+/* Temporary MEXO New Year 2027 opening */
+.newyear-intro[hidden]{display:none!important}
+.newyear-intro{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#34302d 0%,#1b1b1c 42%,#101112 100%);color:#fff;opacity:1;visibility:visible;transition:opacity .75s ease,visibility .75s ease}
+.newyear-intro.is-leaving{opacity:0;visibility:hidden;pointer-events:none}
+.newyear-glow{position:absolute;width:min(85vw,620px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#ff784e23 0%,#ff784e0b 42%,transparent 70%);filter:blur(12px);animation:newyearGlow 3.8s ease-in-out infinite alternate}
+.newyear-content{position:relative;z-index:2;text-align:center;padding:24px;animation:newyearReveal 1.15s cubic-bezier(.18,.75,.25,1) both}
+.newyear-kicker{font:600 9px Arial,sans-serif;letter-spacing:3px;color:#ff9879;opacity:0;animation:newyearFade .7s .35s forwards}
+.newyear-mark{position:relative;width:92px;height:92px;margin:28px auto 15px;border:1px solid #ff987955;border-radius:28px;background:linear-gradient(145deg,#ffffff18,#ffffff05);box-shadow:0 15px 50px #0005,0 0 35px #ff784e18;display:grid;place-items:center;transform:scale(.65) rotate(-12deg);opacity:0;animation:newyearMark .9s .55s cubic-bezier(.16,1,.3,1) forwards}
+.newyear-mark span{font:800 58px Arial,sans-serif;color:#ff9879;letter-spacing:-5px}
+.newyear-mark i{position:absolute;right:-13px;top:-15px;font-style:normal;color:#fff;font-size:27px;text-shadow:0 0 18px #fff9;animation:newyearTwinkle 2s 1.2s infinite}
+.newyear-year{font:800 clamp(48px,13vw,76px)/1 Arial,sans-serif;letter-spacing:8px;color:#fff;margin:12px 0 18px;text-shadow:0 0 28px #ff784e33;opacity:0;animation:newyearFade .8s 1s forwards}
+.newyear-content h1{font:700 clamp(25px,7vw,36px)/1.65 Alexandria,system-ui,sans-serif;margin:0;opacity:0;animation:newyearFade .8s 1.35s forwards}
+.newyear-content h1 em{font-style:normal;color:#ff9879}
+.newyear-brand{font:800 13px Arial,sans-serif;letter-spacing:6px;color:#ff9879;margin-top:18px;opacity:0;animation:newyearFade .8s 1.65s forwards}
+.newyear-content p{font:400 11px Alexandria,system-ui,sans-serif;color:#c4c0bc;margin:12px 0 0;opacity:0;animation:newyearFade .8s 1.85s forwards}
+.newyear-snow{position:absolute;color:#fff;opacity:0;font-size:28px;text-shadow:0 0 20px #fff9;animation:newyearFloat 4.5s ease-in-out infinite}
+.newyear-snow-one{left:13%;top:24%;animation-delay:.2s}
+.newyear-snow-two{right:15%;top:30%;font-size:19px;animation-delay:1s}
+.newyear-snow-three{right:22%;bottom:20%;font-size:24px;animation-delay:1.8s}
+.newyear-skip{position:absolute;z-index:4;bottom:calc(24px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);border:1px solid #ffffff30;border-radius:30px;background:#ffffff0b;color:#ddd;padding:10px 17px;font:10px Alexandria,system-ui,sans-serif;white-space:nowrap}
+.newyear-skip span{color:#ff9879;margin-inline-start:8px}
+@keyframes newyearReveal{from{transform:translateY(18px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes newyearFade{to{opacity:1}}
+@keyframes newyearMark{to{transform:scale(1) rotate(0);opacity:1}}
+@keyframes newyearGlow{to{transform:scale(1.14);opacity:.7}}
+@keyframes newyearTwinkle{0%,100%{transform:rotate(0) scale(1);opacity:.8}50%{transform:rotate(35deg) scale(1.25);opacity:1}}
+@keyframes newyearFloat{0%{transform:translateY(18px) rotate(-15deg) scale(.7);opacity:0}30%{opacity:.8}75%{opacity:.5}100%{transform:translateY(-42px) rotate(25deg) scale(1.1);opacity:0}}
+@media(max-width:760px){.newyear-mark{width:82px;height:82px;border-radius:25px}.newyear-mark span{font-size:52px}.newyear-content{padding:20px}}
+@media(prefers-reduced-motion:reduce){.newyear-intro,.newyear-intro *{animation:none!important;transition:none!important}.newyear-content,.newyear-kicker,.newyear-year,.newyear-content h1,.newyear-brand,.newyear-content p{opacity:1}.newyear-mark{opacity:1;transform:none}}
 </style>
 </head>
 <body>
@@ -412,5 +442,45 @@ if(window.supabase?.createClient){
  mexoSupabase.auth.onAuthStateChange((_event,session)=>renderAccount(session?.user||null));
 }else{document.getElementById('googleLogin').disabled=true;accountStatus.textContent='خدمة تسجيل الدخول غير متاحة حالياً. حاول تحديث الصفحة.';}
 
+</script>
+<div id="mexoNewYearIntro" class="newyear-intro" aria-label="افتتاحية MEXO لرأس السنة 2027" hidden>
+ <div class="newyear-glow"></div>
+ <div class="newyear-snow newyear-snow-one" aria-hidden="true">✳</div>
+ <div class="newyear-snow newyear-snow-two" aria-hidden="true">✳</div>
+ <div class="newyear-snow newyear-snow-three" aria-hidden="true">✳</div>
+ <div class="newyear-content">
+  <div class="newyear-kicker">A NEW YEAR · A NEW WAY TO SHOP</div>
+  <div class="newyear-mark" aria-hidden="true"><span>M</span><i>✳</i></div>
+  <div class="newyear-year">2027</div>
+  <h1>عام جديد،<br><em>وتسوّق أجمل.</em></h1>
+  <div class="newyear-brand">MEXO</div>
+  <p>كل ما تحبه، في مكان واحد.</p>
+ </div>
+ <button class="newyear-skip" id="newyearSkip" type="button">تخطّي المقدمة <span>←</span></button>
+</div>
+<script>
+/* New Year splash is seasonal through 2 Jan 2027 and once per tab session */
+(()=>{
+ const intro=document.getElementById('mexoNewYearIntro');
+ if(!intro)return;
+ const now=new Date();
+ const expires=new Date('2027-01-03T00:00:00+03:00');
+ let alreadyShown=false;
+ try{alreadyShown=sessionStorage.getItem('mexo_newyear_2027_seen')==='1';}catch(e){}
+ if(now>=expires||alreadyShown)return;
+ intro.hidden=false;
+ document.body.style.overflow='hidden';
+ try{sessionStorage.setItem('mexo_newyear_2027_seen','1');}catch(e){}
+ let closed=false;
+ const close=()=>{
+  if(closed)return;closed=true;
+  intro.classList.add('is-leaving');
+  document.body.style.overflow='';
+  setTimeout(()=>{intro.hidden=true;intro.remove();},800);
+ };
+ document.getElementById('newyearSkip').addEventListener('click',close);
+ const duration=window.matchMedia('(prefers-reduced-motion: reduce)').matches?500:4200;
+ setTimeout(close,duration);
+})();
 </script>
 </body></html>
