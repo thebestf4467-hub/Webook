@@ -259,13 +259,13 @@ button:focus-visible,a:focus-visible{outline:3px solid #ff784e55;outline-offset:
 .newyear-flake-half{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .newyear-flake-upper{clip-path:inset(0 0 50% 0);animation:snowflakeUpperGate 7s cubic-bezier(.65,0,.25,1) .15s both}
 .newyear-flake-lower{clip-path:inset(50% 0 0 0);animation:snowflakeLowerGate 7s cubic-bezier(.65,0,.25,1) .15s both}
-.newyear-content{z-index:4;opacity:0;animation:newyearGateText 7s ease .15s both}
-.newyear-kicker,.newyear-year,.newyear-logo,.newyear-content h1,.newyear-content p{animation:none;opacity:0}
-.newyear-kicker{animation:newyearFade .55s 1.55s forwards}
-.newyear-year{animation:newyearFade .6s 1.8s forwards}
-.newyear-logo{animation:logoReveal .65s 2s forwards}
-.newyear-content h1{animation:newyearFade .6s 2.25s forwards}
-.newyear-content p{animation:newyearFade .6s 2.45s forwards}
+.newyear-content{z-index:4;opacity:0;animation:newyearGateText 10s ease .15s both}
+.newyear-kicker,.newyear-year,.newyear-logo,.newyear-content h1,.newyear-content p{opacity:0;animation-duration:10s;animation-timing-function:ease;animation-fill-mode:both}
+.newyear-kicker{animation-name:newyearKickerSequence}
+.newyear-year{animation-name:newyearYearSequence}
+.newyear-logo{animation-name:newyearLogoSequence}
+.newyear-content h1{animation-name:newyearHeadingSequence}
+.newyear-content p{animation-name:newyearParagraphSequence}
 @keyframes snowflakeUpperGate{
   0%,12%{transform:translateY(0)}
   30%,72%{transform:translateY(-112%)}
@@ -278,9 +278,14 @@ button:focus-visible,a:focus-visible{outline:3px solid #ff784e55;outline-offset:
 }
 @keyframes newyearGateText{
   0%,22%{opacity:0;transform:translateY(12px)}
-  32%,75%{opacity:1;transform:translateY(0)}
+  30%,78%{opacity:1;transform:translateY(0)}
   90%,100%{opacity:0;transform:translateY(-8px)}
 }
+@keyframes newyearKickerSequence{0%,16%{opacity:0;transform:translateY(8px)}22%,70%{opacity:1;transform:translateY(0)}76%,100%{opacity:0;transform:translateY(-6px)}}
+@keyframes newyearYearSequence{0%,19%{opacity:0;transform:translateY(8px)}25%,73%{opacity:1;transform:translateY(0)}79%,100%{opacity:0;transform:translateY(-6px)}}
+@keyframes newyearLogoSequence{0%,22%{opacity:0;transform:translateY(8px)}28%,76%{opacity:1;transform:translateY(0)}82%,100%{opacity:0;transform:translateY(-6px)}}
+@keyframes newyearHeadingSequence{0%,25%{opacity:0;transform:translateY(8px)}31%,79%{opacity:1;transform:translateY(0)}85%,100%{opacity:0;transform:translateY(-6px)}}
+@keyframes newyearParagraphSequence{0%,28%{opacity:0;transform:translateY(8px)}34%,82%{opacity:1;transform:translateY(0)}88%,100%{opacity:0;transform:translateY(-6px)}}
 @media(max-width:760px){.newyear-flake-pair{width:min(76vw,310px)}}
 @media(prefers-reduced-motion:reduce){.newyear-flake-upper,.newyear-flake-lower{animation:none;transform:none}.newyear-content{opacity:1;animation:none}.newyear-kicker,.newyear-year,.newyear-logo,.newyear-content h1,.newyear-content p{opacity:1;animation:none}}
 
@@ -288,9 +293,9 @@ button:focus-visible,a:focus-visible{outline:3px solid #ff784e55;outline-offset:
 .newyear-flake-pair{overflow:visible}
 .newyear-flake-half{position:absolute;left:0;width:100%;height:50%;overflow:hidden;inset-inline:0}
 .newyear-flake-half img{position:absolute;left:0;width:100%;height:200%;max-width:none;object-fit:fill}
-.newyear-flake-upper{top:0;clip-path:none;animation:snowflakeUpperGate 7s cubic-bezier(.65,0,.25,1) .15s both}
+.newyear-flake-upper{top:0;clip-path:none;animation:snowflakeUpperGate 10s cubic-bezier(.65,0,.25,1) .15s both}
 .newyear-flake-upper img{top:0}
-.newyear-flake-lower{top:50%;clip-path:none;animation:snowflakeLowerGate 7s cubic-bezier(.65,0,.25,1) .15s both}
+.newyear-flake-lower{top:50%;clip-path:none;animation:snowflakeLowerGate 10s cubic-bezier(.65,0,.25,1) .15s both}
 .newyear-flake-lower img{top:-100%}
 </style>
 </head>
@@ -649,7 +654,7 @@ if(window.supabase?.createClient){
   document.body.style.overflow='';
   setTimeout(()=>{intro.hidden=true;intro.remove();},800);
  };
- const duration=window.matchMedia('(prefers-reduced-motion: reduce)').matches?700:7000;
+ const duration=window.matchMedia('(prefers-reduced-motion: reduce)').matches?700:10000;
  setTimeout(close,duration);
 })();
 </script>
