@@ -333,6 +333,14 @@ button:focus-visible,a:focus-visible{outline:3px solid #ff784e55;outline-offset:
 .hero-controls.mz-controls .hero-arrow svg{width:15px;height:15px;stroke:currentColor}
 .category-section{padding-top:12px!important}
 @media(max-width:760px){.hero-controls.mz-controls{margin:4px auto 0!important;gap:9px}.category-section{padding-top:10px!important}.hero-controls.mz-controls .hero-arrow{width:23px;height:23px}}
+
+/* Keep only the three live slide indicators, directly beneath the active banner */
+.hero-controls.mz-controls{position:relative!important;display:flex!important;justify-content:center!important;align-items:center!important;width:100%!important;max-width:none!important;min-height:10px!important;margin:7px auto 0!important;padding:0!important;inset:auto!important;transform:none!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;z-index:2!important}
+.hero-controls.mz-controls .hero-dots{display:flex!important;align-items:center!important;justify-content:center!important;gap:10px!important}
+.hero-controls.mz-controls .hero-dot{display:block!important;flex:0 0 9px!important;width:9px!important;height:9px!important;min-width:9px!important;padding:0!important;border:0!important;border-radius:50%!important;background:#c9c2bc!important;transition:width .28s ease,background .28s ease,transform .28s ease!important}
+.hero-controls.mz-controls .hero-dot.is-active{flex-basis:30px!important;width:30px!important;height:9px!important;border-radius:8px!important;background:#ed805f!important}
+.category-section{padding-top:10px!important}
+@media(max-width:760px){.hero-controls.mz-controls{margin:6px auto 0!important}.hero-controls.mz-controls .hero-dots{gap:9px!important}.hero-controls.mz-controls .hero-dot{flex-basis:8px!important;width:8px!important;height:8px!important;min-width:8px!important}.hero-controls.mz-controls .hero-dot.is-active{flex-basis:27px!important;width:27px!important;height:8px!important}}
 </style>
 </head>
 <body>
@@ -387,16 +395,11 @@ button:focus-visible,a:focus-visible{outline:3px solid #ff784e55;outline-offset:
 </div>
 
 </section>
-<div class="hero-controls mz-controls">
+<div class="hero-controls mz-controls" aria-label="مؤشرات الإعلانات">
   <div class="hero-dots" role="group" aria-label="اختيار الإعلان">
     <button class="hero-dot is-active" type="button" data-hero-dot="0" aria-label="الإعلان الأول" aria-pressed="true"></button>
     <button class="hero-dot" type="button" data-hero-dot="1" aria-label="الإعلان الثاني" aria-pressed="false"></button>
     <button class="hero-dot" type="button" data-hero-dot="2" aria-label="الإعلان الثالث" aria-pressed="false"></button>
-  </div>
-  <span class="hero-count" id="heroCount" aria-live="polite">01 / 03</span>
-  <div class="hero-arrows">
-    <button class="hero-arrow" id="heroPrev" type="button" aria-label="الإعلان السابق"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5 7 7-7 7"/></svg></button>
-    <button class="hero-arrow" id="heroNext" type="button" aria-label="الإعلان التالي"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/></svg></button>
   </div>
 </div>
 <section class="category-section" id="categories">
