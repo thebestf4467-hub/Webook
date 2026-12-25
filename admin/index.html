@@ -115,7 +115,7 @@ function loadSupabase(){
   const trySource=index=>{if(index>=sources.length){reject(new Error('تعذر تحميل خدمة الدخول. تحقق من الإنترنت أو افتح الصفحة في متصفح آخر.'));return}
    const script=document.createElement('script');script.src=sources[index];script.async=true;script.onload=()=>{if(window.supabase?.createClient)accept();else trySource(index+1)};script.onerror=()=>trySource(index+1);document.head.appendChild(script)};
   trySource(0);
- });
+ }).catch(error=>{loadingLibrary=null;throw error});
  return loadingLibrary;
 }
 function showLogin(message=''){el('loginPanel').classList.remove('hidden');el('dashboard').classList.add('hidden');el('logoutBtn').classList.add('hidden');setLoginError(message)}
