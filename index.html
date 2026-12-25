@@ -321,6 +321,18 @@ button:focus-visible,a:focus-visible{outline:3px solid #ff784e55;outline-offset:
 .hero-controls.mz-controls .hero-arrow{width:25px;height:25px;border:1px solid #e8ded8;border-radius:50%;background:#fff;color:#d87555;display:grid;place-items:center;padding:0}
 .hero-controls.mz-controls .hero-arrow svg{width:12px;height:12px;stroke:currentColor}
 @media(max-width:760px){.hero-controls.mz-controls{margin:14px auto 30px!important;gap:9px;padding:7px 10px}.hero-controls.mz-controls .hero-arrow{width:23px;height:23px}}
+
+/* Minimal MYZOON carousel navigation: no enclosing capsule, compact spacing */
+.hero-controls.mz-controls{position:relative!important;inset:auto!important;left:auto!important;right:auto!important;bottom:auto!important;transform:none!important;z-index:1!important;display:flex;align-items:center;justify-content:center;gap:10px;width:max-content;max-width:calc(100% - 20px);margin:5px auto 0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+.hero-controls.mz-controls .hero-dots{display:flex;align-items:center;gap:7px}
+.hero-controls.mz-controls .hero-dot{width:6px;height:6px;min-width:6px;padding:0;border:0;border-radius:50%;background:#c9c2bc}
+.hero-controls.mz-controls .hero-dot.is-active{width:17px;background:#ed805f;border-radius:8px}
+.hero-controls.mz-controls .hero-count{color:#716a65;font:700 9px/1 Arial,sans-serif;letter-spacing:1px;white-space:nowrap}
+.hero-controls.mz-controls .hero-arrows{display:flex;gap:5px;margin-inline-start:0}
+.hero-controls.mz-controls .hero-arrow{width:25px;height:25px;border:0;border-radius:50%;background:transparent;color:#d87555;display:grid;place-items:center;padding:0}
+.hero-controls.mz-controls .hero-arrow svg{width:15px;height:15px;stroke:currentColor}
+.category-section{padding-top:12px!important}
+@media(max-width:760px){.hero-controls.mz-controls{margin:4px auto 0!important;gap:9px}.category-section{padding-top:10px!important}.hero-controls.mz-controls .hero-arrow{width:23px;height:23px}}
 </style>
 </head>
 <body>
