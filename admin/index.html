@@ -1,39 +1,219 @@
 <!doctype html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#17191b"><title>MYZOON — الإدارة</title><link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&display=swap" rel="stylesheet"><style>
-:root{--bg:#f5f4f2;--ink:#191a1b;--muted:#85817d;--line:#e8e3de;--accent:#df805f;--dark:#17191b}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Alexandria,sans-serif}button,input,textarea,select{font:inherit}.shell{max-width:1180px;margin:auto;padding:22px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:26px}.brand{font-weight:800;letter-spacing:1px;font-size:22px}.brand span{color:var(--accent)}.sub{font-size:11px;color:var(--muted);margin-top:5px}.btn{border:0;border-radius:12px;padding:11px 16px;background:var(--dark);color:#fff;cursor:pointer}.btn.alt{background:#fff;color:var(--ink);border:1px solid var(--line)}.btn.accent{background:var(--accent);color:#fff}.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:16px}.login{max-width:430px;margin:9vh auto}.login h1{font-size:23px}.field{display:grid;gap:7px;margin:13px 0;font-size:12px;color:#5e5955}.field input,.field textarea,.field select{width:100%;border:1px solid var(--line);border-radius:11px;padding:12px;background:#fff;outline:none}.field input:focus,.field textarea:focus{border-color:var(--accent)}@media(max-width:700px){.field input,.field textarea,.field select{font-size:16px!important}}.muted{color:var(--muted);font-size:12px}.error{color:#b44736;font-size:12px;min-height:20px}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:17px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:25px;margin-top:9px}.tabs{display:flex;gap:8px;overflow:auto;margin:18px 0}.tab{white-space:nowrap;border:1px solid var(--line);background:#fff;border-radius:30px;padding:10px 15px;color:#555}.tab.active{background:var(--dark);color:#fff}.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}table{width:100%;border-collapse:collapse;font-size:12px;min-width:620px}th,td{text-align:right;padding:12px 10px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:500}.table-wrap{overflow:auto}.pill{display:inline-block;background:#f5eee9;color:#a95539;padding:5px 9px;border-radius:30px;font-size:10px}.hidden{display:none!important}.product-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}.product-form .wide{grid-column:1/-1}.actions{display:flex;gap:7px}.empty{padding:28px;text-align:center;color:var(--muted)}@media(max-width:700px){.shell{padding:15px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stat strong{font-size:21px}.panel{padding:15px}.top .sub{max-width:190px}.product-form{grid-template-columns:1fr}.product-form .wide{grid-column:auto}}
-</style></head><body><main class="shell">
-<header class="top"><div><div class="brand">MY<span>ZOON</span> <small style="font-size:11px;color:#888">/ ADMIN</small></div><div class="sub">لوحة الإدارة المستقلة</div></div><button id="logout" class="btn alt hidden">تسجيل الخروج</button></header>
-<section id="loginPanel" class="panel login"><h1>دخول الإدارة</h1><p class="muted">هذه المنطقة مخصصة للمدير المعتمد فقط.</p><form id="loginForm"><label class="field">البريد الإلكتروني<input id="email" type="email" value="thebestf4467@gmail.com" autocomplete="username" required></label><label class="field">كلمة المرور<input id="password" type="password" autocomplete="current-password" required></label><button id="loginButton" class="btn accent" type="button" style="width:100%">دخول آمن</button></form><p id="loginError" class="error"></p></section>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#17191b"><title>MYZOON — لوحة الإدارة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f3f1;--surface:#fff;--ink:#191a1b;--muted:#85817d;--line:#e9e5e1;--accent:#df805f;--dark:#17191b;--good:#287a59;--bad:#b44736;--radius:18px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Alexandria,system-ui,sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.55;cursor:wait}
+.shell{max-width:1240px;margin:auto;padding:22px}.top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:24px}.brand{font-size:23px;font-weight:800;letter-spacing:.5px}.brand span{color:var(--accent)}.sub,.muted{color:var(--muted);font-size:12px}.sub{margin-top:5px}
+.btn{border:0;border-radius:12px;padding:11px 16px;background:var(--dark);color:#fff;min-height:42px}.btn.alt{background:#fff;color:var(--ink);border:1px solid var(--line)}.btn.accent{background:var(--accent);color:#fff}.btn.danger{background:#fff1ee;color:var(--bad)}.btn.small{padding:7px 11px;min-height:34px;font-size:11px}
+.panel,.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)}.panel{padding:20px;margin-bottom:16px}.login{max-width:440px;margin:8vh auto}.login h1{font-size:23px;margin:0 0 8px}.field{display:grid;gap:7px;margin:14px 0;font-size:12px;color:#5e5955}.field input,.field textarea,.field select,.search{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff;color:var(--ink);outline:none;min-height:45px}.field input:focus,.field textarea:focus,.field select:focus,.search:focus{border-color:var(--accent);box-shadow:0 0 0 3px #df805f18}.field input[type=checkbox]{width:18px;min-height:18px;accent-color:var(--accent)}
+.error{color:var(--bad);font-size:12px;min-height:20px;white-space:pre-wrap}.success{color:var(--good)}.hidden{display:none!important}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.stat{padding:17px}.stat small{color:var(--muted);font-size:11px}.stat strong{display:block;font-size:25px;margin-top:9px;overflow-wrap:anywhere}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.row h2,.row h3{margin:0}.tabs{display:flex;gap:8px;overflow:auto;padding:4px 0 12px;margin:16px 0}.tab{white-space:nowrap;border:1px solid var(--line);background:#fff;border-radius:30px;padding:10px 16px;color:#555}.tab.active{background:var(--dark);border-color:var(--dark);color:#fff}
+.table-wrap{overflow:auto;width:100%;margin-top:12px}table{width:100%;border-collapse:collapse;font-size:12px;min-width:650px}th,td{text-align:right;padding:13px 11px;border-bottom:1px solid var(--line);vertical-align:middle}th{color:var(--muted);font-weight:500;background:#faf9f8;white-space:nowrap}td{max-width:260px;overflow-wrap:anywhere}
+.pill{display:inline-flex;padding:5px 9px;border-radius:30px;background:#f5eee9;color:#a95539;font-size:10px}.pill.good{background:#eaf5ef;color:var(--good)}.empty,.loading{padding:28px;text-align:center;color:var(--muted);font-size:12px}.toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.toolbar .search{max-width:300px}
+.product-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px;padding:16px;background:#faf9f8;border:1px solid var(--line);border-radius:15px;margin:12px 0}.wide{grid-column:1/-1}.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.section-note{padding:12px 14px;background:#faf8f6;border-radius:12px;color:var(--muted);font-size:11px;line-height:1.8;margin:12px 0}
+.toast{position:fixed;bottom:22px;left:22px;z-index:20;max-width:min(420px,calc(100vw - 32px));padding:13px 16px;border-radius:13px;background:var(--dark);color:#fff;box-shadow:0 10px 30px #0002;font-size:12px}
+@media(max-width:760px){.shell{padding:14px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.stat{padding:13px}.stat strong{font-size:20px}.panel{padding:15px}.login{margin:5vh auto}.product-form{grid-template-columns:1fr}.wide{grid-column:auto}.toolbar{width:100%}.toolbar .search{max-width:none;flex:1;min-width:150px}.top{margin-bottom:17px}}
+@media(max-width:380px){.grid{grid-template-columns:1fr 1fr}.brand{font-size:20px}.btn{padding:10px 12px}}
+</style>
+</head>
+<body>
+<main class="shell">
+<header class="top">
+ <div><div class="brand">MY<span>ZOON</span> <small style="font-size:11px;color:#888">/ ADMIN</small></div><div class="sub">مركز إدارة المتجر</div></div>
+ <button id="logoutBtn" class="btn alt hidden" type="button">تسجيل الخروج</button>
+</header>
+
+<section id="loginPanel" class="panel login">
+ <h1>دخول الإدارة</h1><p class="muted">سجّل الدخول بحساب المدير المعتمد.</p>
+ <form id="loginForm" novalidate>
+  <label class="field">البريد الإلكتروني<input id="email" type="email" inputmode="email" autocomplete="username" value="thebestf4467@gmail.com" required></label>
+  <label class="field">كلمة المرور<input id="password" type="password" autocomplete="current-password" required></label>
+  <button id="loginButton" class="btn accent" type="submit" style="width:100%">دخول آمن</button>
+ </form>
+ <p id="loginError" class="error" role="alert" aria-live="polite"></p>
+</section>
+
 <section id="dashboard" class="hidden">
-<div class="row"><div><h2 style="margin:0;font-size:19px">نظرة عامة</h2><p class="muted">ملخص نشاط المتجر</p></div><button class="btn alt" id="refresh">تحديث البيانات</button></div>
-<div class="grid"><div class="stat"><small>المستخدمون المسجلون</small><strong id="usersCount">—</strong></div><div class="stat"><small>زيارات الموقع</small><strong id="visitsCount">—</strong></div><div class="stat"><small>زيارات اليوم</small><strong id="todayCount">—</strong></div><div class="stat"><small>الطلبات المسجلة</small><strong id="ordersCount">—</strong></div><div class="stat"><small>المنتجات</small><strong id="productsCount">—</strong></div><div class="stat"><small>المنتجات النشطة</small><strong id="activeCount">—</strong></div><div class="stat"><small>إجمالي قيمة الطلبات</small><strong id="salesCount">—</strong></div></div>
-<nav class="tabs"><button class="tab active" data-view="overview">الرئيسية</button><button class="tab" data-view="users">المستخدمون</button><button class="tab" data-view="products">المنتجات</button><button class="tab" data-view="orders">الطلبات</button></nav>
-<section id="view-overview" class="panel"><h3>مرحباً بك في إدارة MYZOON</h3><p class="muted">يمكنك متابعة المستخدمين وإدارة كتالوج المنتجات من هنا. إحصائيات الزيارات تبدأ بالظهور بعد تفعيل تسجيل الزيارات في واجهة المتجر.</p></section>
-<section id="view-users" class="panel hidden"><div class="row"><h3>المستخدمون</h3><button class="btn alt" id="loadUsers">تحميل المستخدمين</button></div><div id="usersTable" class="table-wrap"><div class="empty">اضغط تحميل المستخدمين</div></div></section>
-<section id="view-products" class="panel hidden"><div class="row"><h3>إدارة المنتجات</h3><button class="btn accent" id="newProduct">إضافة منتج</button></div><form id="productForm" class="product-form hidden"><input id="productId" type="hidden"><label class="field">اسم المنتج<input id="pName" required></label><label class="field">التصنيف<input id="pCategory" required></label><label class="field">السعر بالدينار<input id="pPrice" type="number" min="0" required></label><label class="field">الكمية<input id="pStock" type="number" min="0" value="0" required></label><label class="field wide">رابط الصورة<input id="pImage" type="url" placeholder="https://..."></label><label class="field wide">الوصف<textarea id="pDescription" rows="2"></textarea></label><label class="field"><span><input id="pActive" type="checkbox" checked style="width:auto"> منتج نشط</span></label><div class="actions wide"><button class="btn accent">حفظ المنتج</button><button type="button" class="btn alt" id="cancelProduct">إلغاء</button></div></form><div id="productsTable" class="table-wrap"><div class="empty">جارٍ التحميل...</div></div></section>
-<section id="view-orders" class="panel hidden"><h3>الطلبات</h3><p class="muted">الطلبات التجريبية التي تتم داخل واجهة المتجر الحالية لا تُحفظ في قاعدة البيانات؛ ستظهر هنا الطلبات المسجلة فعلياً فقط.</p><div id="ordersTable" class="table-wrap"></div></section>
-</section></main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
-const URL='https://zojbrsbqpbtalnnhbbgf.supabase.co',KEY='sb_publishable_o3-zdKfSWqf4qzdHbZHFnA_ZXclEUPX';
-let db=null,supabaseLoading=null;const $=id=>document.getElementById(id);
-function ensureSupabase(){if(db)return Promise.resolve(db);if(window.supabase?.createClient){db=window.supabase.createClient(URL,KEY);return Promise.resolve(db)}if(supabaseLoading)return supabaseLoading;supabaseLoading=(async()=>{for(const src of ['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2','https://unpkg.com/@supabase/supabase-js@2']){try{await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=src;script.onload=resolve;script.onerror=()=>reject(new Error('تعذر تحميل مكتبة الدخول'));document.head.appendChild(script)});if(window.supabase?.createClient){db=window.supabase.createClient(URL,KEY);return db}}catch(e){}}throw new Error('تعذر تحميل خدمة تسجيل الدخول. تحقق من اتصال الإنترنت ثم أعد المحاولة.');})();return supabaseLoading}const money=n=>new Intl.NumberFormat('ar-IQ').format(Number(n||0))+' د.ع';
-let currentProducts=[];
-function showError(s){$('loginError').textContent=s||''}
-async function adminCheck(){const {data:{user},error:userError}=await db.auth.getUser();if(userError)throw userError;if(!user)return {ok:false,message:'لم يتم العثور على جلسة دخول.'};const {error}=await db.rpc('myzoon_admin_overview');if(error)return {ok:false,message:'تم تسجيل الدخول، لكن فشل التحقق من صلاحية المدير: '+error.message};return {ok:true}}
-async function start(){const result=await adminCheck();if(!result.ok){$('loginPanel').classList.remove('hidden');$('dashboard').classList.add('hidden');$('logout').classList.add('hidden');showError(result.message);return false}$('loginPanel').classList.add('hidden');$('dashboard').classList.remove('hidden');$('logout').classList.remove('hidden');await refreshAll();return true}
-async function refreshAll(){const {data,error}=await db.rpc('myzoon_admin_overview');if(error){showError(error.message);return}const v=data||{};$('usersCount').textContent=money(v.users);$('visitsCount').textContent=money(v.visits);$('todayCount').textContent=money(v.visits_today);$('ordersCount').textContent=money(v.orders);$('productsCount').textContent=money(v.products);$('activeCount').textContent=money(v.active_products);$('salesCount').textContent=money(v.sales);await loadProducts()}
-async function performLogin(){const submit=$('loginButton');if(submit.disabled)return;if(!window.supabase?.createClient){showError('تعذر تحميل خدمة تسجيل الدخول. حدّث الصفحة وحاول مجدداً.');return}submit.disabled=true;submit.textContent='جارٍ التحقق...';showError('');try{await ensureSupabase();const email=$('email').value.trim().toLowerCase(),password=$('password').value;if(!email||!password){showError('أدخل البريد الإلكتروني وكلمة المرور.');return}const {error}=await db.auth.signInWithPassword({email,password});if(error){showError('تعذر تسجيل الدخول: '+error.message);return}await start()}catch(err){showError('حدث خطأ أثناء الدخول: '+(err?.message||String(err)))}finally{submit.disabled=false;submit.textContent='دخول آمن'}}
-$('loginButton').addEventListener('click',performLogin);$('loginForm').addEventListener('submit',e=>e.preventDefault());
-$('logout').onclick=async()=>{await db.auth.signOut();location.reload()};$('refresh').onclick=refreshAll;
-document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x===b));['overview','users','products','orders'].forEach(v=>$('view-'+v).classList.toggle('hidden',v!==b.dataset.view));if(b.dataset.view==='users')loadUsers();if(b.dataset.view==='products')loadProducts();if(b.dataset.view==='orders')loadOrders()});
-async function loadUsers(){const {data,error}=await db.rpc('myzoon_admin_users');if(error){$('usersTable').textContent=error.message;return}const rows=data||[];$('usersTable').innerHTML=rows.length?'<table><thead><tr><th>الاسم</th><th>البريد</th><th>الهاتف</th><th>تاريخ التسجيل</th><th>آخر دخول</th></tr></thead><tbody>'+rows.map(u=>'<tr><td>'+esc(u.full_name||'—')+'</td><td>'+esc(u.email||'—')+'</td><td>'+esc(u.phone||'—')+'</td><td>'+date(u.created_at)+'</td><td>'+date(u.last_sign_in_at)+'</td></tr>').join('')+'</tbody></table>':'<div class="empty">لا يوجد مستخدمون</div>'}
-async function loadProducts(){const {data,error}=await db.from('myzoon_products').select('*').order('created_at',{ascending:false});if(error){$('productsTable').textContent=error.message;return}currentProducts=data||[];$('productsTable').innerHTML=currentProducts.length?'<table><thead><tr><th>المنتج</th><th>التصنيف</th><th>السعر</th><th>المخزون</th><th>الحالة</th><th>إجراءات</th></tr></thead><tbody>'+currentProducts.map(p=>'<tr><td>'+esc(p.name)+'</td><td>'+esc(p.category)+'</td><td>'+money(p.price)+'</td><td>'+p.stock+'</td><td><span class="pill">'+(p.active?'نشط':'مخفي')+'</span></td><td><div class="actions"><button class="btn alt" data-edit="'+p.id+'">تعديل</button><button class="btn alt" data-delete="'+p.id+'">حذف</button></div></td></tr>').join('')+'</tbody></table>':'<div class="empty">لا توجد منتجات بعد. أضف أول منتج.</div>';document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editProduct(b.dataset.edit));document.querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>deleteProduct(b.dataset.delete))}
-function resetProduct(){$('productForm').reset();$('productId').value='';$('pActive').checked=true;$('productForm').classList.add('hidden')}
-$('newProduct').onclick=()=>{$('productForm').reset();$('productId').value='';$('pActive').checked=true;$('productForm').classList.remove('hidden')};$('cancelProduct').onclick=resetProduct;
-function editProduct(id){const p=currentProducts.find(x=>x.id===id);if(!p)return;$('productId').value=p.id;$('pName').value=p.name;$('pCategory').value=p.category;$('pPrice').value=p.price;$('pStock').value=p.stock;$('pImage').value=p.image_url||'';$('pDescription').value=p.description||'';$('pActive').checked=p.active;$('productForm').classList.remove('hidden');$('productForm').scrollIntoView({behavior:'smooth'})}
-$('productForm').onsubmit=async e=>{e.preventDefault();const id=$('productId').value;const item={name:$('pName').value.trim(),category:$('pCategory').value.trim(),price:Number($('pPrice').value),stock:Number($('pStock').value),image_url:$('pImage').value.trim()||null,description:$('pDescription').value.trim()||null,active:$('pActive').checked,updated_at:new Date().toISOString()};const q=id?db.from('myzoon_products').update(item).eq('id',id):db.from('myzoon_products').insert(item);const {error}=await q;if(error){alert(error.message);return}resetProduct();await loadProducts();await refreshAll()};
-async function deleteProduct(id){if(!confirm('حذف هذا المنتج؟'))return;const {error}=await db.from('myzoon_products').delete().eq('id',id);if(error){alert(error.message);return}await loadProducts();await refreshAll()}
-async function loadOrders(){const {data,error}=await db.from('orders').select('order_number,status,total_amount,shipping_name,shipping_phone,created_at').order('created_at',{ascending:false}).limit(100);$('ordersTable').innerHTML=error?'<p class="muted">'+esc(error.message)+'</p>':data?.length?'<table><thead><tr><th>رقم الطلب</th><th>العميل</th><th>الهاتف</th><th>الحالة</th><th>القيمة</th><th>التاريخ</th></tr></thead><tbody>'+data.map(o=>'<tr><td>'+esc(o.order_number||'—')+'</td><td>'+esc(o.shipping_name||'—')+'</td><td>'+esc(o.shipping_phone||'—')+'</td><td>'+esc(o.status)+'</td><td>'+money(o.total_amount)+'</td><td>'+date(o.created_at)+'</td></tr>').join('')+'</tbody></table>':'<div class="empty">لا توجد طلبات مسجلة بعد</div>'}
-function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function date(s){return s?new Date(s).toLocaleString('ar-IQ'):'—'}
-ensureSupabase().then(()=>db.auth.getSession()).then(({data})=>{if(data.session)start()}).catch(()=>{});
-</script></body></html>
+ <div class="row" style="margin-bottom:14px"><div><h2 style="font-size:20px">نظرة عامة</h2><p class="muted">ملخص بيانات MYZOON</p></div><button id="refreshBtn" class="btn alt" type="button">تحديث البيانات</button></div>
+ <div class="grid">
+  <article class="stat"><small>المستخدمون</small><strong id="usersCount">—</strong></article>
+  <article class="stat"><small>الزيارات الكلية</small><strong id="visitsCount">—</strong></article>
+  <article class="stat"><small>زيارات اليوم</small><strong id="todayCount">—</strong></article>
+  <article class="stat"><small>الطلبات</small><strong id="ordersCount">—</strong></article>
+  <article class="stat"><small>كل المنتجات</small><strong id="productsCount">—</strong></article>
+  <article class="stat"><small>المنتجات النشطة</small><strong id="activeCount">—</strong></article>
+  <article class="stat"><small>قيمة الطلبات غير الملغاة</small><strong id="salesCount">—</strong></article>
+ </div>
+ <nav class="tabs" aria-label="أقسام الإدارة">
+  <button class="tab active" data-view="overview" type="button">الرئيسية</button>
+  <button class="tab" data-view="users" type="button">المستخدمون</button>
+  <button class="tab" data-view="products" type="button">المنتجات</button>
+  <button class="tab" data-view="orders" type="button">الطلبات</button>
+ </nav>
+ <section id="view-overview" class="panel">
+  <h3>مرحباً بك في إدارة MYZOON</h3>
+  <p class="muted">استخدم الأقسام لمتابعة الحسابات والمنتجات والطلبات المسجلة في قاعدة البيانات.</p>
+  <div class="section-note">تنبيه: إحصائيات الزيارات تعتمد على تفعيل تسجيل الزيارة داخل واجهة المتجر. الطلبات التي لم تُحفظ في قاعدة البيانات لن تظهر هنا.</div>
+ </section>
+ <section id="view-users" class="panel hidden">
+  <div class="row"><h3>المستخدمون المسجلون</h3><div class="toolbar"><input id="userSearch" class="search" type="search" placeholder="بحث بالاسم أو البريد أو الهاتف"><button id="usersReload" class="btn alt" type="button">تحديث</button></div></div>
+  <div id="usersTable" class="table-wrap"><div class="empty">اضغط تحديث لتحميل المستخدمين.</div></div>
+ </section>
+ <section id="view-products" class="panel hidden">
+  <div class="row"><h3>إدارة المنتجات</h3><button id="newProductBtn" class="btn accent" type="button">إضافة منتج</button></div>
+  <form id="productForm" class="product-form hidden">
+   <input id="productId" type="hidden">
+   <label class="field">اسم المنتج<input id="pName" maxlength="180" required></label>
+   <label class="field">التصنيف<input id="pCategory" maxlength="100" required></label>
+   <label class="field">السعر بالدينار<input id="pPrice" type="number" min="0" step="0.01" required></label>
+   <label class="field">الكمية<input id="pStock" type="number" min="0" step="1" value="0" required></label>
+   <label class="field wide">رابط الصورة<input id="pImage" type="url" placeholder="https://..."></label>
+   <label class="field wide">الوصف<textarea id="pDescription" rows="3" maxlength="3000"></textarea></label>
+   <label class="field"><span><input id="pActive" type="checkbox" checked> منتج نشط</span></label>
+   <div class="actions wide"><button id="saveProductBtn" class="btn accent" type="submit">حفظ المنتج</button><button id="cancelProductBtn" class="btn alt" type="button">إلغاء</button></div>
+   <p id="productError" class="error wide" role="alert"></p>
+  </form>
+  <div class="toolbar"><input id="productSearch" class="search" type="search" placeholder="بحث عن منتج أو تصنيف"></div>
+  <div id="productsTable" class="table-wrap"><div class="empty">جارٍ تحميل المنتجات...</div></div>
+ </section>
+ <section id="view-orders" class="panel hidden">
+  <div class="row"><h3>الطلبات المسجلة</h3><button id="ordersReload" class="btn alt" type="button">تحديث</button></div>
+  <p class="muted">تظهر هنا الطلبات الموجودة فعلياً في قاعدة البيانات.</p>
+  <div id="ordersTable" class="table-wrap"><div class="empty">اضغط تحديث لتحميل الطلبات.</div></div>
+ </section>
+ <p id="dashboardError" class="error" role="alert"></p>
+</section>
+</main>
+<div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+const SUPABASE_URL='https://zojbrsbqpbtalnnhbbgf.supabase.co';
+const SUPABASE_KEY='sb_publishable_o3-zdKfSWqf4qzdHbZHFnA_ZXclEUPX';
+const ADMIN_EMAIL='thebestf4467@gmail.com';
+let db=null,loadingLibrary=null,allUsers=[],allProducts=[],toastTimer=null;
+const el=id=>document.getElementById(id);
+const money=value=>new Intl.NumberFormat('ar-IQ',{maximumFractionDigits:2}).format(Number(value)||0)+' د.ع';
+const date=value=>value?new Date(value).toLocaleString('ar-IQ'):'—';
+const escapeHTML=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+function notify(message,isError=false){const node=el('toast');node.textContent=message;node.style.background=isError?'#8e382d':'#17191b';node.classList.remove('hidden');clearTimeout(toastTimer);toastTimer=setTimeout(()=>node.classList.add('hidden'),3600)}
+function setLoginError(message=''){el('loginError').textContent=message}
+function setBusy(button,busy,label){if(!button)return;button.disabled=busy;if(busy){button.dataset.oldLabel=button.textContent;button.textContent=label||'جارٍ التنفيذ...'}else{button.textContent=button.dataset.oldLabel||label||'حفظ';delete button.dataset.oldLabel}}
+function loadSupabase(){
+ if(db)return Promise.resolve(db);
+ if(loadingLibrary)return loadingLibrary;
+ loadingLibrary=new Promise((resolve,reject)=>{
+  const accept=()=>{if(!window.supabase?.createClient){reject(new Error('تم تحميل الملف لكن مكتبة Supabase غير متاحة.'));return}try{db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});resolve(db)}catch(error){reject(error)}};
+  if(window.supabase?.createClient){accept();return}
+  const sources=['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2','https://unpkg.com/@supabase/supabase-js@2'];
+  const trySource=index=>{if(index>=sources.length){reject(new Error('تعذر تحميل خدمة الدخول. تحقق من الإنترنت أو افتح الصفحة في متصفح آخر.'));return}
+   const script=document.createElement('script');script.src=sources[index];script.async=true;script.onload=()=>{if(window.supabase?.createClient)accept();else trySource(index+1)};script.onerror=()=>trySource(index+1);document.head.appendChild(script)};
+  trySource(0);
+ });
+ return loadingLibrary;
+}
+function showLogin(message=''){el('loginPanel').classList.remove('hidden');el('dashboard').classList.add('hidden');el('logoutBtn').classList.add('hidden');setLoginError(message)}
+function showDashboard(){el('loginPanel').classList.add('hidden');el('dashboard').classList.remove('hidden');el('logoutBtn').classList.remove('hidden')}
+async function verifyAdmin(){
+ const {data,error}=await db.auth.getUser();if(error)throw error;
+ const user=data?.user;if(!user)return false;
+ if((user.email||'').toLowerCase()!==ADMIN_EMAIL)throw new Error('هذا الحساب ليس ضمن حساب المدير المعتمد.');
+ const {error:rpcError}=await db.rpc('myzoon_admin_overview');if(rpcError)throw new Error('الحساب غير مخوّل بلوحة الإدارة: '+rpcError.message);
+ return true;
+}
+async function login(event){
+ event?.preventDefault();const button=el('loginButton');if(button.disabled)return;
+ const email=el('email').value.trim().toLowerCase(),password=el('password').value;
+ if(!email||!password){setLoginError('أدخل البريد الإلكتروني وكلمة المرور.');return}
+ setBusy(button,true,'جارٍ تسجيل الدخول...');setLoginError('');
+ try{
+  await loadSupabase();
+  const {error}=await db.auth.signInWithPassword({email,password});if(error)throw error;
+  const allowed=await verifyAdmin();if(!allowed)throw new Error('تعذر التحقق من جلسة المدير.');
+  el('password').value='';showDashboard();await loadOverview();notify('تم تسجيل الدخول بنجاح');
+ }catch(error){try{await db?.auth?.signOut()}catch(_){}showLogin('تعذر الدخول: '+(error?.message||'خطأ غير معروف'))}
+ finally{setBusy(button,false,'دخول آمن')}
+}
+async function logout(){try{if(db)await db.auth.signOut()}catch(error){notify(error.message,true)}showLogin('تم تسجيل الخروج.');}
+function setStat(id,value){el(id).textContent=money(value)}
+async function loadOverview(){
+ el('dashboardError').textContent='';
+ try{
+  const {data,error}=await db.rpc('myzoon_admin_overview');if(error)throw error;const stats=data||{};
+  setStat('usersCount',stats.users);setStat('visitsCount',stats.visits);setStat('todayCount',stats.visits_today);
+  setStat('ordersCount',stats.orders);setStat('productsCount',stats.products);setStat('activeCount',stats.active_products);setStat('salesCount',stats.sales);
+ }catch(error){el('dashboardError').textContent='تعذر تحميل الإحصائيات: '+error.message}
+}
+function switchView(name){
+ document.querySelectorAll('[data-view]').forEach(button=>button.classList.toggle('active',button.dataset.view===name));
+ ['overview','users','products','orders'].forEach(view=>el('view-'+view).classList.toggle('hidden',view!==name));
+ if(name==='users')loadUsers();if(name==='products')loadProducts();if(name==='orders')loadOrders();
+}
+async function loadUsers(){
+ const target=el('usersTable');target.innerHTML='<div class="loading">جارٍ تحميل المستخدمين...</div>';
+ try{const {data,error}=await db.rpc('myzoon_admin_users');if(error)throw error;allUsers=data||[];renderUsers()}
+ catch(error){target.innerHTML='<div class="empty">'+escapeHTML(error.message)+'</div>'}
+}
+function renderUsers(){
+ const query=el('userSearch').value.trim().toLowerCase();
+ const rows=allUsers.filter(user=>[user.full_name,user.email,user.phone].some(value=>String(value||'').toLowerCase().includes(query)));
+ el('usersTable').innerHTML=rows.length?'<table><thead><tr><th>الاسم</th><th>البريد الإلكتروني</th><th>الهاتف</th><th>تاريخ التسجيل</th><th>آخر دخول</th></tr></thead><tbody>'+rows.map(user=>'<tr><td>'+escapeHTML(user.full_name||'—')+'</td><td>'+escapeHTML(user.email||'—')+'</td><td>'+escapeHTML(user.phone||'—')+'</td><td>'+date(user.created_at)+'</td><td>'+date(user.last_sign_in_at)+'</td></tr>').join('')+'</tbody></table>':'<div class="empty">لا توجد نتائج مطابقة.</div>';
+}
+async function loadProducts(){
+ const target=el('productsTable');target.innerHTML='<div class="loading">جارٍ تحميل المنتجات...</div>';
+ try{const {data,error}=await db.from('myzoon_products').select('id,name,category,price,stock,image_url,description,active,created_at,updated_at').order('created_at',{ascending:false});if(error)throw error;allProducts=data||[];renderProducts()}
+ catch(error){target.innerHTML='<div class="empty">تعذر تحميل المنتجات: '+escapeHTML(error.message)+'</div>'}
+}
+function renderProducts(){
+ const query=el('productSearch').value.trim().toLowerCase();
+ const rows=allProducts.filter(product=>[product.name,product.category].some(value=>String(value||'').toLowerCase().includes(query)));
+ el('productsTable').innerHTML=rows.length?'<table><thead><tr><th>المنتج</th><th>التصنيف</th><th>السعر</th><th>الكمية</th><th>الحالة</th><th>الإجراءات</th></tr></thead><tbody>'+rows.map(product=>'<tr><td>'+escapeHTML(product.name)+'</td><td>'+escapeHTML(product.category)+'</td><td>'+money(product.price)+'</td><td>'+money(product.stock)+'</td><td><span class="pill '+(product.active?'good':'')+'">'+(product.active?'نشط':'مخفي')+'</span></td><td><div class="actions"><button class="btn alt small" type="button" data-edit="'+product.id+'">تعديل</button><button class="btn danger small" type="button" data-delete="'+product.id+'">حذف</button></div></td></tr>').join('')+'</tbody></table>':'<div class="empty">لا توجد منتجات مطابقة.</div>';
+}
+function openProductForm(product=null){
+ el('productForm').reset();el('productId').value=product?.id||'';el('pName').value=product?.name||'';el('pCategory').value=product?.category||'';el('pPrice').value=product?.price??'';el('pStock').value=product?.stock??0;el('pImage').value=product?.image_url||'';el('pDescription').value=product?.description||'';el('pActive').checked=product?.active??true;el('productError').textContent='';el('productForm').classList.remove('hidden');el('productForm').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function closeProductForm(){el('productForm').reset();el('productId').value='';el('productForm').classList.add('hidden');el('productError').textContent=''}
+async function saveProduct(event){
+ event.preventDefault();const button=el('saveProductBtn');if(button.disabled)return;
+ const name=el('pName').value.trim(),category=el('pCategory').value.trim(),price=Number(el('pPrice').value),stock=Number(el('pStock').value);
+ if(!name||!category||!Number.isFinite(price)||price<0||!Number.isInteger(stock)||stock<0){el('productError').textContent='تحقق من الاسم والتصنيف والسعر والكمية.';return}
+ const image=el('pImage').value.trim();if(image&&!/^https?:\/\//i.test(image)){el('productError').textContent='رابط الصورة يجب أن يبدأ بـ https:// أو http://';return}
+ const id=el('productId').value;const values={name,category,price,stock,image_url:image||null,description:el('pDescription').value.trim()||null,active:el('pActive').checked,updated_at:new Date().toISOString()};
+ setBusy(button,true,'جارٍ الحفظ...');el('productError').textContent='';
+ try{const result=id?await db.from('myzoon_products').update(values).eq('id',id):await db.from('myzoon_products').insert(values);if(result.error)throw result.error;closeProductForm();await Promise.all([loadProducts(),loadOverview()]);notify(id?'تم تحديث المنتج':'تمت إضافة المنتج')}
+ catch(error){el('productError').textContent='تعذر حفظ المنتج: '+error.message}
+ finally{setBusy(button,false,'حفظ المنتج')}
+}
+async function deleteProduct(id){
+ const product=allProducts.find(item=>item.id===id);if(!product||!confirm('هل تريد حذف المنتج «'+product.name+'»؟'))return;
+ try{const {error}=await db.from('myzoon_products').delete().eq('id',id);if(error)throw error;await Promise.all([loadProducts(),loadOverview()]);notify('تم حذف المنتج')}
+ catch(error){notify('تعذر حذف المنتج: '+error.message,true)}
+}
+async function loadOrders(){
+ const target=el('ordersTable');target.innerHTML='<div class="loading">جارٍ تحميل الطلبات...</div>';
+ try{const {data,error}=await db.from('orders').select('order_number,status,total_amount,shipping_name,shipping_phone,created_at').order('created_at',{ascending:false}).limit(200);if(error)throw error;
+ target.innerHTML=data?.length?'<table><thead><tr><th>رقم الطلب</th><th>العميل</th><th>الهاتف</th><th>الحالة</th><th>القيمة</th><th>التاريخ</th></tr></thead><tbody>'+data.map(order=>'<tr><td>'+escapeHTML(order.order_number||'—')+'</td><td>'+escapeHTML(order.shipping_name||'—')+'</td><td>'+escapeHTML(order.shipping_phone||'—')+'</td><td>'+escapeHTML(order.status||'—')+'</td><td>'+money(order.total_amount)+'</td><td>'+date(order.created_at)+'</td></tr>').join('')+'</tbody></table>':'<div class="empty">لا توجد طلبات مسجلة حالياً.</div>';
+ }catch(error){target.innerHTML='<div class="empty">تعذر تحميل الطلبات: '+escapeHTML(error.message)+'</div>'}
+}
+async function boot(){
+ el('loginForm').addEventListener('submit',login);
+ el('logoutBtn').addEventListener('click',logout);
+ el('refreshBtn').addEventListener('click',async()=>{await loadOverview();notify('تم تحديث الإحصائيات')});
+ document.querySelectorAll('[data-view]').forEach(button=>button.addEventListener('click',()=>switchView(button.dataset.view)));
+ el('usersReload').addEventListener('click',loadUsers);el('userSearch').addEventListener('input',renderUsers);
+ el('productSearch').addEventListener('input',renderProducts);el('newProductBtn').addEventListener('click',()=>openProductForm());
+ el('cancelProductBtn').addEventListener('click',closeProductForm);el('productForm').addEventListener('submit',saveProduct);
+ el('productsTable').addEventListener('click',event=>{const edit=event.target.closest('[data-edit]'),del=event.target.closest('[data-delete]');if(edit){const item=allProducts.find(product=>product.id===edit.dataset.edit);if(item)openProductForm(item)}if(del)deleteProduct(del.dataset.delete)});
+ el('ordersReload').addEventListener('click',loadOrders);
+ try{await loadSupabase();const {data,error}=await db.auth.getSession();if(error)throw error;if(data?.session){const allowed=await verifyAdmin();if(allowed){showDashboard();await loadOverview();return}}showLogin()}
+ catch(error){showLogin('تعذر الاتصال بخدمة الدخول: '+error.message)}
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
+</script>
+</body></html>
