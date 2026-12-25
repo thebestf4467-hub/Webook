@@ -14,6 +14,7 @@ header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0
 .catalog{margin-top:22px;background:#fff;border:1px solid var(--line);border-radius:22px;padding:30px;text-align:center}.catalog-icon{width:54px;height:54px;border-radius:18px;background:#f4f1ec;margin:0 auto 14px;display:grid;place-items:center;font-size:23px}.catalog h3{font-size:15px;margin:0 0 9px}.catalog p{font-size:11px;color:var(--muted);line-height:2;max-width:460px;margin:0 auto 16px}.catalog .hint{font-size:10px;color:#9a9a9a}
 .features{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:24px}.feature{background:#eeece7;border-radius:18px;padding:20px}.feature b{font-size:12px}.feature p{font-size:10px;color:#777;line-height:1.9;margin:8px 0 0}
 footer{margin-top:54px;background:#111214;color:white;padding:32px 0 22px}.foot{display:flex;justify-content:space-between;gap:24px;align-items:center}.foot p{color:#999;font-size:10px;line-height:2}.foot small{color:#777;font-size:9px}
+.account-modal{position:fixed;inset:0;z-index:100;display:none}.account-modal.open{display:block}.account-backdrop{position:absolute;inset:0;background:#111b;backdrop-filter:blur(4px)}.account-panel{position:absolute;inset:auto 0 0;background:#fff;border-radius:24px 24px 0 0;padding:24px 20px calc(24px + env(safe-area-inset-bottom));box-shadow:0 -12px 50px #0002}.account-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}.account-head h2{font-size:19px;margin:0}.account-head p,.account-privacy{font-size:11px;color:#777;line-height:1.9;margin:7px 0 0}.google-login{width:100%;min-height:52px;border:1px solid #dedede;border-radius:13px;background:#fff;color:#222;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:12px}.google-g{font-family:Arial,sans-serif;font-size:22px;font-weight:700;color:#4285f4}.account-user{padding:18px;background:#f5f4f1;border-radius:13px;font-size:13px;direction:ltr;text-align:center;overflow-wrap:anywhere;margin-bottom:12px}.signout-button{background:#171819;color:#fff}.account-status{font-size:11px;color:#b34c2e;line-height:1.8;margin:12px 0 0}.google-login:disabled{opacity:.5}
 .mobile-nav{display:none}
 @media(max-width:760px){.wrap{width:min(100% - 24px,600px)}.head{height:64px;gap:10px}.brand{font-size:22px}.brandmark{width:30px;height:30px}.nav{display:none}.search{margin-inline-start:auto;max-width:none;min-width:0;flex:1}.search input{height:42px;width:100%;padding:10px 38px 10px 10px;color:var(--ink);font-size:11px}.search input::placeholder{color:#999;opacity:1}.search span{top:10px;right:14px;pointer-events:none}.head-actions .iconbtn:first-child{display:none}.hero{margin-top:14px;min-height:300px;border-radius:22px}.hero-content{padding:30px 24px}.hero h1{font-size:32px}.hero p{font-size:11px}.hero:after{font-size:300px;left:-3%;top:-40px}.hero-note{display:block;margin:13px 0 0}.section{padding-top:32px}.section h2{font-size:17px}.categories{grid-template-columns:repeat(2,1fr);gap:9px}.category{min-height:74px;padding:12px 10px}.category .glyph{width:38px;height:38px}.catalog{padding:24px 17px}.features{grid-template-columns:1fr;gap:9px}.feature{padding:16px}.foot{align-items:flex-start;flex-direction:column;gap:8px}.mobile-nav{position:fixed;display:flex;bottom:0;left:0;right:0;z-index:30;background:#fff;border-top:1px solid var(--line);padding:9px 12px calc(9px + env(safe-area-inset-bottom));justify-content:space-around}.mobile-nav a{font-size:9px;color:#555;text-decoration:none;display:grid;justify-items:center;gap:4px}.mobile-nav span{font-size:17px}.mobile-nav a.active{color:#e76b46}}
 
@@ -27,7 +28,7 @@ footer{margin-top:54px;background:#111214;color:white;padding:32px 0 22px}.foot{
 <a class="brand" href="#"><span class="brandmark">M</span>MEXO</a>
 <nav class="nav"><a href="#home">الرئيسية</a><a href="#categories">التصنيفات</a><a href="#products">المنتجات</a></nav>
 <div class="search"><span>⌕</span><input id="search" type="search" placeholder="ابحث عن منتج..." aria-label="ابحث عن منتج"></div>
-<div class="head-actions"><button class="iconbtn" aria-label="المفضلة">♡</button><button class="iconbtn" aria-label="السلة">⌑</button></div>
+<div class="head-actions"><button class="iconbtn" aria-label="المفضلة">♡</button><button class="iconbtn" aria-label="السلة">⌑</button><button class="iconbtn" id="accountButton" aria-label="حسابي">♙</button></div>
 </div></header>
 <main class="wrap" id="home">
 <section class="hero"><div class="hero-content"><div class="eyebrow">DISCOVER · SHOP · ENJOY</div><h1>كل ما تبحث عنه،<br>في مكان واحد.</h1><p>تجربة تسوق أبسط. اكتشف منتجات متنوعة، وتابع طلباتك من مكان واحد مع MEXO.</p><button class="primary" onclick="document.querySelector('#products').scrollIntoView({behavior:'smooth'})">اكتشف المنتجات <span>←</span></button><span class="hero-note"><i></i> تجربة تسوق مصممة لك</span></div></section>
@@ -81,7 +82,14 @@ footer{margin-top:54px;background:#111214;color:white;padding:32px 0 22px}.foot{
 </section>
 </main>
 <footer><div class="wrap"><div class="foot"><div><a class="brand" href="#" style="color:#fff"><span class="brandmark">M</span>MEXO</a><p>عالمك. متجرك. تجربتك.</p></div><div><small>© <span id="year"></span> MEXO. جميع الحقوق محفوظة.</small></div></div></div></footer>
-<nav class="mobile-nav"><a class="active" href="#home"><span>⌂</span>الرئيسية</a><a href="#categories"><span>▦</span>التصنيفات</a><a href="#products"><span>⌕</span>المنتجات</a><a href="#"><span>♡</span>المفضلة</a><a href="#"><span>♙</span>حسابي</a></nav>
+<nav class="mobile-nav"><a class="active" href="#home"><span>⌂</span>الرئيسية</a><a href="#categories"><span>▦</span>التصنيفات</a><a href="#products"><span>⌕</span>المنتجات</a><a href="#"><span>♡</span>المفضلة</a><a href="#" id="mobileAccountButton"><span>♙</span>حسابي</a></nav>
+<div class="account-modal" id="accountModal" aria-hidden="true">
+<div class="account-backdrop" id="accountBackdrop"></div><section class="account-panel" role="dialog" aria-modal="true" aria-labelledby="accountTitle">
+<div class="account-head"><div><h2 id="accountTitle">حساب MEXO</h2><p id="accountSubtitle">سجّل الدخول لمتابعة حسابك وطلباتك</p></div><button class="modal-close" id="closeAccount" aria-label="إغلاق">×</button></div>
+<div id="accountSignedOut"><button class="google-login" id="googleLogin"><span class="google-g">G</span> المتابعة باستخدام Google</button><p class="account-privacy">بتسجيل الدخول، يمكنك لاحقاً متابعة طلباتك وحفظ بياناتك.</p></div>
+<div id="accountSignedIn" hidden><div class="account-user" id="accountUser"></div><button class="google-login signout-button" id="signOut">تسجيل الخروج</button></div><p class="account-status" id="accountStatus" role="status"></p>
+</section></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>document.getElementById('year').textContent=new Date().getFullYear();
 const categoryModal=document.getElementById('categoryModal');
 const openCategories=()=>{categoryModal.classList.add('open');categoryModal.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';};
@@ -91,5 +99,38 @@ const closeCategories=()=>{categoryModal.classList.remove('open');categoryModal.
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeCategories();});
 document.getElementById('categorySearch').addEventListener('input',e=>{const q=e.target.value.trim();document.querySelectorAll('.modal-category').forEach(el=>{el.hidden=!el.dataset.category.includes(q);});});
 document.querySelectorAll('[data-category]').forEach(el=>{el.addEventListener('click',()=>{const q=el.dataset.category;document.getElementById('search').value=q;closeCategories();document.getElementById('products').scrollIntoView({behavior:'smooth'});});});
-document.getElementById('search').addEventListener('keydown',e=>{if(e.key==='Enter'){document.getElementById('products').scrollIntoView({behavior:'smooth'});}});</script>
+document.getElementById('search').addEventListener('keydown',e=>{if(e.key==='Enter'){document.getElementById('products').scrollIntoView({behavior:'smooth'});}});
+ // MEXO authentication: publishable key is safe for browser use; never expose service_role or Google Client Secret.
+const SUPABASE_URL='https://zojbrsbqpbtalnnhbbgf.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_o3-zdKfSWqf4qzdHbZHFnA_ZXclEUPX';
+const MEXO_REDIRECT_URL='https://thebestf4467-hub.github.io/Webook/';
+const accountModal=document.getElementById('accountModal');
+const accountStatus=document.getElementById('accountStatus');
+const accountSignedOut=document.getElementById('accountSignedOut');
+const accountSignedIn=document.getElementById('accountSignedIn');
+let mexoSupabase=null;
+function openAccount(){accountModal.classList.add('open');accountModal.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';}
+function closeAccount(){accountModal.classList.remove('open');accountModal.setAttribute('aria-hidden','true');document.body.style.overflow='';accountStatus.textContent='';}
+function renderAccount(user){const signedIn=!!user;accountSignedOut.hidden=signedIn;accountSignedIn.hidden=!signedIn;document.getElementById('accountSubtitle').textContent=signedIn?'تم تسجيل الدخول بنجاح':'سجّل الدخول لمتابعة حسابك وطلباتك';document.getElementById('accountUser').textContent=user?.email||'تم تسجيل الدخول';}
+document.getElementById('accountButton').addEventListener('click',openAccount);
+document.getElementById('mobileAccountButton').addEventListener('click',e=>{e.preventDefault();openAccount();});
+document.getElementById('closeAccount').addEventListener('click',closeAccount);
+document.getElementById('accountBackdrop').addEventListener('click',closeAccount);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAccount();});
+document.getElementById('googleLogin').addEventListener('click',async()=>{
+ if(!mexoSupabase){accountStatus.textContent='تعذر تحميل خدمة تسجيل الدخول. حدّث الصفحة وحاول مجدداً.';return;}
+ accountStatus.textContent='جارٍ تحويلك إلى Google...';
+ const {error}=await mexoSupabase.auth.signInWithOAuth({provider:'google',options:{redirectTo:MEXO_REDIRECT_URL,queryParams:{prompt:'select_account'}}});
+ if(error)accountStatus.textContent='تعذر بدء تسجيل الدخول: '+error.message;
+});
+document.getElementById('signOut').addEventListener('click',async()=>{
+ const {error}=await mexoSupabase.auth.signOut();accountStatus.textContent=error?'تعذر تسجيل الخروج: '+error.message:'تم تسجيل الخروج';if(!error)renderAccount(null);
+});
+if(window.supabase?.createClient){
+ mexoSupabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+ mexoSupabase.auth.getSession().then(({data})=>renderAccount(data.session?.user||null));
+ mexoSupabase.auth.onAuthStateChange((_event,session)=>renderAccount(session?.user||null));
+}else{document.getElementById('googleLogin').disabled=true;accountStatus.textContent='خدمة تسجيل الدخول غير متاحة حالياً. حاول تحديث الصفحة.';}
+
+</script>
 </body></html>
