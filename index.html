@@ -283,6 +283,15 @@ button:focus-visible,a:focus-visible{outline:3px solid #ff784e55;outline-offset:
 }
 @media(max-width:760px){.newyear-flake-pair{width:min(76vw,310px)}}
 @media(prefers-reduced-motion:reduce){.newyear-flake-upper,.newyear-flake-lower{animation:none;transform:none}.newyear-content{opacity:1;animation:none}.newyear-kicker,.newyear-year,.newyear-logo,.newyear-content h1,.newyear-content p{opacity:1;animation:none}}
+
+/* Exact 50/50 split: fixed half-height windows keep both crystal halves aligned */
+.newyear-flake-pair{overflow:visible}
+.newyear-flake-half{position:absolute;left:0;width:100%;height:50%;overflow:hidden;inset-inline:0}
+.newyear-flake-half img{position:absolute;left:0;width:100%;height:200%;max-width:none;object-fit:fill}
+.newyear-flake-upper{top:0;clip-path:none;animation:snowflakeUpperGate 7s cubic-bezier(.65,0,.25,1) .15s both}
+.newyear-flake-upper img{top:0}
+.newyear-flake-lower{top:50%;clip-path:none;animation:snowflakeLowerGate 7s cubic-bezier(.65,0,.25,1) .15s both}
+.newyear-flake-lower img{top:-100%}
 </style>
 </head>
 <body>
@@ -607,8 +616,8 @@ if(window.supabase?.createClient){
   <img class="newyear-flake-small" src="assets/mexo-snowflake.webp" alt="">
   <img class="newyear-flake-small" src="assets/mexo-snowflake.webp" alt=""></div>
   <div class="newyear-flake-pair" aria-hidden="true">
-   <img class="newyear-flake-half newyear-flake-upper" src="assets/mexo-snowflake.webp" alt="">
-   <img class="newyear-flake-half newyear-flake-lower" src="assets/mexo-snowflake.webp" alt="">
+   <div class="newyear-flake-half newyear-flake-upper"><img src="assets/mexo-snowflake.webp" alt=""></div>
+   <div class="newyear-flake-half newyear-flake-lower"><img src="assets/mexo-snowflake.webp" alt=""></div>
   </div>
  </div>
  <div class="newyear-content">
