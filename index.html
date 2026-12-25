@@ -218,13 +218,25 @@ button:focus-visible,a:focus-visible{outline:3px solid #ff784e55;outline-offset:
 @media(prefers-reduced-motion:reduce){.mz-hero .mz-slide{transition:none}}
 
 /* MYZOON wordmark: MY stays fixed while ZOON unfolds from the Y */
-.brand-word{display:inline-block;position:relative;width:6.1ch;height:1em;direction:ltr;white-space:nowrap;letter-spacing:1.4px;line-height:1;vertical-align:middle;}
-.brand-my{position:absolute;left:2.05ch;top:0;display:inline-block;white-space:nowrap;animation:myzoonMyMove 5.2s ease-in-out infinite;}
-.brand-zoon{position:absolute;left:2.05ch;top:0;display:inline-block;direction:ltr;overflow:hidden;white-space:nowrap;width:0;opacity:0;clip-path:inset(0 100% 0 0);animation:myzoonWordReveal 5.2s ease-in-out infinite;}
-@keyframes myzoonMyMove{0%,12%{left:2.05ch}28%,70%{left:0}86%,100%{left:2.05ch}}
-@keyframes myzoonWordReveal{0%,12%{width:0;opacity:0;clip-path:inset(0 100% 0 0)}28%,70%{width:4.05ch;opacity:1;clip-path:inset(0 0 0 0)}86%,100%{width:0;opacity:0;clip-path:inset(0 100% 0 0)}}
-@media(prefers-reduced-motion:reduce){.brand-my{left:0;animation:none}.brand-zoon{left:2.05ch;width:4.05ch;opacity:1;clip-path:none;animation:none}}
+.brand-word{display:inline-block;position:relative;width:7.3ch;height:1em;direction:ltr;white-space:nowrap;letter-spacing:1.4px;line-height:1;vertical-align:middle;overflow:visible;}
+.brand-my{position:absolute;left:2.35ch;top:0;display:inline-block;white-space:nowrap;animation:myzoonMyMove 5.2s ease-in-out infinite;}
+.brand-zoon{position:absolute;left:2.35ch;top:0;display:inline-block;direction:ltr;overflow:hidden;white-space:nowrap;width:0;opacity:0;clip-path:inset(0 100% 0 0);animation:myzoonWordReveal 5.2s ease-in-out infinite;}
+@keyframes myzoonMyMove{0%,12%{left:2.35ch}28%,70%{left:0}86%,100%{left:2.35ch}}
+@keyframes myzoonWordReveal{0%,12%{width:0;opacity:0;clip-path:inset(0 100% 0 0)}28%,70%{width:5.1ch;opacity:1;clip-path:inset(0 0 0 0)}86%,100%{width:0;opacity:0;clip-path:inset(0 100% 0 0)}}
+@media(prefers-reduced-motion:reduce){.brand-my{left:0;animation:none}.brand-zoon{left:2.35ch;width:5.1ch;opacity:1;clip-path:none;animation:none}}
 @media(max-width:760px){.brand{gap:8px}.brand-word{font-size:23px;letter-spacing:1px}}
+
+/* Harmonized carousel controls: compact, centered and icon-consistent */
+.mz-hero .mz-float-tag{display:none}
+.mz-hero .mz-controls{left:50%;right:auto;bottom:14px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 28px);display:flex;align-items:center;justify-content:center;gap:12px;padding:7px 11px;border:1px solid #ffffff24;border-radius:30px;background:#111316b8;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 5px 18px #0002}
+.mz-hero .mz-controls .hero-dots{gap:8px;align-items:center}
+.mz-hero .mz-controls .hero-dot{width:6px;height:6px;background:#ffffff55;border:0;border-radius:50%;padding:0;min-width:6px}
+.mz-hero .mz-controls .hero-dot.is-active{width:18px;height:6px;border-radius:8px;background:#ff805b}
+.mz-hero .mz-controls .hero-count{font:700 9px/1 Arial,sans-serif;color:#ffffffb0;letter-spacing:1px;white-space:nowrap}
+.mz-hero .mz-controls .hero-arrows{display:flex;gap:5px;margin-inline-start:0}
+.mz-hero .mz-controls .hero-arrow{width:25px;height:25px;border:1px solid #ffffff35;border-radius:50%;background:#ffffff0b;color:#fff;display:grid;place-items:center;padding:0}
+.mz-hero .mz-controls .hero-arrow svg{width:12px;height:12px}
+@media(max-width:760px){.brand-word{width:7.3ch}.mz-hero .mz-controls{bottom:12px;gap:9px;padding:7px 10px}.mz-hero .mz-controls .hero-arrow{width:23px;height:23px}}
 </style>
 </head>
 <body>
