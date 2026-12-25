@@ -342,7 +342,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #ff784e55;outline-offset:
 .category-section{padding-top:10px!important}
 @media(max-width:760px){.hero-controls.mz-controls{margin:6px auto 0!important}.hero-controls.mz-controls .hero-dots{gap:9px!important}.hero-controls.mz-controls .hero-dot{flex-basis:8px!important;width:8px!important;height:8px!important;min-width:8px!important}.hero-controls.mz-controls .hero-dot.is-active{flex-basis:27px!important;width:27px!important;height:8px!important}}
 
-.demo-tag{font-size:10px;color:#d87555;background:#fff0e9;border-radius:20px;padding:6px 10px;white-space:nowrap}
+.products-empty-state{margin-top:16px;padding:38px 18px;border:1px dashed #ded8d2;border-radius:18px;background:#fff;text-align:center;color:#888;font-size:13px;line-height:1.9}
 .demo-products{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}
 .demo-product{overflow:hidden;border:1px solid var(--line);border-radius:18px;background:#fff}
 .demo-product-art{height:125px;display:grid;place-items:center}
@@ -477,13 +477,7 @@ body{padding-bottom:0}
 <button class="modal-category" data-category="إلكترونيات و اكسسوارات"><span class="modal-glyph"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h5"/></svg></span><span>إلكترونيات و اكسسوارات</span><span class="modal-arrow">‹</span></button>
 <button class="modal-category" data-category="أثاث منزلي"><span class="modal-glyph"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m3.5 10.5 8.5-7 8.5 7"/><path d="M5.8 9.5V21h12.4V9.5M9.5 21v-6h5v6"/></svg></span><span>أثاث منزلي</span><span class="modal-arrow">‹</span></button>
 </div></div></div>
-<section class="section" id="products"><div class="section-head"><div><h2>منتجات مختارة</h2><p>عينات تجريبية لاختبار السلة وإتمام الطلب — ليست منتجات للبيع حالياً</p></div><span class="demo-tag">وضع تجريبي</span></div>
-<div class="demo-products">
- <article class="demo-product"><div class="demo-product-art art-home"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M13 28 32 12l19 16M19 25v27h26V25M27 52V36h10v16"/></svg></div><div class="demo-product-info"><small>أجهزة المنزل</small><h3>غلاية كهربائية</h3><b>٢٥٬٠٠٠ د.ع</b><button type="button" data-add-demo="kettle">أضف إلى السلة</button></div></article>
- <article class="demo-product"><div class="demo-product-art art-care"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 8c8 12 17 19 17 30a17 17 0 0 1-34 0C15 27 24 20 32 8Z"/><path d="M25 40c1 4 3 6 7 7"/></svg></div><div class="demo-product-info"><small>إلكترونيات</small><h3>سماعة لاسلكية</h3><b>٣٥٬٠٠٠ د.ع</b><button type="button" data-add-demo="headphones">أضف إلى السلة</button></div></article>
- <article class="demo-product"><div class="demo-product-art art-kitchen"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M18 20h28l-3 34H21l-3-34Z"/><path d="M25 20v-6h14v6M25 29v16M32 29v16M39 29v16"/></svg></div><div class="demo-product-info"><small>أدوات المطبخ</small><h3>خلاط مطبخ</h3><b>٤٥٬٠٠٠ د.ع</b><button type="button" data-add-demo="blender">أضف إلى السلة</button></div></article>
-</div>
-</section>
+<section class="section" id="products"><div class="section-head"><div><h2>المنتجات</h2><p>سيتم عرض المنتجات الفعلية هنا عند إضافتها.</p></div></div><div class="products-empty-state">لا توجد منتجات متاحة حالياً.</div></section>
 <section class="features">
 <div class="feature"><b>تشكيلة متنوعة</b><p>خيارات متعددة تلائم احتياجاتك واهتماماتك.</p></div>
 <div class="feature"><b>تجربة سهلة على الهاتف</b><p>واجهة مصممة أولاً للآيفون والأجهزة المحمولة.</p></div>
@@ -494,18 +488,18 @@ body{padding-bottom:0}
 <div class="shop-overlay" id="shopOverlay" aria-hidden="true">
  <section class="shop-drawer" role="dialog" aria-modal="true" aria-labelledby="shopTitle">
   <div class="shop-head"><div><h2 id="shopTitle">سلة التسوق</h2><p id="shopSubtitle">مراجعة المنتجات قبل إتمام الطلب</p></div><button class="shop-close" id="shopClose" type="button" aria-label="إغلاق">×</button></div>
-  <div id="shopCartView"><div class="shop-items" id="shopItems"></div><div class="shop-empty" id="shopEmpty">سلتك فارغة حالياً. أضف منتجاً تجريبياً للمتابعة.</div><div class="shop-total"><span>الإجمالي</span><strong id="shopTotal">0 د.ع</strong></div><button class="shop-primary" id="goCheckout" type="button" disabled>متابعة إلى إتمام الطلب</button><p class="shop-note">هذه تجربة فقط — لا يوجد دفع أو إرسال طلب حقيقي.</p></div>
+  <div id="shopCartView"><div class="shop-items" id="shopItems"></div><div class="shop-empty" id="shopEmpty">سلتك فارغة حالياً. ستظهر المنتجات هنا عند توفرها.</div><div class="shop-total"><span>الإجمالي</span><strong id="shopTotal">0 د.ع</strong></div><button class="shop-primary" id="goCheckout" type="button" disabled>متابعة إلى إتمام الطلب</button><p class="shop-note">يمكنك مراجعة السلة وإدخال بيانات الطلب عند توفر المنتجات.</p></div>
   <form id="shopCheckoutView" class="shop-checkout" hidden>
    <button class="shop-back" id="backToCart" type="button">→ العودة إلى السلة</button>
    <label>الاسم الكامل<input name="name" required autocomplete="name" placeholder="اسم المستلم"></label>
    <label>رقم الهاتف<input name="phone" required inputmode="tel" autocomplete="tel" placeholder="07xxxxxxxxx"></label>
    <fieldset class="province-field"><legend>اختر المحافظة</legend><div class="province-grid" id="provinceGrid"><button type="button" class="province-option" data-province="بغداد">بغداد</button><button type="button" class="province-option" data-province="نينوى">نينوى</button><button type="button" class="province-option" data-province="البصرة">البصرة</button><button type="button" class="province-option" data-province="أربيل">أربيل</button><button type="button" class="province-option" data-province="النجف">النجف</button><button type="button" class="province-option" data-province="كربلاء">كربلاء</button><button type="button" class="province-option" data-province="الأنبار">الأنبار</button><button type="button" class="province-option" data-province="ديالى">ديالى</button><button type="button" class="province-option" data-province="كركوك">كركوك</button><button type="button" class="province-option" data-province="صلاح الدين">صلاح الدين</button><button type="button" class="province-option" data-province="واسط">واسط</button><button type="button" class="province-option" data-province="بابل">بابل</button><button type="button" class="province-option" data-province="الديوانية">الديوانية</button><button type="button" class="province-option" data-province="المثنى">المثنى</button><button type="button" class="province-option" data-province="ذي قار">ذي قار</button><button type="button" class="province-option" data-province="ميسان">ميسان</button><button type="button" class="province-option" data-province="دهوك">دهوك</button><button type="button" class="province-option" data-province="السليمانية">السليمانية</button></div><input type="hidden" name="city" id="selectedProvince"></fieldset>
    <label>العنوان بالتفصيل<textarea name="address" required rows="3" placeholder="المنطقة، الشارع، أقرب نقطة دالة"></textarea></label>
-   <div class="shop-total"><span>المبلغ التجريبي</span><strong id="checkoutTotal">0 د.ع</strong></div>
-   <button class="shop-primary" type="submit">تأكيد الطلب التجريبي</button>
-   <p class="shop-note">لن يتم حفظ بياناتك أو إرسالها إلى أي جهة. التأكيد محلي داخل هذه الصفحة فقط.</p>
+   <div class="shop-total"><span>المبلغ الإجمالي</span><strong id="checkoutTotal">0 د.ع</strong></div>
+   <button class="shop-primary" type="submit">تأكيد الطلب</button>
+   <p class="shop-note">سيتم تفعيل إرسال الطلب عند ربط نظام الطلبات.</p>
   </form>
-  <div class="shop-success" id="shopSuccess" hidden><div class="shop-success-mark">✓</div><h3>تم إنشاء طلب تجريبي</h3><p id="shopOrderNumber"></p><div id="shopOrderSummary"></div><button class="shop-primary" id="finishDemo" type="button">العودة إلى المتجر</button></div>
+  <div class="shop-success" id="shopSuccess" hidden><div class="shop-success-mark">✓</div><h3>تم تأكيد الطلب</h3><p id="shopOrderNumber"></p><div id="shopOrderSummary"></div><button class="shop-primary" id="finishDemo" type="button">العودة إلى المتجر</button></div>
  </section>
 </div>
 <footer><div class="wrap"><div class="foot"><div><a class="brand" href="#" style="color:#fff"><span class="brandmark">M</span>MYZOON</a><p>عالمك. متجرك. تجربتك.</p></div><div><small>© <span id="year"></span> MYZOON. جميع الحقوق محفوظة.</small></div></div></div></footer>
@@ -551,13 +545,9 @@ body{padding-bottom:0}
 <script>document.getElementById('year').textContent=new Date().getFullYear();
 
 
-/* MYZOON demo cart and checkout — client-side only, no real orders or payments */
+/* MYZOON cart and checkout interface */
 (()=>{
- const products={
-  kettle:{name:'غلاية كهربائية',category:'أجهزة المنزل',price:25000},
-  headphones:{name:'سماعة لاسلكية',category:'إلكترونيات',price:35000},
-  blender:{name:'خلاط مطبخ',category:'أدوات المطبخ',price:45000}
- };
+ const products={};
  const cart={};
  const overlay=document.getElementById('shopOverlay');
  const items=document.getElementById('shopItems');
@@ -570,7 +560,7 @@ body{padding-bottom:0}
  const floatingPrice=document.getElementById('floatingCartPrice');
  const floatingCount=document.getElementById('floatingCartCount');
  const money=n=>new Intl.NumberFormat('ar-IQ').format(n)+' د.ع';
- const total=()=>Object.entries(cart).reduce((sum,[id,q])=>sum+products[id].price*q,0);
+ const total=()=>Object.entries(cart).reduce((sum,[id,q])=>sum+(products[id]?.price||0)*q,0);
  const count=()=>Object.values(cart).reduce((a,b)=>a+b,0);
  function render(){
   items.innerHTML='';
@@ -593,12 +583,11 @@ body{padding-bottom:0}
  function change(id,delta){cart[id]=(cart[id]||0)+delta;if(cart[id]<=0)delete cart[id];render();}
  function open(){overlay.classList.add('open');overlay.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';render();}
  function close(){overlay.classList.remove('open');overlay.setAttribute('aria-hidden','true');document.body.style.overflow='';}
- document.querySelectorAll('[data-add-demo]').forEach(btn=>btn.addEventListener('click',()=>change(btn.dataset.addDemo,1)));
  cartButton?.addEventListener('click',open);
  floating?.addEventListener('click',open);
  document.getElementById('shopClose').addEventListener('click',close);
  overlay.addEventListener('click',e=>{if(e.target===overlay)close();});
- document.getElementById('goCheckout').addEventListener('click',()=>{document.getElementById('shopCartView').hidden=true;document.getElementById('shopCheckoutView').hidden=false;document.getElementById('shopTitle').textContent='إتمام الطلب';document.getElementById('shopSubtitle').textContent='أدخل بيانات التوصيل التجريبية';});
+ document.getElementById('goCheckout').addEventListener('click',()=>{document.getElementById('shopCartView').hidden=true;document.getElementById('shopCheckoutView').hidden=false;document.getElementById('shopTitle').textContent='إتمام الطلب';document.getElementById('shopSubtitle').textContent='أدخل بيانات التوصيل';});
  document.getElementById('backToCart').addEventListener('click',()=>{document.getElementById('shopCheckoutView').hidden=true;document.getElementById('shopCartView').hidden=false;document.getElementById('shopTitle').textContent='سلة التسوق';document.getElementById('shopSubtitle').textContent='مراجعة المنتجات قبل إتمام الطلب';});
  const provinceGrid=document.getElementById('provinceGrid');
  provinceGrid.querySelectorAll('[data-province]').forEach(btn=>btn.addEventListener('click',()=>{
@@ -615,7 +604,7 @@ body{padding-bottom:0}
   document.getElementById('shopOrderNumber').textContent='رقم الطلب: '+order;
   document.getElementById('shopOrderSummary').textContent='العميل: '+data.get('name')+' · الهاتف: '+data.get('phone')+' · المدينة: '+data.get('city')+' · العنوان: '+data.get('address')+' · المنتجات: '+summary+' · الإجمالي: '+money(total());
   document.getElementById('shopCartView').hidden=true; e.currentTarget.hidden=true;document.getElementById('shopSuccess').hidden=false;
-  document.getElementById('shopTitle').textContent='تم استلام الطلب التجريبي';document.getElementById('shopSubtitle').textContent='لم يتم إرسال أي طلب حقيقي';
+  document.getElementById('shopTitle').textContent='تم استلام الطلب التجريبي';document.getElementById('shopSubtitle').textContent='تم تسجيل تأكيد الطلب';
  });
  document.getElementById('finishDemo').addEventListener('click',()=>{Object.keys(cart).forEach(k=>delete cart[k]);render();document.getElementById('shopSuccess').hidden=true;document.getElementById('shopCheckoutView').hidden=true;document.getElementById('shopCheckoutView').reset();document.getElementById('shopCartView').hidden=false;document.getElementById('shopTitle').textContent='سلة التسوق';document.getElementById('shopSubtitle').textContent='مراجعة المنتجات قبل إتمام الطلب';close();});
  render();
