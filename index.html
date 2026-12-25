@@ -81,6 +81,19 @@ button:focus-visible,a:focus-visible{outline:3px solid #ff784e55;outline-offset:
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
+
+/* Unified MEXO outline icon system */
+.iconbtn svg,.mobile-nav svg,.search-icon svg,.category-chip svg,.modal-glyph svg{width:21px;height:21px;display:block;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.search-icon{display:grid!important;place-items:center;top:50%!important;transform:translateY(-50%);right:13px!important;color:#777}
+.category-chip>span{color:#d96846}
+.modal-glyph{color:#d96846}
+.modal-glyph svg{width:19px;height:19px}
+.mobile-nav svg{width:20px;height:20px}
+.mobile-nav a{gap:6px}
+.mobile-nav a.active{color:#ed704c}
+.iconbtn svg{width:21px;height:21px}
+.category-chip{gap:10px}
+.modal-arrow{font-size:0;width:7px;height:7px;border-top:1.5px solid #aaa;border-left:1.5px solid #aaa;transform:rotate(-45deg);margin-inline-start:auto}
 </style>
 </head>
 <body>
@@ -88,8 +101,8 @@ button:focus-visible,a:focus-visible{outline:3px solid #ff784e55;outline-offset:
 <header><div class="wrap head">
 <a class="brand" href="#"><span class="brandmark">M</span>MEXO</a>
 <nav class="nav"><a href="#home">الرئيسية</a><a href="#categories">التصنيفات</a><a href="#products">المنتجات</a></nav>
-<div class="search"><span>⌕</span><input id="search" type="search" placeholder="ابحث عن منتج..." aria-label="ابحث عن منتج"></div>
-<div class="head-actions"><button class="iconbtn" aria-label="المفضلة">♡</button><button class="iconbtn" id="cartButton" aria-label="سلة التسوق" title="سلة التسوق"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.2 10.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 2-1.6L22 8H6"/><circle cx="10" cy="20" r="1.2"/><circle cx="18" cy="20" r="1.2"/></svg></button><button class="iconbtn" id="accountButton" aria-label="حسابي">♙</button></div>
+<div class="search"><span class="search-icon"><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.2 4.2"/></svg></span><input id="search" type="search" placeholder="ابحث عن منتج..." aria-label="ابحث عن منتج"></div>
+<div class="head-actions"><button class="iconbtn" aria-label="المفضلة"><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.5 8.8c0 5-8.5 10-8.5 10s-8.5-5-8.5-10A4.6 4.6 0 0 1 12 6.2a4.6 4.6 0 0 1 8.5 2.6Z"/></svg></button><button class="iconbtn" id="cartButton" aria-label="سلة التسوق" title="سلة التسوق"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.2 10.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 2-1.6L22 8H6"/><circle cx="10" cy="20" r="1.2"/><circle cx="18" cy="20" r="1.2"/></svg></button><button class="iconbtn" id="accountButton" aria-label="حسابي"><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.2"/><path d="M5.5 20c.4-3.5 2.7-5.4 6.5-5.4s6.1 1.9 6.5 5.4"/></svg></button></div>
 </div></header>
 <main class="wrap" id="home">
 <section class="hero"><div class="hero-content"><div class="eyebrow">DISCOVER · SHOP · ENJOY</div><h1>كل ما تبحث عنه،<br>في مكان واحد.</h1><p>تجربة تسوق أبسط. اكتشف منتجات متنوعة، وتابع طلباتك من مكان واحد مع MEXO.</p><button class="primary" onclick="document.querySelector('#products').scrollIntoView({behavior:'smooth'})">اكتشف المنتجات <span>←</span></button><span class="hero-note"><i></i> تجربة تسوق مصممة لك</span></div></section>
@@ -109,7 +122,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #ff784e55;outline-offset:
 <div class="modal-backdrop" id="closeCategories"></div>
 <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
 <div class="modal-head"><div><h2 id="modalTitle">كل الفئات</h2><p>اختر الفئة المناسبة</p></div><button class="modal-close" id="closeCategoriesBtn" aria-label="إغلاق">×</button></div>
-<div class="category-search"><span>⌕</span><input id="categorySearch" type="search" placeholder="ابحث عن فئة..."></div>
+<div class="category-search"><span class="search-icon"><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.2 4.2"/></svg></span><input id="categorySearch" type="search" placeholder="ابحث عن فئة..."></div>
 <div class="modal-category-list" id="modalCategoryList">
 <button class="modal-category" data-category="أجهزة العناية"><span class="modal-glyph">⌁</span><span>أجهزة العناية</span><span class="modal-arrow">‹</span></button>
 <button class="modal-category" data-category="أجهزة المنزل"><span class="modal-glyph">⌂</span><span>أجهزة المنزل</span><span class="modal-arrow">‹</span></button>
@@ -143,7 +156,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #ff784e55;outline-offset:
 </section>
 </main>
 <footer><div class="wrap"><div class="foot"><div><a class="brand" href="#" style="color:#fff"><span class="brandmark">M</span>MEXO</a><p>عالمك. متجرك. تجربتك.</p></div><div><small>© <span id="year"></span> MEXO. جميع الحقوق محفوظة.</small></div></div></div></footer>
-<nav class="mobile-nav"><a class="active" href="#home"><span>⌂</span>الرئيسية</a><a href="#categories"><span>▦</span>التصنيفات</a><a href="#products"><span>⌕</span>المنتجات</a><a href="#"><span>♡</span>المفضلة</a><a href="#" id="mobileAccountButton"><span>♙</span>حسابي</a></nav>
+<nav class="mobile-nav"><a class="active" href="#home"><span><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m3.5 10.5 8.5-7 8.5 7"/><path d="M5.8 9.5V21h12.4V9.5M9.5 21v-6h5v6"/></svg></span>الرئيسية</a><a href="#categories"><span><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg></span>التصنيفات</a><a href="#products"><span><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.2 4.2"/></svg></span>المنتجات</a><a href="#"><span><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.5 8.8c0 5-8.5 10-8.5 10s-8.5-5-8.5-10A4.6 4.6 0 0 1 12 6.2a4.6 4.6 0 0 1 8.5 2.6Z"/></svg></span>المفضلة</a><a href="#" id="mobileAccountButton"><span><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.2"/><path d="M5.5 20c.4-3.5 2.7-5.4 6.5-5.4s6.1 1.9 6.5 5.4"/></svg></span>حسابي</a></nav>
 <div class="account-modal" id="accountModal" aria-hidden="true">
 <div class="account-backdrop" id="accountBackdrop"></div><section class="account-panel" role="dialog" aria-modal="true" aria-labelledby="accountTitle">
 <div class="account-head"><div><h2 id="accountTitle">حساب MEXO</h2><p id="accountSubtitle">سجّل الدخول لمتابعة حسابك وطلباتك</p></div><button class="modal-close" id="closeAccount" aria-label="إغلاق">×</button></div>
