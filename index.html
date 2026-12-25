@@ -253,6 +253,36 @@ button:focus-visible,a:focus-visible{outline:3px solid #ff784e55;outline-offset:
 .mz-category-tile i{display:grid;place-items:center}
 .mz-category-tile i svg{width:46px;height:46px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:760px){.mz-product-card .mz-card-symbol svg,.mz-product-card .mz-card-word svg{width:36px;height:36px}.mz-category-tile i svg{width:34px;height:34px}}
+
+/* Split crystal snowflake reveal: opens to frame the greeting, then closes */
+.newyear-flake-pair{position:absolute;width:min(66vw,330px);aspect-ratio:1;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;filter:drop-shadow(0 0 18px #fff5)}
+.newyear-flake-half{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.newyear-flake-upper{clip-path:inset(0 0 50% 0);animation:snowflakeUpperGate 7s cubic-bezier(.65,0,.25,1) .15s both}
+.newyear-flake-lower{clip-path:inset(50% 0 0 0);animation:snowflakeLowerGate 7s cubic-bezier(.65,0,.25,1) .15s both}
+.newyear-content{z-index:4;opacity:0;animation:newyearGateText 7s ease .15s both}
+.newyear-kicker,.newyear-year,.newyear-logo,.newyear-content h1,.newyear-content p{animation:none;opacity:0}
+.newyear-kicker{animation:newyearFade .55s 1.55s forwards}
+.newyear-year{animation:newyearFade .6s 1.8s forwards}
+.newyear-logo{animation:logoReveal .65s 2s forwards}
+.newyear-content h1{animation:newyearFade .6s 2.25s forwards}
+.newyear-content p{animation:newyearFade .6s 2.45s forwards}
+@keyframes snowflakeUpperGate{
+  0%,12%{transform:translateY(0)}
+  30%,72%{transform:translateY(-112%)}
+  88%,100%{transform:translateY(0)}
+}
+@keyframes snowflakeLowerGate{
+  0%,12%{transform:translateY(0)}
+  30%,72%{transform:translateY(112%)}
+  88%,100%{transform:translateY(0)}
+}
+@keyframes newyearGateText{
+  0%,22%{opacity:0;transform:translateY(12px)}
+  32%,75%{opacity:1;transform:translateY(0)}
+  90%,100%{opacity:0;transform:translateY(-8px)}
+}
+@media(max-width:760px){.newyear-flake-pair{width:min(76vw,310px)}}
+@media(prefers-reduced-motion:reduce){.newyear-flake-upper,.newyear-flake-lower{animation:none;transform:none}.newyear-content{opacity:1;animation:none}.newyear-kicker,.newyear-year,.newyear-logo,.newyear-content h1,.newyear-content p{opacity:1;animation:none}}
 </style>
 </head>
 <body>
@@ -576,7 +606,10 @@ if(window.supabase?.createClient){
   <img class="newyear-flake-small" src="assets/mexo-snowflake.webp" alt="">
   <img class="newyear-flake-small" src="assets/mexo-snowflake.webp" alt="">
   <img class="newyear-flake-small" src="assets/mexo-snowflake.webp" alt=""></div>
-  <img class="newyear-flake newyear-flake-main" src="assets/mexo-snowflake.webp" alt="">
+  <div class="newyear-flake-pair" aria-hidden="true">
+   <img class="newyear-flake-half newyear-flake-upper" src="assets/mexo-snowflake.webp" alt="">
+   <img class="newyear-flake-half newyear-flake-lower" src="assets/mexo-snowflake.webp" alt="">
+  </div>
  </div>
  <div class="newyear-content">
   <div class="newyear-kicker">A NEW YEAR · A NEW WAY TO SHOP</div>
@@ -585,7 +618,7 @@ if(window.supabase?.createClient){
   <h1>عام جديد،<br><em>وتسوّق أجمل.</em></h1>
   <p>كل ما تحبه، في مكان واحد.</p>
  </div>
- <button class="newyear-skip" id="newyearSkip" type="button">تخطّي المقدمة <span>←</span></button>
+ 
 </div>
 <script>
 /* New Year splash is seasonal through 2 Jan 2027 and once per tab session */
@@ -607,7 +640,6 @@ if(window.supabase?.createClient){
   document.body.style.overflow='';
   setTimeout(()=>{intro.hidden=true;intro.remove();},800);
  };
- document.getElementById('newyearSkip').addEventListener('click',close);
  const duration=window.matchMedia('(prefers-reduced-motion: reduce)').matches?700:7000;
  setTimeout(close,duration);
 })();
