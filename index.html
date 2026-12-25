@@ -241,6 +241,11 @@ button:focus-visible,a:focus-visible{outline:3px solid #ff784e55;outline-offset:
 /* Place campaign controls below the hero, outside the banner */
 .mz-hero .mz-controls{position:relative;inset:auto;left:auto;right:auto;bottom:auto;transform:none;width:max-content;max-width:calc(100% - 28px);margin:14px auto 0;z-index:3}
 .mz-hero{margin-bottom:0}
+
+/* Arabic category labels on promotional cards */
+.mz-product-card small{font-family:Alexandria,system-ui,sans-serif;font-size:9px;letter-spacing:0;font-weight:700;white-space:nowrap}
+.mz-category-tile b{font-family:Alexandria,system-ui,sans-serif;font-size:10px;letter-spacing:0;white-space:nowrap}
+@media(max-width:760px){.mz-product-card small{font-size:7px}.mz-category-tile b{font-size:8px}}
 </style>
 </head>
 <body>
@@ -263,8 +268,8 @@ button:focus-visible,a:focus-visible{outline:3px solid #ff784e55;outline-offset:
     </div>
     <div class="mz-visual mz-visual-stack" aria-hidden="true">
       <div class="mz-orbit"></div>
-      <div class="mz-product-card mz-card-back"><span class="mz-card-symbol">✳</span><small>DAILY FINDS</small></div>
-      <div class="mz-product-card mz-card-front"><span class="mz-card-word">M.</span><small>MADE FOR YOU</small></div>
+      <div class="mz-product-card mz-card-back"><span class="mz-card-symbol">⌂</span><small>أجهزة المنزل</small></div>
+      <div class="mz-product-card mz-card-front"><span class="mz-card-word">✳</span><small>أجهزة العناية</small></div>
       <div class="mz-float-tag">DISCOVER MORE <b>↗</b></div>
     </div>
   </article>
@@ -277,9 +282,9 @@ button:focus-visible,a:focus-visible{outline:3px solid #ff784e55;outline-offset:
       <button class="mz-cta mz-cta-dark" type="button" data-hero-target="categories">تصفّح الفئات <span>←</span></button>
     </div>
     <div class="mz-category-art" aria-hidden="true">
-      <div class="mz-category-tile tile-a"><span>01</span><b>HOME</b><i>⌂</i></div>
-      <div class="mz-category-tile tile-b"><span>02</span><b>CARE</b><i>✳</i></div>
-      <div class="mz-category-tile tile-c"><span>03</span><b>MORE</b><i>＋</i></div>
+      <div class="mz-category-tile tile-a"><span>01</span><b>أجهزة المنزل</b><i>⌂</i></div>
+      <div class="mz-category-tile tile-b"><span>02</span><b>أجهزة العناية</b><i>✳</i></div>
+      <div class="mz-category-tile tile-c"><span>03</span><b>أدوات المطبخ</b><i>＋</i></div>
     </div>
   </article>
   <article class="hero-slide mz-slide mz-slide-three" data-theme="steel" aria-hidden="true">
