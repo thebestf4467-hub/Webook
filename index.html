@@ -477,11 +477,11 @@ if(window.supabase?.createClient){
  const now=new Date();
  const expires=new Date('2027-01-03T00:00:00+03:00');
  let alreadyShown=false;
- try{alreadyShown=sessionStorage.getItem('mexo_newyear_2027_seen')==='1';}catch(e){}
+ try{alreadyShown=sessionStorage.getItem('mexo_newyear_2027_seen_v2')==='1';}catch(e){}
  if(now>=expires||alreadyShown)return;
  intro.hidden=false;
  document.body.style.overflow='hidden';
- try{sessionStorage.setItem('mexo_newyear_2027_seen','1');}catch(e){}
+ try{sessionStorage.setItem('mexo_newyear_2027_seen_v2','1');}catch(e){}
  let closed=false;
  const close=()=>{
   if(closed)return;closed=true;
