@@ -10,7 +10,7 @@
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font-family:Alexandria,system-ui,sans-serif;-webkit-font-smoothing:antialiased}button,input{font:inherit}button{cursor:pointer}.wrap{width:min(1180px,calc(100% - 36px));margin:auto}
 .topbar{background:#111214;color:#fff;padding:10px 0;text-align:center;font-size:11px;letter-spacing:.2px}.topbar b{color:#ff9879}
 header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}.head{height:76px;display:flex;align-items:center;gap:24px}.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-weight:800;font-size:25px;letter-spacing:1px}.brandmark{width:34px;height:34px;border-radius:11px;background:var(--dark);color:var(--accent);display:grid;place-items:center;font-size:18px}.nav{display:flex;gap:22px;margin-inline-start:22px}.nav a{font-size:12px;text-decoration:none;color:#555}.search{flex:1;min-width:0;position:relative}.search input{width:100%;border:1px solid var(--line);border-radius:13px;padding:12px 42px 12px 14px;background:#f8f8f7;outline:none;font-size:12px}.search span{position:absolute;right:15px;top:10px;color:#777}.head-actions{display:flex;gap:9px}.iconbtn{border:1px solid var(--line);background:white;width:42px;height:42px;border-radius:13px;font-size:17px}.hero{margin:26px auto 0;background:var(--dark);color:white;border-radius:28px;overflow:hidden;position:relative;min-height:310px;display:flex;align-items:center}.hero:after{content:"M";position:absolute;left:5%;top:-100px;font-size:440px;font-weight:800;line-height:1;color:#ffffff08;pointer-events:none}.hero-content{padding:44px 48px;max-width:620px;position:relative;z-index:1}.eyebrow{color:#ff9879;font-size:11px;font-weight:600;letter-spacing:1.5px}.hero h1{font-size:clamp(30px,5vw,52px);line-height:1.35;margin:14px 0;font-weight:700}.hero p{color:#c2c2c2;font-size:13px;line-height:2;margin:0 0 24px;max-width:440px}.primary{border:0;border-radius:13px;background:var(--accent);color:#171717;padding:14px 22px;font-size:12px;font-weight:700}.hero-note{display:inline-flex;align-items:center;gap:8px;color:#aaa;font-size:10px;margin-inline-start:14px}.hero-note i{width:6px;height:6px;background:#77c6a1;border-radius:50%}
-.section{padding:42px 0 0}.section-head{display:flex;align-items:end;justify-content:space-between;margin-bottom:18px}.section h2{font-size:20px;margin:0}.section-head p{font-size:11px;color:var(--muted);margin:8px 0 0}.textlink{font-size:11px;color:#555;text-decoration:none}.categories{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}.category{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 12px;display:flex;align-items:center;gap:12px;text-align:right;min-height:82px}.category .glyph{width:42px;height:42px;border-radius:14px;background:#f2f0ec;display:grid;place-items:center;font-size:19px}.category b{display:block;font-size:11px}.category small{display:block;color:var(--muted);font-size:9px;margin-top:5px}
+.section{padding:42px 0 0}.section-head{display:flex;align-items:end;justify-content:space-between;margin-bottom:18px}.section h2{font-size:20px;margin:0}.section-head p{font-size:11px;color:var(--muted);margin:8px 0 0}.textlink{font-size:11px;color:#555;text-decoration:none}.categories{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.category{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 12px;display:flex;align-items:center;gap:12px;text-align:right;min-height:82px}.category .glyph{width:42px;height:42px;border-radius:14px;background:#f2f0ec;display:grid;place-items:center;font-size:19px}.category b{display:block;font-size:11px}.category small{display:block;color:var(--muted);font-size:9px;margin-top:5px}
 .catalog{margin-top:22px;background:#fff;border:1px solid var(--line);border-radius:22px;padding:30px;text-align:center}.catalog-icon{width:54px;height:54px;border-radius:18px;background:#f4f1ec;margin:0 auto 14px;display:grid;place-items:center;font-size:23px}.catalog h3{font-size:15px;margin:0 0 9px}.catalog p{font-size:11px;color:var(--muted);line-height:2;max-width:460px;margin:0 auto 16px}.catalog .hint{font-size:10px;color:#9a9a9a}
 .features{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:24px}.feature{background:#eeece7;border-radius:18px;padding:20px}.feature b{font-size:12px}.feature p{font-size:10px;color:#777;line-height:1.9;margin:8px 0 0}
 footer{margin-top:54px;background:#111214;color:white;padding:32px 0 22px}.foot{display:flex;justify-content:space-between;gap:24px;align-items:center}.foot p{color:#999;font-size:10px;line-height:2}.foot small{color:#777;font-size:9px}
@@ -30,11 +30,27 @@ footer{margin-top:54px;background:#111214;color:white;padding:32px 0 22px}.foot{
 <section class="hero"><div class="hero-content"><div class="eyebrow">DISCOVER · SHOP · ENJOY</div><h1>كل ما تبحث عنه،<br>في مكان واحد.</h1><p>تجربة تسوق أبسط. اكتشف منتجات متنوعة، وتابع طلباتك من مكان واحد مع MEXO.</p><button class="primary" onclick="document.querySelector('#products').scrollIntoView({behavior:'smooth'})">اكتشف المنتجات <span>←</span></button><span class="hero-note"><i></i> تجربة تسوق مصممة لك</span></div></section>
 <section class="section" id="categories"><div class="section-head"><div><h2>تسوّق حسب الفئة</h2><p>رتبنا لك عالم التسوق بطريقة أسهل</p></div><a class="textlink" href="#products">كل الفئات ←</a></div>
 <div class="categories">
-<div class="category"><span class="glyph">⌁</span><span><b>الإلكترونيات</b><small>قريباً</small></span></div>
-<div class="category"><span class="glyph">◇</span><span><b>الأزياء</b><small>قريباً</small></span></div>
-<div class="category"><span class="glyph">⌂</span><span><b>المنزل</b><small>قريباً</small></span></div>
-<div class="category"><span class="glyph">✧</span><span><b>الجمال والعناية</b><small>قريباً</small></span></div>
-<div class="category"><span class="glyph">▣</span><span><b>متنوعات</b><small>قريباً</small></span></div>
+<div class="category"><span class="glyph">⌁</span><span><b>أجهزة العناية</b></span></div>
+<div class="category"><span class="glyph">⌂</span><span><b>أجهزة المنزل</b></span></div>
+<div class="category"><span class="glyph">◇</span><span><b>أدوات المطبخ</b></span></div>
+<div class="category"><span class="glyph">⚒</span><span><b>عدد وادوات</b></span></div>
+<div class="category"><span class="glyph">▣</span><span><b>منوعات</b></span></div>
+<div class="category"><span class="glyph">▱</span><span><b>حقائب</b></span></div>
+<div class="category"><span class="glyph">✧</span><span><b>منتجات العناية</b></span></div>
+<div class="category"><span class="glyph">⚙</span><span><b>أجهزة صيانة</b></span></div>
+<div class="category"><span class="glyph">♧</span><span><b>أدوات زراعية</b></span></div>
+<div class="category"><span class="glyph">✚</span><span><b>أجهزة طبية</b></span></div>
+<div class="category"><span class="glyph">✦</span><span><b>أجهزة العناية الشخصية</b></span></div>
+<div class="category"><span class="glyph">♙</span><span><b>ألعاب</b></span></div>
+<div class="category"><span class="glyph">☼</span><span><b>إنارة وإضاءة</b></span></div>
+<div class="category"><span class="glyph">⌑</span><span><b>أجهزة المطبخ</b></span></div>
+<div class="category"><span class="glyph">▤</span><span><b>جملة</b></span></div>
+<div class="category"><span class="glyph">▦</span><span><b>أجهزة إنشائية</b></span></div>
+<div class="category"><span class="glyph">◉</span><span><b>أجهزة رياضية</b></span></div>
+<div class="category"><span class="glyph">☾</span><span><b>أجهزة دينية</b></span></div>
+<div class="category"><span class="glyph">▰</span><span><b>مستلزمات السيارة</b></span></div>
+<div class="category"><span class="glyph">▤</span><span><b>إلكترونيات و اكسسوارات</b></span></div>
+<div class="category"><span class="glyph">⌂</span><span><b>أثاث منزلي</b></span></div>
 </div></section>
 <section class="section" id="products"><div class="section-head"><div><h2>منتجات مختارة</h2><p>اكتشف أحدث الاختيارات والتشكيلات التي أعددناها لك</p></div></div>
 <div class="catalog"><div class="catalog-icon">✳</div><h3>نجهّز لك تجربة تسوق مختلفة</h3><p>نحضّر لك مجموعة متنوعة من المنتجات المختارة بعناية. ترقّب تجربة تسوق متكاملة وسهلة من مكان واحد.</p><div class="hint">قريباً — MEXO STORE</div></div>
