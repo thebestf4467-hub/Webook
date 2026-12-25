@@ -148,15 +148,16 @@ button:focus-visible,a:focus-visible{outline:3px solid #ff784e55;outline-offset:
 .newyear-scene{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
 .newyear-flake{position:absolute;width:min(66vw,330px);height:auto;color:#f5f0e9;filter:drop-shadow(0 0 16px #fff4);opacity:0;transform:scale(.42) rotate(-35deg);animation:flakeReveal 2.25s cubic-bezier(.15,.7,.2,1) .15s forwards}
 .flake-lines{stroke-dasharray:700;stroke-dashoffset:700;animation:flakeDraw 1.65s ease-out .35s forwards}
-.newyear-flake-small{position:absolute;width:7px;height:7px;border:1px solid #ff9879;border-radius:50%;background:#ff9879;box-shadow:0 0 14px #ff784e;opacity:0}
+.newyear-flake-small{position:absolute;width:18px;height:18px;opacity:0;background:linear-gradient(0deg,transparent 43%,#f5f0e9 47%,#f5f0e9 53%,transparent 57%),linear-gradient(60deg,transparent 43%,#f5f0e9 47%,#f5f0e9 53%,transparent 57%),linear-gradient(120deg,transparent 43%,#f5f0e9 47%,#f5f0e9 53%,transparent 57%);filter:drop-shadow(0 0 5px #fff5)}
 .flake-a{left:18%;top:29%;animation:flakeParticle 2.4s 1.05s ease-out infinite}
 .flake-b{right:18%;top:34%;animation:flakeParticle 2.7s 1.25s ease-out infinite}
 .flake-c{right:27%;bottom:22%;animation:flakeParticle 2.9s 1.45s ease-out infinite}
 .newyear-content{position:relative;z-index:2;text-align:center;padding:24px;width:min(100%,560px);animation:newyearReveal 1s .2s both}
 .newyear-kicker{font:600 9px Arial,sans-serif;letter-spacing:3px;color:#ff9879;opacity:0;animation:newyearFade .7s 1.1s forwards}
 .newyear-year{font:800 clamp(54px,14vw,82px)/1 Arial,sans-serif;letter-spacing:8px;color:#fff;margin:30px 0 22px;text-shadow:0 0 30px #ff784e35;opacity:0;animation:newyearFade .75s 1.55s forwards}
-.newyear-logo{display:flex;justify-content:center;align-items:center;gap:3px;font:800 24px Arial,sans-serif;letter-spacing:3px;color:#fff;opacity:0;transform:translateY(15px);animation:logoReveal .8s 2s forwards}
-.newyear-logo span{display:grid;place-items:center;width:42px;height:42px;margin-inline-end:7px;border:1px solid #ff987977;border-radius:13px;background:linear-gradient(145deg,#ffffff18,#ffffff05);color:#ff9879;font-size:29px;letter-spacing:-2px}
+.newyear-logo{display:flex;direction:ltr;justify-content:center;align-items:center;gap:0;font:800 27px Arial,sans-serif;letter-spacing:4px;color:#fff;opacity:0;transform:translateY(15px);animation:logoReveal .8s 2s forwards}
+.newyear-logo span{display:inline;color:#ff9879;font-size:inherit;letter-spacing:inherit}
+.newyear-logo b{display:inline;font:inherit;color:#fff}
 .newyear-content h1{font:700 clamp(25px,7vw,37px)/1.65 Alexandria,system-ui,sans-serif;margin:22px 0 0;opacity:0;animation:newyearFade .8s 2.35s forwards}
 .newyear-content h1 em{font-style:normal;color:#ff9879}
 .newyear-content p{font:400 11px Alexandria,system-ui,sans-serif;color:#c4c0bc;margin:13px 0 0;opacity:0;animation:newyearFade .8s 2.65s forwards}
@@ -450,12 +451,12 @@ if(window.supabase?.createClient){
  <div class="newyear-backdrop"></div><div class="newyear-glow"></div>
  <div class="newyear-scene" aria-hidden="true">
   <svg class="newyear-flake newyear-flake-main" viewBox="0 0 240 240">
-   <g class="flake-lines" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M120 18V222M31.6 69L208.4 171M31.6 171L208.4 69"/>
-    <path d="M120 18l-13 17m13-17 13 17M120 222l-13-17m13 17 13-17"/>
-    <path d="M31.6 69l21 1m-21-1 9-18m-9 18 21 1m155.8 101-21-1m21 1-9 18m9-18-21-1"/>
-    <path d="M31.6 171l21-1m-21 1 9 18m-9-18 21-1m155.8-102-21 1m21-1-9-18m9 18-21 1"/>
-    <path d="M120 65 91 94m29-29 29 29m-29 81-29-29m29 29 29-29"/>
+   <g class="flake-lines" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M120 22V218M35.2 71L204.8 169M35.2 169L204.8 71"/>
+    <path d="M120 22l-12 15m12-15 12 15M120 218l-12-15m12 15 12-15"/>
+    <path d="M35.2 71l18 2m-18-2 8-16m-8 16 18 2M204.8 169l-18-2m18 2-8 16m8-16-18-2"/>
+    <path d="M35.2 169l18-2m-18 2 8 16m-8-16 18-2M204.8 71l-18 2m18-2-8-16m8 16-18 2"/>
+    <path d="M120 78l-18 18m18-18 18 18m-18 48-18-18m18 18 18-18"/>
    </g>
   </svg>
   <span class="newyear-flake-small flake-a"></span><span class="newyear-flake-small flake-b"></span><span class="newyear-flake-small flake-c"></span>
@@ -490,7 +491,7 @@ if(window.supabase?.createClient){
   setTimeout(()=>{intro.hidden=true;intro.remove();},800);
  };
  document.getElementById('newyearSkip').addEventListener('click',close);
- const duration=window.matchMedia('(prefers-reduced-motion: reduce)').matches?500:4200;
+ const duration=window.matchMedia('(prefers-reduced-motion: reduce)').matches?700:7000;
  setTimeout(close,duration);
 })();
 </script>
