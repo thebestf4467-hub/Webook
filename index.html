@@ -761,6 +761,47 @@ if(window.supabase?.createClient){
  mexoSupabase.auth.onAuthStateChange((_event,session)=>renderAccount(session?.user||null));
 }else{document.getElementById('googleLogin').disabled=true;accountStatus.textContent='خدمة تسجيل الدخول غير متاحة حالياً. حاول تحديث الصفحة.';}
 
+// Fedshi live catalog
+(()=>{
+ const grid=document.getElementById('productsGrid'),status=document.getElementById('productsStatus'),count=document.getElementById('productsCount'),more=document.getElementById('productsLoadMore'),search=document.getElementById('search');
+ if(!grid||!status||!more)return;
+ let page=1,total=0,query='',busy=false,timer=null;
+ const money=n=>new Intl.NumberFormat('ar-IQ').format(Number(n)||0)+' د.ع';
+ const imageUrl=value=>{if(!value)return '';const marker='https://prod-media.fedshi.com/';const i=value.indexOf(marker);return i>=0?value.slice(i):value;};
+ function card(p){
+  const variant=p.Variants&&p.Variants[0],price=variant&&variant.Price||{},sale=Number(price.MinResellingPrice||price.SellingPrice||0);
+  const el=document.createElement('article');el.className='fedshi-product';
+  const img=document.createElement('img');img.className='fedshi-product-image';img.alt=p.Name||'منتج MYZOON';img.loading='lazy';
+  const src=imageUrl(p.Images&&p.Images[0]);
+  if(src){img.src=src;img.onerror=()=>{const ph=document.createElement('div');ph.className='fedshi-product-image';ph.textContent='◇';img.replaceWith(ph);};}else{const ph=document.createElement('div');ph.className='fedshi-product-image';ph.textContent='◇';img.replaceWith(ph);}
+  const body=document.createElement('div');body.className='fedshi-product-body';
+  const name=document.createElement('h3');name.className='fedshi-product-name';name.textContent=p.Name||'منتج';
+  const meta=document.createElement('div');meta.className='fedshi-product-meta';meta.textContent=p.Availability==='available'?'متوفر':'غير متوفر حالياً';
+  const priceEl=document.createElement('div');priceEl.className='fedshi-product-price';priceEl.textContent=sale?money(sale):'السعر غير محدد';
+  const add=document.createElement('button');add.className='fedshi-add';add.type='button';add.textContent='أضف إلى السلة';add.disabled=p.Availability!=='available'||!sale||!variant||!variant.ID;
+  add.addEventListener('click',()=>{window.MYZOON_SET_PRODUCTS&&window.MYZOON_SET_PRODUCTS([p]);window.MYZOON_CART_ADD&&window.MYZOON_CART_ADD(p.ID);add.textContent='أُضيف إلى السلة';setTimeout(()=>add.textContent='أضف إلى السلة',1000);});
+  body.append(name,meta,priceEl,add);el.append(img,body);return el;
+ }
+ async function load(reset){
+  if(busy||!mexoSupabase)return;busy=true;more.disabled=true;status.hidden=false;status.textContent=reset?'جارٍ تحميل المنتجات...':'جارٍ تحميل المزيد...';
+  if(reset){page=1;grid.replaceChildren();}
+  try{
+   const result=await mexoSupabase.functions.invoke('fedshi-api',{body:{action:'products',page:page,pageSize:20,search:query}});
+   if(result.error)throw result.error;
+   const rows=result.data&&result.data.PublicProducts&&result.data.PublicProducts.Rows;
+   if(!Array.isArray(rows))throw new Error(result.data&&result.data.error||'استجابة المنتجات غير مكتملة');
+   total=Number(result.data.PublicProducts.Total||0);
+   rows.forEach(p=>{grid.append(card(p));if(window.MYZOON_SET_PRODUCTS)window.MYZOON_SET_PRODUCTS([p]);});
+   count.textContent=total?total+' منتج':'';status.textContent=grid.children.length?'':'لا توجد منتجات مطابقة حالياً.';status.hidden=!!grid.children.length;
+   more.hidden=grid.children.length>=total||rows.length===0;page++;
+  }catch(err){status.hidden=false;status.textContent='تعذر تحميل المنتجات: '+(err.message||'تحقق من الاتصال ثم أعد المحاولة.');more.hidden=true;}
+  finally{busy=false;more.disabled=false;}
+ }
+ more.addEventListener('click',()=>load(false));
+ if(search)search.addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(()=>{query=search.value.trim();load(true);},450);});
+ load(true);
+})();
+
 </script>
 <div id="mexoNewYearIntro" class="newyear-intro" aria-label="افتتاحية MYZOON لرأس السنة 2027" hidden>
  <div class="newyear-backdrop"></div><div class="newyear-glow"></div>
