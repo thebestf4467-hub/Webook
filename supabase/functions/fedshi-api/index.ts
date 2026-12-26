@@ -43,7 +43,7 @@ async function fedshi(query: string, variables: Record<string, unknown> = {}) {
   if (!apiKey || !secret) throw new Error("Fedshi API credentials are not configured");
 
   const body = JSON.stringify({ query, variables });
-  const timestamp = Date.now().toString();
+  const timestamp = Math.floor(Date.now() / 1000).toString();
   const sig = await signature(body, timestamp, apiKey, secret);
 
   const response = await fetch(endpoint, {
