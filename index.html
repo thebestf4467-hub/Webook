@@ -82,6 +82,9 @@ button:focus-visible,a:focus-visible{outline:3px solid #ff784e55;outline-offset:
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
 
+
+.products-count{font-size:10px;color:#888}.products-status{padding:18px;text-align:center;color:#777;font-size:11px;line-height:1.9}.products-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}.fedshi-product{background:#fff;border:1px solid var(--line);border-radius:17px;overflow:hidden;display:flex;flex-direction:column}.fedshi-product-image{width:100%;aspect-ratio:1/1;background:#f3f1ed;object-fit:cover;display:block}.fedshi-product-body{padding:12px;display:flex;flex:1;flex-direction:column;gap:8px}.fedshi-product-name{font-size:11px;line-height:1.8;min-height:40px;margin:0}.fedshi-product-price{font-size:13px;font-weight:700;color:#e96e49}.fedshi-product-meta{font-size:9px;color:#888}.fedshi-add{margin-top:auto;border:0;border-radius:10px;background:#171819;color:#fff;padding:11px 8px;font:600 10px Alexandria,sans-serif}.products-load-more{display:block;margin:20px auto 0;border:1px solid #ddd;background:#fff;border-radius:12px;padding:12px 24px;font:11px Alexandria,sans-serif}.products-load-more[hidden]{display:none!important}@media(max-width:760px){.products-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.fedshi-product-body{padding:10px}.fedshi-product-name{font-size:10px}.fedshi-product-price{font-size:12px}}
+
 /* Unified MYZOON outline icon system */
 .iconbtn svg,.mobile-nav svg,.search-icon svg,.category-chip svg,.modal-glyph svg{width:21px;height:21px;display:block;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
 .search-icon{display:grid!important;place-items:center;top:50%!important;transform:translateY(-50%);right:13px!important;color:#777}
@@ -477,7 +480,7 @@ body{padding-bottom:0}
 <button class="modal-category" data-category="إلكترونيات و اكسسوارات"><span class="modal-glyph"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h5"/></svg></span><span>إلكترونيات و اكسسوارات</span><span class="modal-arrow">‹</span></button>
 <button class="modal-category" data-category="أثاث منزلي"><span class="modal-glyph"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m3.5 10.5 8.5-7 8.5 7"/><path d="M5.8 9.5V21h12.4V9.5M9.5 21v-6h5v6"/></svg></span><span>أثاث منزلي</span><span class="modal-arrow">‹</span></button>
 </div></div></div>
-<section class="section" id="products"><div class="section-head"><div><h2>المنتجات</h2><p>سيتم عرض المنتجات الفعلية هنا عند إضافتها.</p></div></div><div class="products-empty-state">لا توجد منتجات متاحة حالياً.</div></section>
+<section class="section" id="products"><div class="section-head"><div><h2>المنتجات</h2><p id="productsSubtitle">اكتشف منتجات MYZOON المتاحة من Fedshi.</p></div><span id="productsCount" class="products-count"></span></div><div id="productsStatus" class="products-status" role="status">جارٍ تحميل المنتجات...</div><div id="productsGrid" class="products-grid"></div><button id="productsLoadMore" class="products-load-more" type="button" hidden>عرض المزيد</button></section>
 <section class="features">
 <div class="feature"><b>تشكيلة متنوعة</b><p>خيارات متعددة تلائم احتياجاتك واهتماماتك.</p></div>
 <div class="feature"><b>تجربة سهلة على الهاتف</b><p>واجهة مصممة أولاً للآيفون والأجهزة المحمولة.</p></div>
@@ -581,6 +584,8 @@ body{padding-bottom:0}
   floatingPrice.textContent=money(total());floatingCount.textContent=String(count());floating.classList.toggle('is-visible',has);
  }
  function change(id,delta){cart[id]=(cart[id]||0)+delta;if(cart[id]<=0)delete cart[id];render();}
+ window.MYZOON_SET_PRODUCTS=(rows)=>{rows.forEach(p=>{products[p.ID]={name:p.Name,category:"منتجات متنوعة",price:Number(p.Variants?.[0]?.Price?.MinResellingPrice||p.Variants?.[0]?.Price?.SellingPrice||0),variantId:p.Variants?.[0]?.ID||"",fedshiId:p.ID};});render();};
+ window.MYZOON_CART_ADD=(id)=>{if(products[id])change(id,1);};
  function open(){overlay.classList.add('open');overlay.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';render();}
  function close(){overlay.classList.remove('open');overlay.setAttribute('aria-hidden','true');document.body.style.overflow='';}
  cartButton?.addEventListener('click',open);
