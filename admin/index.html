@@ -260,11 +260,13 @@ async function saveRequest(type,id,button){
  if(!status)return;
  setBusy(button,true,'جارٍ الحفظ...');
  try{
-  const table=type==='returns'?'return_requests':'cancellation_requests';
-  const {error}=await db.from(table).update({status,admin_note:note,updated_at:new Date().toISOString()}).eq('id',id);
+  const {error}=await db.rpc('myzoon_admin_update_request',{
+   p_type:type,p_id:id,p_status:status,p_note:note
+  });
   if(error)throw error;
-  notify('تم تحديث حالة الطلب');
+  notify(type==='cancellations'&&status==='approved'?'تمت الموافقة وإلغاء الطلب':'تم تحديث حالة الطلب');
   await loadRequests(type);
+  if(type==='cancellations'&&status==='approved')await loadOrders();
   await loadOverview();
  }catch(error){notify('تعذر تحديث الطلب: '+error.message,true);}
  finally{setBusy(button,false,'حفظ');}
