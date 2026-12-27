@@ -117,8 +117,9 @@ create policy "Customers request returns for own orders" on public.return_reques
   );
 
 drop policy if exists "Customers read own cancellation requests" on public.cancellation_requests;
-create policy "Customers read own cancellation requests" on public.cancellation_requests
-  for select to authenticated using ((select auth.uid()) = user_id);
+drop policy if exists "Customers and admins read cancellation requests" on public.cancellation_requests;
+create policy "Customers and admins read cancellation requests" on public.cancellation_requests
+  for select to authenticated using (public.myzoon_is_admin() or (select auth.uid()) = user_id);
 drop policy if exists "Customers request cancellation for own pending orders" on public.cancellation_requests;
 create policy "Customers request cancellation for own pending orders" on public.cancellation_requests
   for insert to authenticated
