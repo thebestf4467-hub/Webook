@@ -22,8 +22,7 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
 
   try {
-    const authorization = req.headers.get("Authorization");
-    if (!authorization?.startsWith("Bearer ")) return json({ error: "Unauthorized" }, 401);
+    const payload = await req.json();
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
     const anonKey = Deno.env.get("SUPABASE_ANON_KEY") ?? Deno.env.get("SUPABASE_PUBLISHABLE_KEY");
@@ -34,21 +33,14 @@ Deno.serve(async (req) => {
       return json({ error: "Server configuration incomplete" }, 500);
     }
 
-    const authClient = createClient(supabaseUrl, anonKey, {
-      global: { headers: { Authorization: authorization } },
-      auth: { persistSession: false, autoRefreshToken: false },
-    });
-    const { data: authData, error: authError } = await authClient.auth.getUser();
-    if (authError || !authData.user) return json({ error: "Unauthorized" }, 401);
-
-    const payload = await req.json();
-
-    // One-time-purpose test route, restricted to the verified project owner account.
+    // Test requests use a dedicated secret header; normal customer requests still require a valid Supabase user JWT.
     if (payload?.test === true) {
-      if (authData.user.id !== "206c8246-deb6-4926-92fb-4e15f2c001db") {
-        return json({ error: "Forbidden" }, 403);
+      const expectedTestSecret = Deno.env.get("TELEGRAM_TEST_SECRET");
+      const suppliedTestSecret = req.headers.get("x-test-secret");
+      if (!expectedTestSecret || suppliedTestSecret !== expectedTestSecret) {
+        return json({ error: "Unauthorized test request" }, 401);
       }
-      const testMessage = "✅ <b>MYZOON — اختبار الإشعارات</b>\n\nتم الاتصال بالبوت بنجاح. هذه رسالة تجريبية ولا تخص أي طلب عميل.";
+      const testMessage = "✅ <b>MYZOON — اختبار الإشعارات</b>\\n\\nتم الاتصال بالبوت بنجاح. هذه رسالة تجريبية ولا تخص أي طلب عميل.";
       const testResponse = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -61,6 +53,15 @@ Deno.serve(async (req) => {
       }
       return json({ sent: true, test: true });
     }
+
+    const authorization = req.headers.get("Authorization");
+    if (!authorization?.startsWith("Bearer ")) return json({ error: "Unauthorized" }, 401);
+    const authClient = createClient(supabaseUrl, anonKey, {
+      global: { headers: { Authorization: authorization } },
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    const { data: authData, error: authError } = await authClient.auth.getUser();
+    if (authError || !authData.user) return json({ error: "Unauthorized" }, 401);
     const requestId = String(payload?.request_id ?? "").trim();
     if (!requestId || requestId.length > 100) return json({ error: "Invalid request_id" }, 400);
 
