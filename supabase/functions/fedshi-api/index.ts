@@ -228,22 +228,26 @@ Deno.serve(async (req) => {
       const pricingHeaders: Record<string, string> = { apikey: serviceRoleKey, "Content-Type": "application/json" };
       if (legacyServiceRoleKey) pricingHeaders["Authorization"] = `Bearer ${legacyServiceRoleKey}`;
       const [pricingResponse, settingsResponse] = await Promise.all([
-        fetch(`${url}/rest/v1/myzoon_imported_product_pricing?select=product_id,source_price,fixed_price&product_id=in.(${productIds.map(encodeURIComponent).join(",")})`, { headers: pricingHeaders }),
-        fetch(`${url}/rest/v1/myzoon_pricing_settings?select=global_markup_percent&id=eq.true`, { headers: pricingHeaders }),
+        fetch(`${url}/rest/v1/myzoon_imported_product_pricing?select=product_id,source_price,fixed_price,discount_percent&product_id=in.(${productIds.map(encodeURIComponent).join(",")})`, { headers: pricingHeaders }),
+        fetch(`${url}/rest/v1/myzoon_pricing_settings?select=global_markup_percent,global_discount_percent&id=eq.true`, { headers: pricingHeaders }),
       ]);
       if (!pricingResponse.ok || !settingsResponse.ok) return json({ error: "Pricing service unavailable. No order was sent." }, 503);
       const pricingRows = await pricingResponse.json();
       const settingsRows = await settingsResponse.json();
       const pricingMap = new Map((pricingRows || []).map((row: any) => [String(row.product_id), row]));
       const markup = Number(settingsRows?.[0]?.global_markup_percent || 0);
+      const globalDiscount = Number(settingsRows?.[0]?.global_discount_percent || 0);
       for (let i = 0; i < request.Items.length; i++) {
         const line = orderLines[i], row = pricingMap.get(String(line.ProductID));
         if (!row) return json({ error: "A product price is not yet registered in MYZOON. Please refresh the catalog." }, 409);
-        const finalPrice = row.fixed_price !== null && row.fixed_price !== undefined
+        const floorPrice = Number(row.source_price);
+        const basePrice = Math.max(floorPrice, row.fixed_price !== null && row.fixed_price !== undefined
           ? Number(row.fixed_price)
-          : Number(row.source_price) * (1 + markup / 100);
-        if (!Number.isFinite(finalPrice) || finalPrice <= 0) return json({ error: "A product has an invalid selling price." }, 409);
-        request.Items[i].ResellingPrice = Math.ceil(Math.max(0, finalPrice) / 250) * 250;
+          : floorPrice * (1 + markup / 100));
+        const discount = Math.max(0, Math.min(100, Number(row.discount_percent ?? globalDiscount) || 0));
+        const finalPrice = Math.max(floorPrice, basePrice * (1 - discount / 100));
+        if (!Number.isFinite(finalPrice) || finalPrice <= 0 || !Number.isFinite(floorPrice)) return json({ error: "A product has an invalid selling price." }, 409);
+        request.Items[i].ResellingPrice = Math.ceil(finalPrice / 250) * 250;
       }
 
       // Supabase's current secret key is an sb_secret_... API key, not a JWT.
