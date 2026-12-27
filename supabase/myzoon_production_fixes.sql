@@ -65,3 +65,61 @@ create unique index if not exists cancellation_requests_one_open_per_order_idx
 create unique index if not exists return_requests_one_open_per_order_idx
   on public.return_requests(order_id)
   where status in ('requested','approved','in_transit','received','refunded');
+
+-- Consolidate read policies and avoid per-row auth.uid() evaluation.
+drop policy if exists "Admins read all orders" on public.orders;
+drop policy if exists "Customers read own orders" on public.orders;
+create policy "Customers and admins read orders" on public.orders
+  for select to authenticated
+  using (public.myzoon_is_admin() or (select auth.uid()) = user_id);
+
+drop policy if exists "Admins read all order items" on public.order_items;
+drop policy if exists "Customers read own order items" on public.order_items;
+create policy "Customers and admins read order items" on public.order_items
+  for select to authenticated
+  using (
+    public.myzoon_is_admin()
+    or exists (select 1 from public.orders o where o.id = order_id and o.user_id = (select auth.uid()))
+  );
+
+drop policy if exists "Admins read cancellation requests" on public.cancellation_requests;
+drop policy if exists "Customers read own cancellation requests" on public.cancellation_requests;
+create policy "Customers and admins read cancellation requests" on public.cancellation_requests
+  for select to authenticated
+  using (public.myzoon_is_admin() or (select auth.uid()) = user_id);
+
+drop policy if exists "Admins read return requests" on public.return_requests;
+drop policy if exists "Customers read own return requests" on public.return_requests;
+create policy "Customers and admins read return requests" on public.return_requests
+  for select to authenticated
+  using (public.myzoon_is_admin() or (select auth.uid()) = user_id);
+
+drop policy if exists "Admins manage MYZOON products" on public.myzoon_products;
+create policy "Admins insert MYZOON products" on public.myzoon_products
+  for insert to authenticated with check (public.myzoon_is_admin());
+create policy "Admins update MYZOON products" on public.myzoon_products
+  for update to authenticated using (public.myzoon_is_admin()) with check (public.myzoon_is_admin());
+create policy "Admins delete MYZOON products" on public.myzoon_products
+  for delete to authenticated using (public.myzoon_is_admin());
+
+drop policy if exists "Customers read own profile" on public.profiles;
+create policy "Customers read own profile" on public.profiles
+  for select to authenticated using ((select auth.uid()) = id);
+drop policy if exists "Customers update own profile" on public.profiles;
+create policy "Customers update own profile" on public.profiles
+  for update to authenticated using ((select auth.uid()) = id) with check ((select auth.uid()) = id);
+
+drop policy if exists "Customers request cancellation for own pending orders" on public.cancellation_requests;
+create policy "Customers request cancellation for own pending orders" on public.cancellation_requests
+  for insert to authenticated
+  with check (
+    (select auth.uid()) = user_id and status = 'requested'
+    and exists (select 1 from public.orders o where o.id = order_id and o.user_id = (select auth.uid()) and lower(o.status) in ('new','preparing'))
+  );
+drop policy if exists "Customers request returns for own orders" on public.return_requests;
+create policy "Customers request returns for own orders" on public.return_requests
+  for insert to authenticated
+  with check (
+    (select auth.uid()) = user_id and status = 'requested'
+    and exists (select 1 from public.orders o where o.id = order_id and o.user_id = (select auth.uid()) and lower(o.status) = 'delivered')
+  );
