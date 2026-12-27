@@ -480,7 +480,7 @@ body{padding-bottom:0}
 <button class="modal-category" data-category="إلكترونيات و اكسسوارات"><span class="modal-glyph"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h5"/></svg></span><span>إلكترونيات و اكسسوارات</span><span class="modal-arrow">‹</span></button>
 <button class="modal-category" data-category="أثاث منزلي"><span class="modal-glyph"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m3.5 10.5 8.5-7 8.5 7"/><path d="M5.8 9.5V21h12.4V9.5M9.5 21v-6h5v6"/></svg></span><span>أثاث منزلي</span><span class="modal-arrow">‹</span></button>
 </div></div></div>
-<section class="section" id="products"><div class="section-head"><div><h2>المنتجات</h2><p id="productsSubtitle">اكتشف منتجات MYZOON المتاحة من Fedshi.</p></div><span id="productsCount" class="products-count"></span></div><div id="productsStatus" class="products-status" role="status">جارٍ تحميل المنتجات...</div><div id="productsGrid" class="products-grid"></div><button id="productsLoadMore" class="products-load-more" type="button" hidden>عرض المزيد</button></section>
+<section class="section" id="products"><div class="section-head"><div><h2>المنتجات</h2><p id="productsSubtitle">اكتشف منتجات MYZOON المتاحة للتسوق.</p></div><span id="productsCount" class="products-count"></span></div><div id="productsStatus" class="products-status" role="status">جارٍ تحميل المنتجات...</div><div id="productsGrid" class="products-grid"></div><button id="productsLoadMore" class="products-load-more" type="button" hidden>عرض المزيد</button></section>
 <section class="features">
 <div class="feature"><b>تشكيلة متنوعة</b><p>خيارات متعددة تلائم احتياجاتك واهتماماتك.</p></div>
 <div class="feature"><b>تجربة سهلة على الهاتف</b><p>واجهة مصممة أولاً للآيفون والأجهزة المحمولة.</p></div>
@@ -501,7 +501,7 @@ body{padding-bottom:0}
    <label>العنوان بالتفصيل<textarea name="address" required rows="3" placeholder="المنطقة، الشارع، أقرب نقطة دالة"></textarea></label>
    <div class="shop-total"><span>المبلغ الإجمالي</span><strong id="checkoutTotal">0 د.ع</strong></div>
    <button class="shop-primary" type="submit">تأكيد الطلب</button>
-   <p class="shop-note">يتم إرسال طلبك إلى MYZOON وFedshi بعد التأكيد.</p>
+   <p class="shop-note">يتم إرسال طلبك بعد التأكيد.</p>
   </form>
   <div class="shop-success" id="shopSuccess" hidden><div class="shop-success-mark">✓</div><h3>تم تأكيد الطلب</h3><p id="shopOrderNumber"></p><div id="shopOrderSummary"></div><button class="shop-primary" id="finishDemo" type="button">العودة إلى المتجر</button></div>
  </section>
@@ -608,7 +608,7 @@ body{padding-bottom:0}
    if(error)throw error;
    const payload=data?.PublicCities||data;
    fedshiCities=Array.isArray(payload)?payload:[];
-   if(!fedshiCities.length)throw new Error('لم تصل قائمة المدن من Fedshi');
+   if(!fedshiCities.length)throw new Error('لم تصل قائمة المدن. حاول مجدداً.');
    citySelect.innerHTML='<option value="">اختر المحافظة / المدينة</option>'+fedshiCities.map(city=>'<option value="'+String(city.ID).replace(/"/g,'')+'">'+String(city.Name||'').replace(/[&<>"]/g,'')+'</option>').join('');
    fedshiCitiesLoaded=true;
   }catch(err){citySelect.innerHTML='<option value="">تعذر تحميل المدن — أعد المحاولة</option>';console.error('Fedshi cities:',err);}
@@ -653,7 +653,7 @@ body{padding-bottom:0}
    document.getElementById('shopOrderNumber').textContent='رقم الطلب: '+order.order_number;
    document.getElementById('shopOrderSummary').textContent='العميل: '+customer.Name+' · الهاتف: '+customer.Phone+' · المدينة: '+city.Name+' · القضاء: '+district.Name+' · المنتجات: '+summary+' · الإجمالي: '+money(Number(order.total_amount||0));
    document.getElementById('shopCartView').hidden=true;checkoutForm.hidden=true;document.getElementById('shopSuccess').hidden=false;
-   document.getElementById('shopTitle').textContent='تم إرسال طلبك بنجاح';document.getElementById('shopSubtitle').textContent='تم استلام الطلب لدى MYZOON وFedshi';
+   document.getElementById('shopTitle').textContent='تم إرسال طلبك بنجاح';document.getElementById('shopSubtitle').textContent='تم استلام طلبك بنجاح لدى MYZOON';
   }catch(err){alert('تعذر إرسال الطلب: '+(err.message||'خطأ غير معروف')+'\nلم يتم تأكيد الطلب.');}
   finally{submit.disabled=false;submit.textContent='تأكيد الطلب';}
  });
