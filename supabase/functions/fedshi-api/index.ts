@@ -138,6 +138,29 @@ Deno.serve(async (req) => {
     if (action === "track") {
       const externalOrderID = String(input.externalOrderID ?? "").trim();
       if (!externalOrderID) return json({ error: "externalOrderID is required" }, 400);
+      const url = Deno.env.get("SUPABASE_URL");
+      let publishableKey = Deno.env.get("SUPABASE_ANON_KEY");
+      if (!publishableKey) {
+        try {
+          const keys = JSON.parse(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS") ?? "{}");
+          publishableKey = keys?.default;
+        } catch {
+          publishableKey = undefined;
+        }
+      }
+      const auth = req.headers.get("Authorization");
+      if (!url || !publishableKey || !auth) return json({ error: "Authentication required" }, 401);
+      const userClient = createClient(url, publishableKey, {
+        global: { headers: { Authorization: auth } },
+        auth: { persistSession: false, autoRefreshToken: false },
+      });
+      const { data: { user }, error: authError } = await userClient.auth.getUser();
+      if (authError || !user) return json({ error: "Authentication required" }, 401);
+      const { data: ownedOrder, error: orderError } = await userClient
+        .from("orders").select("id").eq("user_id", user.id)
+        .eq("fedshi_external_order_id", externalOrderID).maybeSingle();
+      if (orderError) throw orderError;
+      if (!ownedOrder) return json({ error: "Order not found" }, 404);
       const page = Math.max(1, Number(input.page ?? 1));
       const pageSize = Math.max(1, Math.min(100, Number(input.pageSize ?? 20)));
       return json(await fedshi(queries.trackOrders, {
@@ -147,7 +170,15 @@ Deno.serve(async (req) => {
 
     if (action === "placeOrder") {
       const url = Deno.env.get("SUPABASE_URL");
-      const anon = Deno.env.get("SUPABASE_ANON_KEY");
+      let anon = Deno.env.get("SUPABASE_ANON_KEY");
+      if (!anon) {
+        try {
+          const publishableKeys = JSON.parse(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS") ?? "{}");
+          anon = publishableKeys?.default;
+        } catch {
+          anon = undefined;
+        }
+      }
       // Prefer the current Supabase secret API key. It is injected as a JSON
       // dictionary and must be sent in the apikey header only (not Bearer).
       let secretKey: string | undefined;
