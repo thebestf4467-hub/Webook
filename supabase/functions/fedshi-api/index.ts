@@ -222,7 +222,7 @@ Deno.serve(async (req) => {
           headers: adminHeaders,
           body: JSON.stringify({
             user_id: user.id,
-            status: "confirmed",
+            status: "new",
             total_amount: totalAmount,
             currency: "د.ع",
             customer_name: String(customer.Name),
