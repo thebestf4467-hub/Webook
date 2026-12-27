@@ -662,7 +662,7 @@ body{padding-bottom:0}
   if(!mexoSupabase){showCheckoutError('خدمة الطلبات غير متاحة حالياً. حاول مرة أخرى لاحقاً.');return;}
   const data=new FormData(checkoutForm);
   const name=String(data.get('name')||'').trim();
-  const phone=String(data.get('phone')||'').replace(/\\s/g,'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^0-9]/g,'');
+  const phone=String(data.get('phone')||'').replace(/\s/g,'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^0-9]/g,'');
   const address=String(data.get('address')||'').trim();
   if(name.length<3){showCheckoutError('يرجى إدخال الاسم الكامل بشكل صحيح.');checkoutForm.elements.name.focus();return;}
   if(!/^07[0-9]{9}$/.test(phone)){showCheckoutError('رقم الهاتف غير صحيح. أدخل رقم موبايل عراقي يبدأ بـ 07 ويتكوّن من 11 رقماً.');checkoutForm.elements.phone.focus();return;}
