@@ -1,5 +1,6 @@
--- MEXO customer, order and return-request foundation
--- Run this file in Supabase SQL Editor. Existing Firebase data/settings are untouched.
+-- MYZOON customer, order, cancellation and return-request foundation
+-- Run after myzoon_admin_schema.sql. Existing rows are preserved.
+-- Orders and order items are created only by the trusted Fedshi Edge Function.
 
 create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
@@ -10,8 +11,6 @@ create table if not exists public.profiles (
   updated_at timestamptz not null default now()
 );
 
--- Upgrade an existing profiles table safely (CREATE TABLE IF NOT EXISTS
--- does not add columns to a table that already exists).
 alter table public.profiles
   add column if not exists full_name text,
   add column if not exists phone text,
@@ -22,17 +21,31 @@ alter table public.profiles
 create table if not exists public.orders (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete restrict,
-  order_number text unique,
-  status text not null default 'pending'
-    check (status in ('pending','confirmed','processing','shipped','out_for_delivery','delivered','completed','cancelled','refunded')),
+  order_number bigint generated always as identity unique,
+  status text not null default 'new'
+    check (status in ('new','preparing','shipped','in_transit','delivered','cancelled')),
   total_amount numeric(12,2) not null default 0 check (total_amount >= 0),
   currency text not null default 'د.ع',
+  customer_name text not null,
+  customer_phone text not null,
+  delivery_address text not null,
   shipping_name text,
   shipping_phone text,
   shipping_address text,
+  shipping_city text,
+  shipping_district text,
+  notes text,
+  fedshi_order_id text,
+  fedshi_external_order_id text,
+  fedshi_status text,
+  fedshi_created_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+create unique index if not exists orders_fedshi_external_order_id_uidx
+  on public.orders(fedshi_external_order_id)
+  where fedshi_external_order_id is not null;
 
 create table if not exists public.return_requests (
   id uuid primary key default gen_random_uuid(),
@@ -46,44 +59,83 @@ create table if not exists public.return_requests (
   updated_at timestamptz not null default now()
 );
 
+create table if not exists public.cancellation_requests (
+  id uuid primary key default gen_random_uuid(),
+  order_id uuid not null references public.orders(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  reason text not null,
+  status text not null default 'requested',
+  admin_note text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
 create index if not exists orders_user_created_idx on public.orders(user_id, created_at desc);
 create index if not exists returns_user_created_idx on public.return_requests(user_id, created_at desc);
 create index if not exists returns_order_idx on public.return_requests(order_id);
+create index if not exists cancellations_user_created_idx on public.cancellation_requests(user_id, created_at desc);
+create index if not exists cancellations_order_idx on public.cancellation_requests(order_id);
+
+create unique index if not exists cancellation_requests_one_open_per_order_idx
+  on public.cancellation_requests(order_id)
+  where status in ('requested','pending','approved');
+create unique index if not exists return_requests_one_open_per_order_idx
+  on public.return_requests(order_id)
+  where status in ('requested','approved','in_transit','received','refunded');
 
 alter table public.profiles enable row level security;
 alter table public.orders enable row level security;
 alter table public.return_requests enable row level security;
+alter table public.cancellation_requests enable row level security;
 
--- A customer can read and update only their own profile.
 drop policy if exists "Customers read own profile" on public.profiles;
 create policy "Customers read own profile" on public.profiles
-  for select to authenticated using (auth.uid() = id);
+  for select to authenticated using ((select auth.uid()) = id);
 drop policy if exists "Customers update own profile" on public.profiles;
 create policy "Customers update own profile" on public.profiles
-  for update to authenticated using (auth.uid() = id) with check (auth.uid() = id);
+  for update to authenticated using ((select auth.uid()) = id)
+  with check ((select auth.uid()) = id);
 
--- Orders are created/managed by trusted server-side admin processes.
--- Customers can only read their own orders.
 drop policy if exists "Customers read own orders" on public.orders;
 create policy "Customers read own orders" on public.orders
-  for select to authenticated using (auth.uid() = user_id);
+  for select to authenticated using ((select auth.uid()) = user_id);
 
--- Customers can read their own return requests and submit a request only
--- for an order that belongs to them. Admin processing must use a trusted server.
 drop policy if exists "Customers read own return requests" on public.return_requests;
 create policy "Customers read own return requests" on public.return_requests
-  for select to authenticated using (auth.uid() = user_id);
+  for select to authenticated using ((select auth.uid()) = user_id);
 drop policy if exists "Customers request returns for own orders" on public.return_requests;
 create policy "Customers request returns for own orders" on public.return_requests
   for insert to authenticated
   with check (
-    auth.uid() = user_id
+    (select auth.uid()) = user_id
+    and status = 'requested'
     and exists (
       select 1 from public.orders o
-      where o.id = order_id and o.user_id = auth.uid()
-        and o.status in ('confirmed','processing','shipped','out_for_delivery','delivered','completed')
+      where o.id = order_id and o.user_id = (select auth.uid())
+        and lower(o.status) = 'delivered'
     )
   );
+
+drop policy if exists "Customers read own cancellation requests" on public.cancellation_requests;
+create policy "Customers read own cancellation requests" on public.cancellation_requests
+  for select to authenticated using ((select auth.uid()) = user_id);
+drop policy if exists "Customers request cancellation for own pending orders" on public.cancellation_requests;
+create policy "Customers request cancellation for own pending orders" on public.cancellation_requests
+  for insert to authenticated
+  with check (
+    (select auth.uid()) = user_id
+    and status = 'requested'
+    and exists (
+      select 1 from public.orders o
+      where o.id = order_id and o.user_id = (select auth.uid())
+        and lower(o.status) in ('new','preparing')
+    )
+  );
+
+grant select, update on public.profiles to authenticated;
+grant select on public.orders to authenticated;
+grant select, insert on public.return_requests to authenticated;
+grant select, insert on public.cancellation_requests to authenticated;
 
 -- Keep profile basics in sync with Supabase Auth metadata.
 create or replace function public.mexo_sync_profile()
@@ -115,7 +167,6 @@ create trigger mexo_sync_profile_after_auth_change
   after insert or update of raw_user_meta_data on auth.users
   for each row execute function public.mexo_sync_profile();
 
--- Backfill profiles for accounts that already exist.
 insert into public.profiles (id, full_name, phone, avatar_url)
 select
   u.id,
@@ -125,5 +176,4 @@ select
 from auth.users u
 on conflict (id) do nothing;
 
--- Never expose service_role keys in the browser. Use server-side credentials
--- for creating orders, changing order status, and approving/rejecting returns.
+revoke all on function public.mexo_sync_profile() from public, anon, authenticated;
