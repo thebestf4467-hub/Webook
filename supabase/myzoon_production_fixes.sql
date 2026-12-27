@@ -24,6 +24,11 @@ end
 $;
 create index if not exists myzoon_site_visits_event_time_idx
   on public.myzoon_site_visits(event_type, visited_at desc);
+create index if not exists cancellation_requests_user_id_idx
+  on public.cancellation_requests(user_id);
+
+create index if not exists myzoon_site_visits_user_id_idx
+  on public.myzoon_site_visits(user_id);
 alter table public.myzoon_site_visits enable row level security;
 drop policy if exists "Public can record visits" on public.myzoon_site_visits;
 create policy "Public can record visits" on public.myzoon_site_visits
