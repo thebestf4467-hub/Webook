@@ -444,6 +444,7 @@ body{padding-bottom:0}
 <section class="category-section" id="categories">
 <div class="section-head"><div><h2>تسوّق حسب الفئة</h2><p>اختر القسم الذي تبحث عنه</p></div><button class="textlink all-cats" id="openCategories">كل الفئات <span>←</span></button></div>
 <div class="category-strip" id="categoryStrip" aria-label="التصنيفات"><span class="products-status">جارٍ تحميل التصنيفات...</span></div></section>
+<div id="catalogLoading" class="products-status" role="status">جارٍ تحميل التصنيفات والمنتجات من Fedshi...</div>
 <div class="category-modal" id="categoryModal" aria-hidden="true">
 <div class="modal-backdrop" id="closeCategories"></div>
 <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
@@ -790,7 +791,7 @@ if(window.supabase?.createClient){
 
 // Fedshi live catalog — real categories matched by CategoryID
 (()=>{
- const grid=document.getElementById('productsGrid'),status=document.getElementById('productsStatus'),count=document.getElementById('productsCount'),more=document.getElementById('productsLoadMore'),search=document.getElementById('search');
+ const grid=document.getElementById('productsGrid'),status=document.getElementById('productsStatus'),loading=document.getElementById('catalogLoading'),count=document.getElementById('productsCount'),more=document.getElementById('productsLoadMore'),search=document.getElementById('search');
  const productsSection=document.getElementById('products'),homeSections=document.getElementById('categoryProductSections'),strip=document.getElementById('categoryStrip'),modalList=document.getElementById('modalCategoryList');
  if(!grid||!status||!more||!mexoSupabase)return;
  const PAGE_SIZE=100,DISPLAY_PAGE_SIZE=20;
@@ -840,7 +841,7 @@ if(window.supabase?.createClient){
    const view=document.createElement('button');view.type='button';view.className='textlink';view.textContent='عرض الكل ←';view.addEventListener('click',()=>window.MYZOON_SHOW_CATEGORY(String(cat.ID)));
    head.append(titleWrap,view);
    const cards=document.createElement('div');cards.className='products-grid';
-   rows.slice(0,4).forEach(p=>{cards.append(card(p));if(window.MYZOON_SET_PRODUCTS)window.MYZOON_SET_PRODUCTS([p]);});
+   rows.slice(0,4).forEach(p=>cards.append(card(p)));
    section.append(head,cards);homeSections.append(section);
   });
  }
@@ -851,7 +852,7 @@ if(window.supabase?.createClient){
  }
  function renderPage(){
   grid.replaceChildren();const start=(displayPage-1)*DISPLAY_PAGE_SIZE;
-  visibleProducts.slice(start,start+DISPLAY_PAGE_SIZE).forEach(p=>{grid.append(card(p));if(window.MYZOON_SET_PRODUCTS)window.MYZOON_SET_PRODUCTS([p]);});
+  visibleProducts.slice(start,start+DISPLAY_PAGE_SIZE).forEach(p=>grid.append(card(p)));
   count.textContent=visibleProducts.length?visibleProducts.length+' منتج':'';
   status.hidden=visibleProducts.length>0;status.textContent=visibleProducts.length?'':'لا توجد منتجات في هذا القسم حالياً.';
   more.hidden=start+DISPLAY_PAGE_SIZE>=visibleProducts.length;
@@ -864,7 +865,7 @@ if(window.supabase?.createClient){
   showList(rows,'تصنيف: '+(cat?.Name||'منتجات'));
  };
  async function loadCatalog(){
-  if(busy||catalogReady)return;busy=true;status.hidden=false;status.textContent='جارٍ تحميل التصنيفات والمنتجات من Fedshi...';
+  if(busy||catalogReady)return;busy=true;if(loading){loading.hidden=false;loading.textContent='جارٍ تحميل التصنيفات والمنتجات من Fedshi...';}
   try{
    const categoryResult=await mexoSupabase.functions.invoke('fedshi-api',{body:{action:'categories'}});
    if(categoryResult.error)throw categoryResult.error;
@@ -880,7 +881,7 @@ if(window.supabase?.createClient){
    allProducts=firstPayload.Rows.slice();
    const pages=Math.ceil(total/PAGE_SIZE);
    for(let page=2;page<=pages;page++){
-    status.textContent='جارٍ تحميل المنتجات ('+Math.min(allProducts.length,total)+' من '+total+')...';
+    if(loading)loading.textContent='جارٍ تحميل المنتجات ('+Math.min(allProducts.length,total)+' من '+total+')...';
     const result=await mexoSupabase.functions.invoke('fedshi-api',{body:{action:'products',page,pageSize:PAGE_SIZE,search:''}});
     if(result.error)throw result.error;
     const rows=result.data?.PublicProducts?.Rows;
@@ -888,13 +889,13 @@ if(window.supabase?.createClient){
     allProducts.push(...rows);
    }
    catalogReady=true;
-   allProducts.forEach(p=>{if(window.MYZOON_SET_PRODUCTS)window.MYZOON_SET_PRODUCTS([p]);});
+   if(window.MYZOON_SET_PRODUCTS)window.MYZOON_SET_PRODUCTS(allProducts);
    renderHomeSections();
-   status.hidden=true;productsSection.hidden=true;homeSections.hidden=false;
+   if(loading)loading.hidden=true;status.hidden=true;productsSection.hidden=true;homeSections.hidden=false;
    if(query){applySearch(query);}
    else if(selectedCategoryId)window.MYZOON_SHOW_CATEGORY(selectedCategoryId);
   }catch(err){
-   status.hidden=false;status.textContent='تعذر تحميل الكتالوج: '+(err.message||'تحقق من الاتصال ثم أعد المحاولة.');
+   if(loading){loading.hidden=false;loading.textContent='تعذر تحميل الكتالوج: '+(err.message||'تحقق من الاتصال ثم أعد المحاولة.');}else{status.hidden=false;status.textContent='تعذر تحميل الكتالوج: '+(err.message||'تحقق من الاتصال ثم أعد المحاولة.');}
    more.hidden=true;
   }finally{busy=false;}
  }
