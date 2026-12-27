@@ -24,6 +24,43 @@ input[type=checkbox]{font-size:16px!important}
 .toast{position:fixed;bottom:22px;left:22px;z-index:20;max-width:min(420px,calc(100vw - 32px));padding:13px 16px;border-radius:13px;background:var(--dark);color:#fff;box-shadow:0 10px 30px #0002;font-size:12px}
 @media(max-width:760px){.shell{padding:14px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.stat{padding:13px}.stat strong{font-size:20px}.panel{padding:15px}.login{margin:5vh auto}.product-form{grid-template-columns:1fr}.wide{grid-column:auto}.toolbar{width:100%}.toolbar .search{max-width:none;flex:1;min-width:150px}.top{margin-bottom:17px}}
 @media(max-width:380px){.grid{grid-template-columns:1fr 1fr}.brand{font-size:20px}.btn{padding:10px 12px}}
+
+/* MYZOON admin usability refresh */
+body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+.shell{max-width:1120px;padding:22px 24px 34px}
+.top{padding:8px 2px 18px;border-bottom:1px solid var(--line)}
+.brand{font-size:25px}.sub{font-size:12px}
+#dashboard>.row{align-items:flex-end;margin:22px 0 14px!important}
+#dashboard>.row h2{font-size:24px!important;letter-spacing:-.5px}
+.overview-stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:18px}
+.stat{min-height:108px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;box-shadow:0 4px 16px #17191b05}
+.stat small{font-size:12px;line-height:1.6}.stat strong{font-size:27px;margin:0}
+.panel{padding:24px;border-radius:22px;box-shadow:0 5px 22px #17191b06}
+.welcome-head,.section-heading{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:22px}
+.welcome-head h3,.section-heading h3{font-size:23px;margin:7px 0}
+.eyebrow{font-size:10px;color:var(--accent);font-weight:700;letter-spacing:.8px}
+.welcome-mark{width:58px;height:58px;border-radius:18px;background:#f8e9e2;color:var(--accent);display:grid;place-items:center;font-size:28px;font-weight:800}
+.quick-actions,.more-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.quick-card,.more-link{position:relative;text-align:right;border:1px solid var(--line);background:#fff;border-radius:16px;padding:18px 18px 18px 42px;min-height:92px;color:var(--ink)}
+.quick-card b,.more-link b{display:block;font-size:14px;margin-bottom:7px}
+.quick-card small,.more-link small{display:block;color:var(--muted);font-size:11px;line-height:1.7}
+.quick-card>span,.more-link>span{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--accent);font-size:22px}
+.bottom-nav{position:fixed;z-index:30;bottom:0;left:0;right:0;margin:0;padding:9px 10px calc(9px + env(safe-area-inset-bottom));background:#fffF;border-top:1px solid var(--line);backdrop-filter:blur(18px);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;overflow:visible}
+.bottom-nav .tab{border:0;background:transparent;border-radius:13px;padding:8px 3px;min-width:0;white-space:normal;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:10px;color:#777;line-height:1.3}
+.bottom-nav .tab span{font-size:19px;line-height:1.1}
+.bottom-nav .tab.active{background:#17191b;color:#fff}
+.analytics-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.settings-card{border:1px solid var(--line);border-radius:18px;padding:20px;background:#fcfbfa;display:grid;gap:18px}
+.settings-card b{font-size:15px}.settings-card p{line-height:1.8;margin:7px 0 0}
+.switch-label{display:flex;align-items:center;gap:12px;font-size:13px;font-weight:600}
+.switch-label input{width:21px;height:21px;accent-color:var(--accent)}
+.table-wrap{border:1px solid var(--line);border-radius:15px}
+.table-wrap table{margin:0}th:first-child{border-top-right-radius:14px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #df805f55;outline-offset:2px}
+@media(min-width:900px){body{padding-bottom:0}.bottom-nav{position:sticky;top:10px;bottom:auto;left:auto;right:auto;margin:18px 0 20px;border:1px solid var(--line);border-radius:16px;box-shadow:0 5px 20px #17191b08}.bottom-nav .tab{flex-direction:row;font-size:12px;gap:8px;padding:11px}.bottom-nav .tab span{font-size:16px}}
+@media(max-width:760px){.shell{padding:12px 12px calc(96px + env(safe-area-inset-bottom))}.top{gap:10px;margin-bottom:14px;padding-bottom:14px}.brand{font-size:21px}.top .actions{gap:6px}.top .btn{font-size:11px;padding:9px 10px;min-height:38px}.overview-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.stat{min-height:92px;padding:14px}.stat strong{font-size:23px}.panel{padding:17px;border-radius:18px}.welcome-head h3,.section-heading h3{font-size:19px}.quick-actions,.more-grid{grid-template-columns:1fr}.analytics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.bottom-nav{padding-left:7px;padding-right:7px}.bottom-nav .tab{font-size:9px}}
+@media(max-width:360px){.bottom-nav .tab{font-size:8px}.bottom-nav .tab span{font-size:17px}.analytics-grid{grid-template-columns:1fr 1fr}}
+
 </style>
 </head>
 <body>
@@ -45,39 +82,52 @@ input[type=checkbox]{font-size:16px!important}
 
 <section id="dashboard" class="hidden">
  <div class="row" style="margin-bottom:14px"><div><h2 style="font-size:20px">نظرة عامة</h2><p class="muted">ملخص بيانات MYZOON</p></div><button id="refreshBtn" class="btn alt" type="button">تحديث البيانات</button></div>
- <div class="grid">
+ <div class="grid overview-stats">
   <article class="stat"><small>المستخدمون</small><strong id="usersCount">—</strong></article>
-  <article class="stat"><small>الزيارات الكلية</small><strong id="visitsCount">—</strong></article>
-  <article class="stat"><small>زيارات اليوم</small><strong id="todayCount">—</strong></article>
-  <article class="stat"><small>الزوار الفريدون</small><strong id="uniqueVisitorsCount">—</strong></article>
-  <article class="stat"><small>عمليات تسجيل الدخول</small><strong id="loginsCount">—</strong></article>
-  <article class="stat"><small>تسجيلات الدخول اليوم</small><strong id="loginsTodayCount">—</strong></article>
   <article class="stat"><small>الطلبات</small><strong id="ordersCount">—</strong></article>
   <article class="stat"><small>كل المنتجات</small><strong id="productsCount">—</strong></article>
-  <article class="stat"><small>المنتجات النشطة</small><strong id="activeCount">—</strong></article>
   <article class="stat"><small>قيمة الطلبات غير الملغاة</small><strong id="salesCount">—</strong></article>
  </div>
- <nav class="tabs" aria-label="أقسام الإدارة">
-  <button class="tab active" data-view="overview" type="button">الرئيسية</button>
-  <button class="tab" data-view="users" type="button">المستخدمون</button>
-  <button class="tab" data-view="products" type="button">المنتجات</button>
-  <button class="tab" data-view="orders" type="button">الطلبات</button>
-  <button class="tab" data-view="cancellations" type="button">طلبات الإلغاء</button>
-  <button class="tab" data-view="returns" type="button">طلبات الاسترجاع</button>
+ <nav class="tabs bottom-nav" aria-label="التنقل الرئيسي">
+  <button class="tab active" data-view="overview" type="button"><span>⌂</span>الرئيسية</button>
+  <button class="tab" data-view="orders" type="button"><span>▤</span>الطلبات</button>
+  <button class="tab" data-view="products" type="button"><span>▦</span>المنتجات</button>
+  <button class="tab" data-view="users" type="button"><span>♙</span>المستخدمون</button>
+  <button class="tab" data-view="more" type="button"><span>•••</span>المزيد</button>
  </nav>
  <section id="view-overview" class="panel">
-  <h3>مرحباً بك في إدارة MYZOON</h3>
-  <p class="muted">استخدم الأقسام لمتابعة الحسابات والمنتجات والطلبات المسجلة في قاعدة البيانات.</p>
-  <div class="section-note">تنبيه: إحصائيات الزيارات تعتمد على تفعيل تسجيل الزيارة داخل واجهة المتجر. الطلبات التي لم تُحفظ في قاعدة البيانات لن تظهر هنا.</div>
-  <div class="section-note" style="margin-top:16px">
-   <h3 style="margin:0 0 8px">إعدادات إشعارات الزيارات</h3>
-   <label style="display:flex;align-items:center;gap:10px;cursor:pointer">
-    <input id="notifyVisitEnabled" type="checkbox" style="width:20px;height:20px">
-    <span>إرسال إشعار للمدير عند دخول زائر جديد</span>
-   </label>
-   <p class="muted" style="margin:8px 0 0">الإحصاء يعمل دائماً بصمت. هذا الخيار يتحكم بالإشعار فقط.</p>
-   <button id="saveVisitSettings" class="btn accent" type="button" style="margin-top:12px">حفظ إعدادات الزيارات</button>
-   <span id="visitSettingsStatus" class="muted" role="status" aria-live="polite"></span>
+  <div class="welcome-head"><div><span class="eyebrow">لوحة التحكم</span><h3>أهلاً بك في MYZOON</h3><p class="muted">إدارة متجرك من مكان واحد.</p></div><span class="welcome-mark">M</span></div>
+  <div class="quick-actions">
+   <button class="quick-card" data-go-view="orders" type="button"><b>إدارة الطلبات</b><small>متابعة الطلبات الجديدة والحالية</small><span>←</span></button>
+   <button class="quick-card" data-go-view="products" type="button"><b>إدارة المنتجات</b><small>إضافة المنتجات وتعديلها</small><span>←</span></button>
+  </div>
+ </section>
+ <section id="view-analytics" class="panel hidden">
+  <div class="section-heading"><div><span class="eyebrow">الأداء</span><h3>الزيارات والتحليلات</h3><p class="muted">إحصائيات المتجر وتسجيلات الدخول.</p></div><button class="btn alt small" data-refresh-stats type="button">تحديث</button></div>
+  <div class="grid analytics-grid">
+   <article class="stat"><small>الزيارات الكلية</small><strong id="visitsCount">—</strong></article>
+   <article class="stat"><small>زيارات اليوم</small><strong id="todayCount">—</strong></article>
+   <article class="stat"><small>الزوار الفريدون</small><strong id="uniqueVisitorsCount">—</strong></article>
+   <article class="stat"><small>عمليات تسجيل الدخول</small><strong id="loginsCount">—</strong></article>
+   <article class="stat"><small>تسجيلات الدخول اليوم</small><strong id="loginsTodayCount">—</strong></article>
+   <article class="stat"><small>المنتجات النشطة</small><strong id="activeCount">—</strong></article>
+  </div>
+ </section>
+ <section id="view-settings" class="panel hidden">
+  <div class="section-heading"><div><span class="eyebrow">التفضيلات</span><h3>إعدادات الإدارة</h3><p class="muted">تحكم بإشعارات الزيارات.</p></div></div>
+  <div class="settings-card">
+   <div><b>إشعارات الزيارات</b><p class="muted">الإحصاء يعمل دائماً بصمت. هذا الخيار يتحكم بإرسال تنبيه للمدير فقط.</p></div>
+   <label class="switch-label"><input id="notifyVisitEnabled" type="checkbox"><span>تفعيل إشعار عند زيارة المتجر</span></label>
+   <div class="actions"><button id="saveVisitSettings" class="btn accent" type="button">حفظ الإعدادات</button><span id="visitSettingsStatus" class="muted" role="status" aria-live="polite"></span></div>
+  </div>
+ </section>
+ <section id="view-more" class="panel hidden">
+  <div class="section-heading"><div><span class="eyebrow">المزيد</span><h3>أدوات الإدارة</h3><p class="muted">الأقسام الإضافية والإعدادات.</p></div></div>
+  <div class="more-grid">
+   <button class="more-link" data-go-view="analytics" type="button"><b>الزيارات والتحليلات</b><small>إحصائيات الزيارات وتسجيلات الدخول</small><span>←</span></button>
+   <button class="more-link" data-go-view="cancellations" type="button"><b>طلبات الإلغاء</b><small>مراجعة طلبات إلغاء الطلبات</small><span>←</span></button>
+   <button class="more-link" data-go-view="returns" type="button"><b>طلبات الاسترجاع</b><small>مراجعة طلبات الاسترجاع</small><span>←</span></button>
+   <button class="more-link" data-go-view="settings" type="button"><b>الإعدادات</b><small>إشعارات الزيارات وتفضيلات الإدارة</small><span>←</span></button>
   </div>
  </section>
  <section id="view-users" class="panel hidden">
@@ -227,7 +277,7 @@ async function loadOverview(){
 }
 function switchView(name){
  document.querySelectorAll('[data-view]').forEach(button=>button.classList.toggle('active',button.dataset.view===name));
- ['overview','users','products','orders','cancellations','returns'].forEach(view=>el('view-'+view).classList.toggle('hidden',view!==name));
+ ['overview','users','products','orders','cancellations','returns','analytics','settings','more'].forEach(view=>el('view-'+view).classList.toggle('hidden',view!==name));
  if(name==='users')loadUsers();if(name==='products')loadProducts();if(name==='orders')loadOrders();
  if(name==='cancellations')loadRequests('cancellations');if(name==='returns')loadRequests('returns');
 }
@@ -366,6 +416,8 @@ async function boot(){
  el('logoutBtn').addEventListener('click',logout);
  el('refreshBtn').addEventListener('click',async()=>{await loadOverview();notify('تم تحديث الإحصائيات')});
  document.querySelectorAll('[data-view]').forEach(button=>button.addEventListener('click',()=>switchView(button.dataset.view)));
+ document.querySelectorAll('[data-go-view]').forEach(button=>button.addEventListener('click',()=>switchView(button.dataset.goView)));
+ document.querySelectorAll('[data-refresh-stats]').forEach(button=>button.addEventListener('click',async()=>{await loadOverview();notify('تم تحديث الإحصائيات')}));
  el('usersReload').addEventListener('click',loadUsers);el('userSearch').addEventListener('input',renderUsers);
  el('productSearch').addEventListener('input',()=>{renderProducts();if(importedPricingRows.length)renderImportedPricing();});el('newProductBtn').addEventListener('click',()=>openProductForm());
  el('loadImportedPricing').addEventListener('click',loadImportedPricing);el('saveGlobalMarkup').addEventListener('click',saveGlobalMarkup);
