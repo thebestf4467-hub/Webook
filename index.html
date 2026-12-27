@@ -424,44 +424,9 @@ body{padding-bottom:0}
 <main class="wrap" id="home">
 <section class="hero hero-slider mz-hero" id="heroSlider" aria-label="إعلانات MYZOON" aria-roledescription="carousel">
 <div class="hero-track" id="heroTrack">
-  <article class="hero-slide mz-slide mz-slide-one is-active" data-theme="main" aria-hidden="false">
-    <div class="mz-copy">
-      <span class="mz-kicker"><i></i> MYZOON</span>
-      <h1><em>مستلزمات الشتاء.</em></h1>
-      <p>دفء وراحة وتفاصيل تكمّل أجواء الشتاء.</p>
-      <button class="mz-cta" type="button" data-hero-target="products">تسوّق الآن <span>←</span></button>
-    </div>
-    <div class="mz-visual mz-visual-stack" aria-hidden="true">
-      <div class="mz-orbit"></div>
-      <div class="mz-product-card mz-card-back"><span class="mz-card-symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3.5 10.5 8.5-7 8.5 7"/><path d="M5.8 9.5V21h12.4V9.5M9.5 21v-6h5v6"/></svg></span><small>التدفئة المنزلية</small></div>
-      <div class="mz-product-card mz-card-front"><span class="mz-card-word"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c2.2 3.2 5.5 6.2 5.5 10a5.5 5.5 0 0 1-11 0C6.5 9.2 9.8 6.2 12 3Z"/><path d="M9.5 14.5c.4 1.2 1.2 1.8 2.5 2"/></svg></span><small>ملابس وأغطية شتوية</small></div>
-      <div class="mz-float-tag">DISCOVER MORE <b>↗</b></div>
-    </div>
-  </article>
-  <article class="hero-slide mz-slide mz-slide-two" data-theme="warm" aria-hidden="true">
-    <div class="mz-editorial">
-      <span class="mz-kicker"><i></i> MYZOON COLLECTION</span>
-      <div class="mz-editorial-number">02 <span>/ COLLECTION</span></div>
-      <h1><em>تقنيات ذكية.</em></h1>
-      <p>اكتشف الأجهزة والإكسسوارات التي تجعل يومك أسهل.</p>
-      <button class="mz-cta mz-cta-dark" type="button" data-hero-target="categories">تصفّح الفئات <span>←</span></button>
-    </div>
-    <div class="mz-category-art" aria-hidden="true">
-      <div class="mz-category-tile tile-a"><span>01</span><b>أجهزة ذكية</b><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3.5 10.5 8.5-7 8.5 7"/><path d="M5.8 9.5V21h12.4V9.5M9.5 21v-6h5v6"/></svg></i></div>
-      <div class="mz-category-tile tile-b"><span>02</span><b>إكسسوارات تقنية</b><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c2.2 3.2 5.5 6.2 5.5 10a5.5 5.5 0 0 1-11 0C6.5 9.2 9.8 6.2 12 3Z"/><path d="M9.5 14.5c.4 1.2 1.2 1.8 2.5 2"/></svg></i></div>
-      <div class="mz-category-tile tile-c"><span>03</span><b>ملحقات الهاتف</b><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 21 12 12 21 3 12 12 3Z"/></svg></i></div>
-    </div>
-  </article>
-  <article class="hero-slide mz-slide mz-slide-three" data-theme="steel" aria-hidden="true">
-    <div class="mz-final-copy">
-      <span class="mz-kicker"><i></i> MYZOON</span>
-      <h1><em>المستلزمات الطبية.</em></h1>
-      <p>أجهزة القياس والعناية ومستلزمات الإسعافات الأولية.</p>
-      <button class="mz-cta" type="button" data-hero-target="products">تسوّق الآن <span>←</span></button>
-    </div>
-    <div class="mz-word-art" aria-hidden="true"><strong>MY</strong><strong>ZOON<span>.</span></strong><small>YOUR WORLD. YOUR ZONE.</small></div>
-    <div class="mz-bottom-label">HEALTH &amp; CARE ESSENTIALS</div>
-  </article>
+  <article class="hero-slide mz-slide mz-slide-one is-active" data-theme="main" data-hero-target="products" aria-hidden="false" role="link" tabindex="0" aria-label="مستلزمات الشتاء" style="background-image:url('assets/winter-essentials.webp');background-size:cover;background-position:center;background-repeat:no-repeat"></article>
+  <article class="hero-slide mz-slide mz-slide-two" data-theme="warm" data-hero-target="categories" aria-hidden="true" role="link" tabindex="0" aria-label="تقنيات ذكية" style="background-image:url('assets/smart-technology.webp');background-size:cover;background-position:center;background-repeat:no-repeat"></article>
+  <article class="hero-slide mz-slide mz-slide-three" data-theme="steel" data-hero-target="products" aria-hidden="true" role="link" tabindex="0" aria-label="المستلزمات الطبية" style="background-image:url('assets/medical-supplies.webp');background-size:cover;background-position:center;background-repeat:no-repeat"></article>
 </div>
 
 </section>
@@ -739,7 +704,7 @@ body{padding-bottom:0}
  root.addEventListener('pointerup',e=>{const dx=e.clientX-startX,dy=e.clientY-startY;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.2)show(current+(dx<0?1:-1));start();},{passive:true});
  root.addEventListener('pointercancel',start,{passive:true});
  document.addEventListener('visibilitychange',()=>document.hidden?stop():start());
- root.querySelectorAll('[data-hero-target]').forEach(button=>button.addEventListener('click',()=>{const target=button.dataset.heroTarget;document.getElementById(target)?.scrollIntoView({behavior:'smooth',block:'start'});}));
+ root.querySelectorAll('[data-hero-target]').forEach(slide=>{const go=()=>{const target=slide.dataset.heroTarget;document.getElementById(target)?.scrollIntoView({behavior:'smooth',block:'start'});};slide.addEventListener('click',go);slide.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}});});
  show(0);start();
 })();
 
