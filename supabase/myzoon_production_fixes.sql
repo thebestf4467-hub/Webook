@@ -56,4 +56,4 @@ create unique index if not exists cancellation_requests_one_open_per_order_idx
   where status in ('requested','pending','approved');
 create unique index if not exists return_requests_one_open_per_order_idx
   on public.return_requests(order_id)
-  where status in ('requested','approved','in_transit','received');
+  where status in ('requested','approved','in_transit','received','refunded');
