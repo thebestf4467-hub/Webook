@@ -27,10 +27,9 @@ Deno.serve(async (req) => {
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
     const anonKey = Deno.env.get("SUPABASE_ANON_KEY") ?? Deno.env.get("SUPABASE_PUBLISHABLE_KEY");
-    const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
     const botToken = Deno.env.get("TELEGRAM_BOT_TOKEN");
     const chatId = Deno.env.get("TELEGRAM_CHAT_ID");
-    if (!supabaseUrl || !anonKey || !serviceRoleKey || !botToken || !chatId) {
+    if (!supabaseUrl || !anonKey || !botToken || !chatId) {
       console.error("Telegram notification configuration is incomplete.");
       return json({ error: "Server configuration incomplete" }, 500);
     }
@@ -46,10 +45,8 @@ Deno.serve(async (req) => {
     const requestId = String(payload?.request_id ?? "").trim();
     if (!requestId || requestId.length > 100) return json({ error: "Invalid request_id" }, 400);
 
-    const admin = createClient(supabaseUrl, serviceRoleKey, {
-      auth: { persistSession: false, autoRefreshToken: false },
-    });
-    const { data: cancellation, error: fetchError } = await admin
+    // Read only the authenticated customer's own cancellation request.
+    const { data: cancellation, error: fetchError } = await authClient
       .from("cancellation_requests")
       .select("id,order_id,user_id,reason,status,created_at,orders(order_number,shipping_name,shipping_phone,total_amount)")
       .eq("id", requestId)
