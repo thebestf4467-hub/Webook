@@ -147,19 +147,26 @@ Deno.serve(async (req) => {
     if (action === "placeOrder") {
       const url = Deno.env.get("SUPABASE_URL");
       const anon = Deno.env.get("SUPABASE_ANON_KEY");
+      const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
       const auth = req.headers.get("Authorization");
-      if (!url || !anon || !auth) return json({ error: "Authentication required" }, 401);
+      if (!url || !anon || !serviceKey || !auth) {
+        return json({ error: "Order service is not fully configured" }, 503);
+      }
 
-      const supabase = createClient(url, anon, {
+      const authClient = createClient(url, anon, {
         global: { headers: { Authorization: auth } },
         auth: { persistSession: false, autoRefreshToken: false },
       });
-      const { data: { user }, error } = await supabase.auth.getUser();
-      if (error || !user) return json({ error: "Authentication required" }, 401);
+      const { data: { user }, error: authError } = await authClient.auth.getUser();
+      if (authError || !user) return json({ error: "Authentication required" }, 401);
 
       const request = input.request;
-      if (!request || !request.ExternalOrderID || !request.Customer || !Array.isArray(request.Items) || !request.Items.length) {
+      if (!request || !request.Customer || !Array.isArray(request.Items) || !request.Items.length) {
         return json({ error: "Invalid order request" }, 400);
+      }
+      const customer = request.Customer;
+      if (!customer.Name || !customer.Phone || !customer.CityID || !customer.DistrictID || !customer.Address) {
+        return json({ error: "Customer name, phone, city, district and address are required" }, 400);
       }
       if (request.Items.length > 50 || request.Items.some((item: any) =>
         !item.VariantID || !Number.isInteger(Number(item.Quantity)) ||
@@ -167,8 +174,67 @@ Deno.serve(async (req) => {
         !Number.isFinite(Number(item.ResellingPrice)) || Number(item.ResellingPrice) <= 0
       )) return json({ error: "Invalid order items" }, 400);
 
+      const externalOrderID = String(request.ExternalOrderID || crypto.randomUUID()).slice(0, 100);
+      request.ExternalOrderID = externalOrderID;
+
+      // Submit to Fedshi first. Never report success or store a confirmed order before Fedshi accepts it.
       const result = await fedshi(queries.placeOrder, { Request: request });
-      return json(result);
+      const placed = result?.PublicPlaceOrder ?? result;
+      const fedshiOrderID = placed?.OrderID;
+      if (!fedshiOrderID) return json({ error: "Fedshi did not return an order ID", fedshi: placed }, 502);
+
+      const adminClient = createClient(url, serviceKey, {
+        auth: { persistSession: false, autoRefreshToken: false },
+      });
+      const orderNumber = "MZ-" + String(fedshiOrderID);
+      const totalAmount = request.Items.reduce((sum: number, item: any) =>
+        sum + Number(item.ResellingPrice) * Number(item.Quantity), 0);
+
+      const { data: savedOrder, error: saveError } = await adminClient
+        .from("orders")
+        .insert({
+          user_id: user.id,
+          order_number: orderNumber,
+          status: "confirmed",
+          total_amount: totalAmount,
+          currency: "د.ع",
+          shipping_name: String(customer.Name),
+          shipping_phone: String(customer.Phone),
+          shipping_address: String(customer.Address),
+          shipping_city: String(input.cityName || ""),
+          shipping_district: String(input.districtName || ""),
+          fedshi_order_id: String(fedshiOrderID),
+          fedshi_external_order_id: externalOrderID,
+          fedshi_status: "submitted",
+          fedshi_created_at: placed.CreatedAt || new Date().toISOString(),
+        })
+        .select("id,order_number,status,total_amount,created_at")
+        .single();
+
+      if (saveError) {
+        console.error("Fedshi accepted order but MYZOON save failed", { fedshiOrderID, error: saveError.message });
+        return json({
+          error: "Fedshi accepted the order, but MYZOON could not save its local record. Contact support before retrying.",
+          fedshiOrderID: String(fedshiOrderID),
+          localSaveFailed: true,
+        }, 500);
+      }
+
+      const itemRows = request.Items.map((item: any) => ({
+        order_id: savedOrder.id,
+        fedshi_variant_id: String(item.VariantID),
+        product_name: String(item.ProductName || item.Name || "منتج"),
+        sku: item.SKU ? String(item.SKU) : null,
+        quantity: Number(item.Quantity),
+        unit_price: Number(item.ResellingPrice),
+      }));
+      const { error: itemsError } = await adminClient.from("order_items").insert(itemRows);
+      if (itemsError) {
+        console.error("Order saved but order items insert failed", { orderId: savedOrder.id, error: itemsError.message });
+        return json({ error: "Order submitted and saved, but item details need repair.", order: savedOrder, fedshi: placed }, 500);
+      }
+
+      return json({ success: true, order: savedOrder, fedshi: placed });
     }
 
     return json({ error: "Unknown action. Use products, categories, cities, track, or placeOrder." }, 400);
