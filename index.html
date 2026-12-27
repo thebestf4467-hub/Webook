@@ -572,6 +572,9 @@ body{padding-bottom:0}
  const floatingPrice=document.getElementById('floatingCartPrice');
  const floatingCount=document.getElementById('floatingCartCount');
  const money=n=>new Intl.NumberFormat('ar-IQ').format(n)+' د.ع';
+ window.MYZOON_PRICING={markup:0,overrides:{}};
+ window.MYZOON_FINAL_PRICE=(id,source)=>{const row=window.MYZOON_PRICING.overrides[String(id)];if(row&&row.fixed_price!==null&&row.fixed_price!==undefined)return Number(row.fixed_price);return Number(source||0)*(1+Number(window.MYZOON_PRICING.markup||0)/100);};
+
  const total=()=>Object.entries(cart).reduce((sum,[id,q])=>sum+(products[id]?.price||0)*q,0);
  const count=()=>Object.values(cart).reduce((a,b)=>a+b,0);
  function render(){
@@ -593,7 +596,7 @@ body{padding-bottom:0}
   floatingPrice.textContent=money(total());floatingCount.textContent=String(count());floating.classList.toggle('is-visible',has);
  }
  function change(id,delta){cart[id]=(cart[id]||0)+delta;if(cart[id]<=0)delete cart[id];render();}
- window.MYZOON_SET_PRODUCTS=(rows)=>{rows.forEach(p=>{products[p.ID]={name:p.Name,category:"منتجات متنوعة",price:Number(p.Variants?.[0]?.Price?.MinResellingPrice||p.Variants?.[0]?.Price?.SellingPrice||0),variantId:p.Variants?.[0]?.ID||"",fedshiId:p.ID};});render();};
+ window.MYZOON_SET_PRODUCTS=(rows)=>{rows.forEach(p=>{products[p.ID]={name:p.Name,category:"منتجات متنوعة",price:window.MYZOON_FINAL_PRICE(p.ID,p.Variants?.[0]?.Price?.MinResellingPrice||p.Variants?.[0]?.Price?.SellingPrice||0),variantId:p.Variants?.[0]?.ID||"",fedshiId:p.ID};});render();};
  window.MYZOON_CART_ADD=(id)=>{if(products[id])change(id,1);};
  function open(){overlay.classList.add('open');overlay.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';render();}
  function close(){overlay.classList.remove('open');overlay.setAttribute('aria-hidden','true');document.body.style.overflow='';}
@@ -643,7 +646,7 @@ body{padding-bottom:0}
   if(!city||!district){alert('اختر المحافظة والقضاء من القوائم.');return;}
   const data=new FormData(checkoutForm),submit=e.submitter;
   const orderItems=Object.entries(cart).map(([id,q])=>{
-   const p=products[id];return {ProductName:p?.name||'منتج',SKU:p?.sku||null};
+   const p=products[id];return {ProductName:p?.name||'منتج',SKU:p?.sku||null,ProductID:p?.fedshiId||String(id)};
   });
   const items=Object.entries(cart).map(([id,q])=>{
    const p=products[id];return {VariantID:p?.variantId,Quantity:q,ResellingPrice:p?.price};
@@ -845,7 +848,7 @@ if(window.supabase?.createClient){
  const imageUrl=value=>{if(!value)return '';const marker='https://prod-media.fedshi.com/';const i=value.indexOf(marker);return i>=0?value.slice(i):value;};
  const safeText=value=>String(value??'').replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
  function card(p){
-  const variant=p.Variants&&p.Variants[0],price=variant&&variant.Price||{},sale=Number(price.MinResellingPrice||price.SellingPrice||0);
+  const variant=p.Variants&&p.Variants[0],price=variant&&variant.Price||{},sale=window.MYZOON_FINAL_PRICE(p.ID,price.MinResellingPrice||price.SellingPrice||0);
   const el=document.createElement('article');el.className='fedshi-product';
   const img=document.createElement('img');img.className='fedshi-product-image';img.alt=p.Name||'منتج MYZOON';img.loading='lazy';
   const src=imageUrl(p.Images&&p.Images[0]);
@@ -879,7 +882,7 @@ if(window.supabase?.createClient){
  }
  function openProductDetails(p){
   const variant=p.Variants&&p.Variants[0],price=variant&&variant.Price||{};
-  const amount=Number(price.MinResellingPrice||price.SellingPrice||0);
+  const amount=window.MYZOON_FINAL_PRICE(p.ID,price.MinResellingPrice||price.SellingPrice||0);
   const images=(Array.isArray(p.Images)?p.Images:[]).map(imageUrl).filter(Boolean);
   detailsContent.replaceChildren();
   const gallery=document.createElement('div');gallery.className='product-details-gallery';
@@ -988,6 +991,10 @@ if(window.supabase?.createClient){
  async function loadCatalog(){
   if(busy||catalogReady)return;busy=true;
   updateCatalogProgress(0,'جارٍ تجهيز المتجر','يتم تحميل قائمة المنتجات...');
+  const [pricingSettings,pricingRows]=await Promise.all([mexoSupabase.from('myzoon_pricing_settings').select('global_markup_percent').eq('id',true).maybeSingle(),mexoSupabase.from('myzoon_imported_product_pricing').select('product_id,fixed_price')]);
+  if(!pricingSettings.error)window.MYZOON_PRICING.markup=Number(pricingSettings.data?.global_markup_percent||0);
+  if(!pricingRows.error)window.MYZOON_PRICING.overrides=Object.fromEntries((pricingRows.data||[]).map(row=>[String(row.product_id),row]));
+
   try{
    const categoryResult=await mexoSupabase.functions.invoke('fedshi-api',{body:{action:'categories'}});
    if(categoryResult.error)throw categoryResult.error;
