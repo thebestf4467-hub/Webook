@@ -382,6 +382,33 @@ body{padding-bottom:0}
 .category-product-section{padding-top:30px}.category-product-section .products-grid{margin-top:14px}.category-product-section .section-head{margin-bottom:12px}.category-product-section .textlink{cursor:pointer}
 .product-details-modal{position:fixed;inset:0;z-index:10050;display:flex;align-items:flex-end;justify-content:center}.product-details-modal[hidden]{display:none!important}.product-details-backdrop{position:absolute;inset:0;background:rgba(12,12,12,.58);backdrop-filter:blur(5px)}.product-details-panel{position:relative;width:min(100%,760px);max-height:92dvh;overflow:auto;background:#fff;border-radius:26px 26px 0 0;padding:24px 20px calc(28px + env(safe-area-inset-bottom));color:#171819;box-shadow:0 -12px 50px #0002}.product-details-close{position:sticky;top:0;float:left;z-index:2;border:0;width:40px;height:40px;border-radius:50%;background:#f1efeb;font-size:25px;color:#333}.product-details-gallery{display:grid;gap:10px;margin:8px 0 18px}.product-details-main-image{width:100%;height:min(48vh,390px);object-fit:contain;background:#f5f3ef;border-radius:18px}.product-details-thumbs{display:flex;gap:9px;overflow:auto}.product-details-thumb{width:68px;height:68px;flex:0 0 68px;border:1px solid #e5e1dc;border-radius:11px;padding:3px;background:#fff;overflow:hidden}.product-details-thumb img{width:100%;height:100%;object-fit:cover;border-radius:8px}.product-details-title{font-size:20px;line-height:1.7;margin:12px 0}.product-details-description{font-size:14px;line-height:2;color:#686868;white-space:pre-wrap}.product-details-description{font-size:14px;line-height:2.05;color:#555;text-align:right;direction:rtl;overflow-wrap:anywhere;white-space:normal}.product-details-description p,.product-details-description .description-p,.product-details-description .description-div{margin:0 0 13px}.product-details-description h1,.product-details-description h2,.product-details-description h3,.product-details-description h4{font-size:15px;font-weight:800;color:#202020;line-height:1.8;margin:18px 0 8px}.product-details-description strong,.product-details-description b{font-weight:800;color:#292929}.product-details-description ul,.product-details-description ol{padding-right:24px;padding-left:0;margin:8px 0 14px}.product-details-description li{margin:5px 0;padding-right:2px}.product-details-description br{display:block;content:"";margin-top:5px}.product-details-price{font-size:20px;font-weight:800;color:#df704f;margin:14px 0}.product-details-attrs{display:grid;gap:8px;margin:16px 0}.product-details-attr{display:flex;justify-content:space-between;gap:12px;padding:10px 12px;background:#f7f6f3;border-radius:10px;font-size:13px}.product-details-buy{width:100%;border:0;border-radius:13px;background:#171819;color:#fff;padding:15px;font:700 14px Alexandria,sans-serif}.product-details-buy:disabled{opacity:.45}.fedshi-product-image{cursor:zoom-in}.fedshi-product-name{cursor:pointer}.fedshi-details{border:1px solid #e4dfd9;background:#fff;color:#242424;border-radius:10px;padding:9px 8px;font:600 10px Alexandria,sans-serif;cursor:pointer}.fedshi-product{gap:0}
 .catalog-progress{margin:18px 22px 22px;padding:15px 17px;border:1px solid #e9e4de;border-radius:17px;background:linear-gradient(135deg,#fff 0%,#f6f3ef 100%);box-shadow:0 8px 22px #17181908;color:#242424}.catalog-progress[hidden]{display:none!important}.catalog-progress-top{display:flex;align-items:center;justify-content:space-between;gap:12px;font:600 12px Alexandria,sans-serif}.catalog-progress-top strong{color:#e87552;font:800 13px Manrope,Arial,sans-serif;direction:ltr;font-variant-numeric:tabular-nums}.catalog-progress-track{height:7px;margin-top:12px;border-radius:20px;background:#e9e5df;overflow:hidden}.catalog-progress-track span{display:block;width:0;height:100%;border-radius:20px;background:linear-gradient(90deg,#e87552,#f3a184);transition:width .35s ease}.catalog-progress-meta{margin-top:8px;color:#888;font:400 10px Alexandria,sans-serif;line-height:1.8}.catalog-progress.is-done .catalog-progress-track span{background:#777}
+/* Compact mobile hero so shoppers reach products immediately */
+@media(max-width:760px){
+ .mz-hero{height:285px!important;min-height:285px!important;max-height:285px!important;margin:8px 22px 0!important;border-radius:20px!important;overflow:hidden!important}
+ .mz-hero .hero-track{height:100%!important;inset:0!important}
+ .mz-hero .mz-slide{height:100%!important;min-height:0!important;padding:17px 18px 46px!important;overflow:hidden!important}
+ .mz-slide h1{font-size:clamp(22px,6vw,27px)!important;line-height:1.25!important;margin:9px 0 6px!important;letter-spacing:-.5px!important}
+ .mz-slide p{font-size:9px!important;line-height:1.65!important;margin:0!important;max-width:100%!important}
+ .mz-kicker{font-size:7px!important;letter-spacing:1px!important}
+ .mz-editorial-number{margin-top:8px!important;font-size:8px!important}
+ .mz-cta{padding:9px 13px!important;font-size:9px!important;gap:12px!important;border-radius:10px!important}
+ .mz-visual{right:0!important;bottom:8px!important;width:38%!important;height:112px!important}
+ .mz-orbit{width:100px!important;height:100px!important}
+ .mz-product-card{width:70px!important;height:88px!important;padding:8px!important;border-radius:10px!important}
+ .mz-card-symbol{font-size:27px!important}.mz-card-word{font-size:29px!important;letter-spacing:-3px!important}
+ .mz-product-card small{font-size:6px!important}
+ .mz-category-art{right:0!important;bottom:0!important;width:100%!important;height:105px!important}
+ .mz-category-tile{width:76px!important;height:90px!important;padding:7px!important;border-radius:10px!important}
+ .mz-category-tile i{font-size:27px!important}.mz-category-tile b{font-size:7px!important}
+ .tile-a{right:7%!important;top:4px!important}.tile-b{right:37%!important;top:13px!important}.tile-c{right:67%!important;top:2px!important}
+ .mz-word-art{right:12px!important;bottom:30px!important;font-size:43px!important;letter-spacing:-4px!important}
+ .mz-word-art small{font-size:5px!important;margin-top:9px!important}
+ .mz-bottom-label{left:18px!important;bottom:27px!important;font-size:5px!important}
+ .mz-hero .mz-controls{margin:7px auto 0!important;padding:5px 8px!important}
+ .mz-hero .mz-controls .hero-arrow{width:20px!important;height:20px!important}
+}
+@media(max-width:390px){.mz-hero{height:265px!important;min-height:265px!important;max-height:265px!important}.mz-hero .mz-slide{padding-inline:14px!important}.mz-slide h1{font-size:22px!important}}
+
 </style>
 </head>
 <body>
