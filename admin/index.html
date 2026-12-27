@@ -276,7 +276,8 @@ async function loadOverview(){
  }catch(error){el('dashboardError').textContent='تعذر تحميل الإحصائيات: '+error.message}
 }
 function switchView(name){
- document.querySelectorAll('[data-view]').forEach(button=>button.classList.toggle('active',button.dataset.view===name));
+ const activeTab=['analytics','settings','cancellations','returns'].includes(name)?'more':name;
+ document.querySelectorAll('[data-view]').forEach(button=>button.classList.toggle('active',button.dataset.view===activeTab));
  ['overview','users','products','orders','cancellations','returns','analytics','settings','more'].forEach(view=>el('view-'+view).classList.toggle('hidden',view!==name));
  if(name==='users')loadUsers();if(name==='products')loadProducts();if(name==='orders')loadOrders();
  if(name==='cancellations')loadRequests('cancellations');if(name==='returns')loadRequests('returns');
