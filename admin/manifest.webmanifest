@@ -1,0 +1,14 @@
+{
+  "id": "/admin/",
+  "name": "MYZOON Admin",
+  "short_name": "MYZOON",
+  "description": "لوحة إدارة متجر MYZOON",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/admin/",
+  "scope": "/admin/",
+  "display": "standalone",
+  "background_color": "#f4f3f1",
+  "theme_color": "#17191b",
+  "icons": [{ "src": "/admin/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
