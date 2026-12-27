@@ -115,8 +115,13 @@ Deno.serve(async (req) => {
     const externalOrderId = String(details.external_order_id || "").trim();
     const rawStatus = String(details.status || "").trim().toLowerCase().replace(/[ -]+/g, "_");
     const isOrderEvent = event.startsWith("order.");
+    // Fedshi sends the canceled flag as a JSON boolean in some events and as
+    // the strings "true"/"false" in others. Normalize both forms.
+    const canceledFlag = details.canceled === true ||
+      String(details.canceled ?? "").trim().toLowerCase() === "true" ||
+      details.canceled === 1;
     // Shipment-level "canceled" events do not always mean the whole order was canceled.
-    const isCanceled = details.canceled === true ||
+    const isCanceled = canceledFlag ||
       (isOrderEvent && ["cancelled", "canceled"].includes(rawStatus));
     let mappedStatus = "";
     if (isCanceled) mappedStatus = "cancelled";
@@ -125,7 +130,7 @@ Deno.serve(async (req) => {
     else if (["shipped", "dispatched"].includes(rawStatus)) mappedStatus = "shipped";
     else if (["out_for_delivery", "in_transit", "delivery_in_progress"].includes(rawStatus)) mappedStatus = "in_transit";
     else if (["delivered", "completed"].includes(rawStatus)) mappedStatus = "delivered";
-    if (event.startsWith("shipment.") && ["cancelled", "canceled"].includes(rawStatus) && details.canceled !== true) mappedStatus = "";
+    if (event.startsWith("shipment.") && ["cancelled", "canceled"].includes(rawStatus) && !canceledFlag) mappedStatus = "";
     if (mappedStatus && (fedshiOrderId || externalOrderId)) {
       const filters = fedshiOrderId
         ? `fedshi_order_id=eq.${encodeURIComponent(fedshiOrderId)}`
