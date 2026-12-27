@@ -271,8 +271,10 @@ Deno.serve(async (req) => {
 
       const productsTotal = request.Items.reduce((sum: number, item: any) =>
         sum + Number(item.ResellingPrice) * Number(item.Quantity), 0);
-      // Fixed MYZOON delivery fee; supplier item prices remain unchanged.
-      const deliveryFee = 5000;
+      // MYZOON delivery fee depends on the selected governorate.
+      // Baghdad: 3,000 IQD; all other governorates: 5,000 IQD.
+      const normalizedCityName = String(input.cityName || "").replace(/\\s+/g, "").toLowerCase();
+      const deliveryFee = normalizedCityName === "بغداد" || normalizedCityName === "baghdad" ? 3000 : 5000;
       const totalAmount = productsTotal + deliveryFee;
 
       // Use the server-only service_role JWT for privileged PostgREST writes.
