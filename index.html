@@ -618,7 +618,7 @@ body{padding-bottom:0}
    const customer={Name:String(data.get('name')).trim(),Phone:String(data.get('phone')).trim(),CityID:city.ID,DistrictID:district.ID,Address:String(data.get('address')).trim(),Directions:String(data.get('address')).trim()};
    const result=await mexoSupabase.functions.invoke('fedshi-api',{body:{action:'placeOrder',request:{ExternalOrderID:'MYZOON-'+crypto.randomUUID(),Customer:customer,Items:items},orderItems,cityName:city.Name,districtName:district.Name}});
    if(result.error)throw result.error;
-   if(result.data?.error)throw new Error(result.data.error+(result.data.fedshiOrderID?' رقم الطلب: '+result.data.fedshiOrderID:''));
+   if(result.data?.error)throw new Error('تعذر تأكيد الطلب حالياً. يرجى المحاولة مجدداً أو التواصل مع خدمة العملاء.');
    const order=result.data?.order, fedshi=result.data?.fedshi||{};
    if(!result.data?.success||!order?.order_number)throw new Error('لم يصل تأكيد محفوظ للطلب من الخادم.');
    const summary=items.map(x=>x.ProductName+' × '+x.Quantity).join('، ');
