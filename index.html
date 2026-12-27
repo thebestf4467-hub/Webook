@@ -432,9 +432,9 @@ body{padding-bottom:0}
 <main class="wrap" id="home">
 <section class="hero hero-slider mz-hero" id="heroSlider" aria-label="إعلانات MYZOON" aria-roledescription="carousel">
 <div class="hero-track" id="heroTrack">
-  <article class="hero-slide mz-slide mz-slide-one is-active" data-theme="main" data-hero-target="products" aria-hidden="false" role="link" tabindex="0" aria-label="مستلزمات الشتاء" style="background-image:url('assets/winter-essentials.webp');background-size:cover;background-position:center;background-repeat:no-repeat"></article>
-  <article class="hero-slide mz-slide mz-slide-two" data-theme="warm" data-hero-target="categories" aria-hidden="true" role="link" tabindex="0" aria-label="تقنيات ذكية" style="background-image:url('assets/smart-technology.webp');background-size:cover;background-position:center;background-repeat:no-repeat"></article>
-  <article class="hero-slide mz-slide mz-slide-three" data-theme="steel" data-hero-target="products" aria-hidden="true" role="link" tabindex="0" aria-label="المستلزمات الطبية" style="background-image:url('assets/medical-supplies.webp');background-size:cover;background-position:center;background-repeat:no-repeat"></article>
+  <article class="hero-slide mz-slide mz-slide-one is-active" data-theme="main" data-campaign-section="winter" aria-hidden="false" role="link" tabindex="0" aria-label="مستلزمات الشتاء" style="background-image:url('assets/winter-essentials.webp');background-size:cover;background-position:center;background-repeat:no-repeat"></article>
+  <article class="hero-slide mz-slide mz-slide-two" data-theme="warm" data-campaign-section="tech" aria-hidden="true" role="link" tabindex="0" aria-label="تقنيات ذكية" style="background-image:url('assets/smart-technology.webp');background-size:cover;background-position:center;background-repeat:no-repeat"></article>
+  <article class="hero-slide mz-slide mz-slide-three" data-theme="steel" data-campaign-section="medical" aria-hidden="true" role="link" tabindex="0" aria-label="المستلزمات الطبية" style="background-image:url('assets/medical-supplies.webp');background-size:cover;background-position:center;background-repeat:no-repeat"></article>
 </div>
 
 </section>
@@ -712,8 +712,8 @@ body{padding-bottom:0}
  root.addEventListener('pointerup',e=>{const dx=e.clientX-startX,dy=e.clientY-startY;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.2)show(current+(dx<0?1:-1));start();},{passive:true});
  root.addEventListener('pointercancel',start,{passive:true});
  document.addEventListener('visibilitychange',()=>document.hidden?stop():start());
- root.addEventListener('click',e=>{const slide=e.target.closest('.hero-slide[data-hero-target]');if(!slide)return;const target=document.getElementById(slide.dataset.heroTarget);if(target){e.preventDefault();target.scrollIntoView({behavior:'smooth',block:'start'});}},true);
- root.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const slide=e.target.closest('.hero-slide[data-hero-target]');if(!slide)return;const target=document.getElementById(slide.dataset.heroTarget);if(target){e.preventDefault();target.scrollIntoView({behavior:'smooth',block:'start'});}},true);
+ root.addEventListener('click',e=>{const slide=e.target.closest('.hero-slide[data-campaign-section]');if(!slide)return;e.preventDefault();window.MYZOON_SHOW_CAMPAIGN_SECTION?.(slide.dataset.campaignSection);},true);
+ root.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const slide=e.target.closest('.hero-slide[data-campaign-section]');if(!slide)return;e.preventDefault();window.MYZOON_SHOW_CAMPAIGN_SECTION?.(slide.dataset.campaignSection);},true);
  slides.forEach(slide=>{slide.style.cursor='pointer';});
  show(0);start();
 })();
@@ -991,6 +991,32 @@ if(window.supabase?.createClient){
   if(!catalogReady){status.hidden=false;status.textContent='جارٍ تحميل منتجات هذا التصنيف...';return;}
   showList(rows,'تصنيف: '+(cat?.Name||'منتجات'));
  };
+ window.MYZOON_SHOW_CAMPAIGN_SECTION=(kind)=>{
+  const patterns={
+   winter:/شتاء|شتوي|دفاي|تدفئ|حراري|بطاني|مدفأ|ملابس|جوارب|قفاز|مطر|أحذية/i,
+   tech:/تقني|إلكترون|الكترون|هاتف|موبايل|سماع|سماعات|ساعة ذكي|شاحن|بلوتوث|بروجكتر|كاميرا|سبيكر|لاسلكي/i,
+   medical:/طب|صحي|ضغط|أكسجين|اكسجين|حرار|ميزان حرارة|بخار|تنفس|إسعاف|اسعاف|ضماد|دواء|طبي/i
+  };
+  const pattern=patterns[kind];
+  if(!pattern)return;
+  if(!catalogReady){
+   const progress=document.getElementById('catalogLoading');
+   if(progress)progress.scrollIntoView({behavior:'smooth',block:'center'});
+   return;
+  }
+  const scores=new Map();
+  allProducts.forEach(product=>{
+   const name=String(product.Name||'');
+   if(!pattern.test(name))return;
+   const id=String(product.CategoryID);
+   scores.set(id,(scores.get(id)||0)+1);
+  });
+  const best=[...scores.entries()].sort((a,b)=>b[1]-a[1])[0];
+  if(best&&best[1]>0){window.MYZOON_SHOW_CATEGORY(best[0]);return;}
+  const section=document.getElementById('categoryProductSections');
+  if(section)section.scrollIntoView({behavior:'smooth',block:'start'});
+ };
+
  function updateCatalogProgress(percent,label,meta){
   if(!loading)return;
   const value=Math.max(0,Math.min(100,Math.round(percent)));
