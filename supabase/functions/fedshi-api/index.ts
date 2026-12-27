@@ -219,6 +219,33 @@ Deno.serve(async (req) => {
         !Number.isFinite(Number(item.ResellingPrice)) || Number(item.ResellingPrice) <= 0
       )) return json({ error: "Invalid order items" }, 400);
 
+      // Resolve MYZOON selling prices on the server; never trust the browser's submitted amount.
+      const orderLines = Array.isArray(input.orderItems) ? input.orderItems : [];
+      if (orderLines.length !== request.Items.length || orderLines.some((line: any) => !line.ProductID)) {
+        return json({ error: "Order product references are incomplete." }, 400);
+      }
+      const productIds = [...new Set(orderLines.map((line: any) => String(line.ProductID)))];
+      const pricingHeaders: Record<string, string> = { apikey: serviceRoleKey, "Content-Type": "application/json" };
+      if (legacyServiceRoleKey) pricingHeaders["Authorization"] = `Bearer ${legacyServiceRoleKey}`;
+      const [pricingResponse, settingsResponse] = await Promise.all([
+        fetch(`${url}/rest/v1/myzoon_imported_product_pricing?select=product_id,source_price,fixed_price&product_id=in.(${productIds.map(encodeURIComponent).join(",")})`, { headers: pricingHeaders }),
+        fetch(`${url}/rest/v1/myzoon_pricing_settings?select=global_markup_percent&id=eq.true`, { headers: pricingHeaders }),
+      ]);
+      if (!pricingResponse.ok || !settingsResponse.ok) return json({ error: "Pricing service unavailable. No order was sent." }, 503);
+      const pricingRows = await pricingResponse.json();
+      const settingsRows = await settingsResponse.json();
+      const pricingMap = new Map((pricingRows || []).map((row: any) => [String(row.product_id), row]));
+      const markup = Number(settingsRows?.[0]?.global_markup_percent || 0);
+      for (let i = 0; i < request.Items.length; i++) {
+        const line = orderLines[i], row = pricingMap.get(String(line.ProductID));
+        if (!row) return json({ error: "A product price is not yet registered in MYZOON. Please refresh the catalog." }, 409);
+        const finalPrice = row.fixed_price !== null && row.fixed_price !== undefined
+          ? Number(row.fixed_price)
+          : Number(row.source_price) * (1 + markup / 100);
+        if (!Number.isFinite(finalPrice) || finalPrice <= 0) return json({ error: "A product has an invalid selling price." }, 409);
+        request.Items[i].ResellingPrice = Math.round(finalPrice * 100) / 100;
+      }
+
       // Supabase's current secret key is an sb_secret_... API key, not a JWT.
       // Validate that the injected default secret key exists before contacting Fedshi.
       const externalOrderID = String(request.ExternalOrderID || crypto.randomUUID()).slice(0, 100);
