@@ -858,6 +858,7 @@ if(window.supabase?.createClient){
   more.hidden=start+DISPLAY_PAGE_SIZE>=visibleProducts.length;
  }
  window.MYZOON_SHOW_CATEGORY=(id)=>{
+  if(search)search.value='';query='';
   selectedCategoryId=String(id);
   const cat=categories.find(c=>String(c.ID)===selectedCategoryId);
   const rows=allProducts.filter(p=>String(p.CategoryID)===selectedCategoryId);
