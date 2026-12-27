@@ -49,6 +49,9 @@ input[type=checkbox]{font-size:16px!important}
   <article class="stat"><small>المستخدمون</small><strong id="usersCount">—</strong></article>
   <article class="stat"><small>الزيارات الكلية</small><strong id="visitsCount">—</strong></article>
   <article class="stat"><small>زيارات اليوم</small><strong id="todayCount">—</strong></article>
+  <article class="stat"><small>الزوار الفريدون</small><strong id="uniqueVisitorsCount">—</strong></article>
+  <article class="stat"><small>عمليات تسجيل الدخول</small><strong id="loginsCount">—</strong></article>
+  <article class="stat"><small>تسجيلات الدخول اليوم</small><strong id="loginsTodayCount">—</strong></article>
   <article class="stat"><small>الطلبات</small><strong id="ordersCount">—</strong></article>
   <article class="stat"><small>كل المنتجات</small><strong id="productsCount">—</strong></article>
   <article class="stat"><small>المنتجات النشطة</small><strong id="activeCount">—</strong></article>
@@ -66,6 +69,16 @@ input[type=checkbox]{font-size:16px!important}
   <h3>مرحباً بك في إدارة MYZOON</h3>
   <p class="muted">استخدم الأقسام لمتابعة الحسابات والمنتجات والطلبات المسجلة في قاعدة البيانات.</p>
   <div class="section-note">تنبيه: إحصائيات الزيارات تعتمد على تفعيل تسجيل الزيارة داخل واجهة المتجر. الطلبات التي لم تُحفظ في قاعدة البيانات لن تظهر هنا.</div>
+  <div class="section-note" style="margin-top:16px">
+   <h3 style="margin:0 0 8px">إعدادات إشعارات الزيارات</h3>
+   <label style="display:flex;align-items:center;gap:10px;cursor:pointer">
+    <input id="notifyVisitEnabled" type="checkbox" style="width:20px;height:20px">
+    <span>إرسال إشعار للمدير عند دخول زائر جديد</span>
+   </label>
+   <p class="muted" style="margin:8px 0 0">الإحصاء يعمل دائماً بصمت. هذا الخيار يتحكم بالإشعار فقط.</p>
+   <button id="saveVisitSettings" class="btn accent" type="button" style="margin-top:12px">حفظ إعدادات الزيارات</button>
+   <span id="visitSettingsStatus" class="muted" role="status" aria-live="polite"></span>
+  </div>
  </section>
  <section id="view-users" class="panel hidden">
   <div class="row"><h3>المستخدمون المسجلون</h3><div class="toolbar"><input id="userSearch" class="search" type="search" placeholder="بحث بالاسم أو البريد أو الهاتف"><button id="usersReload" class="btn alt" type="button">تحديث</button></div></div>
@@ -184,18 +197,32 @@ async function login(event){
   await loadSupabase();
   const {error}=await db.auth.signInWithPassword({email,password});if(error)throw error;
   const allowed=await verifyAdmin();if(!allowed)throw new Error('تعذر التحقق من جلسة المدير.');
-  el('password').value='';showDashboard();await loadOverview();notify('تم تسجيل الدخول بنجاح');
+  el('password').value='';showDashboard();await loadOverview();await loadVisitSettings();notify('تم تسجيل الدخول بنجاح');
  }catch(error){try{await db?.auth?.signOut()}catch(_){}showLogin('تعذر الدخول: '+(error?.message||'خطأ غير معروف'))}
  finally{setBusy(button,false,'دخول آمن')}
 }
 async function logout(){try{if(db)await db.auth.signOut()}catch(error){notify(error.message,true)}showLogin('تم تسجيل الخروج.');}
 function setStat(id,value){el(id).textContent=money(value)}
+function setCount(id,value){el(id).textContent=new Intl.NumberFormat('ar-IQ').format(Number(value)||0)}
+async function loadVisitSettings(){
+ const {data,error}=await db.from('myzoon_pricing_settings').select('notify_visit_enabled').eq('id',true).single();
+ if(error)throw error;el('notifyVisitEnabled').checked=!!data?.notify_visit_enabled;
+}
+async function saveVisitSettings(){
+ const button=el('saveVisitSettings');setBusy(button,true,'جارٍ الحفظ...');
+ try{
+  const {error}=await db.from('myzoon_pricing_settings').update({notify_visit_enabled:el('notifyVisitEnabled').checked,updated_at:new Date().toISOString()}).eq('id',true);
+  if(error)throw error;el('visitSettingsStatus').textContent='تم حفظ الإعدادات.';notify('تم حفظ إعدادات الزيارات.');
+ }catch(error){el('visitSettingsStatus').textContent='تعذر الحفظ: '+error.message;notify('تعذر حفظ إعدادات الزيارات: '+error.message,true)}
+ finally{setBusy(button,false,'حفظ إعدادات الزيارات')}
+}
 async function loadOverview(){
  el('dashboardError').textContent='';
  try{
   const {data,error}=await db.rpc('myzoon_admin_overview');if(error)throw error;const stats=data||{};
-  setStat('usersCount',stats.users);setStat('visitsCount',stats.visits);setStat('todayCount',stats.visits_today);
-  setStat('ordersCount',stats.orders);setStat('productsCount',stats.products);setStat('activeCount',stats.active_products);setStat('salesCount',stats.sales);
+  setCount('usersCount',stats.users);setCount('visitsCount',stats.visits);setCount('todayCount',stats.visits_today);
+  setCount('uniqueVisitorsCount',stats.unique_visitors);setCount('loginsCount',stats.logins);setCount('loginsTodayCount',stats.logins_today);
+  setCount('ordersCount',stats.orders);setCount('productsCount',stats.products);setCount('activeCount',stats.active_products);setStat('salesCount',stats.sales);
  }catch(error){el('dashboardError').textContent='تعذر تحميل الإحصائيات: '+error.message}
 }
 function switchView(name){
@@ -350,9 +377,10 @@ async function boot(){
  el('returnsReload').addEventListener('click',()=>loadRequests('returns'));
  el('cancellationsTable').addEventListener('click',event=>{const button=event.target.closest('[data-save-request]');if(button)saveRequest(button.dataset.requestType,button.dataset.saveRequest,button)});
  el('returnsTable').addEventListener('click',event=>{const button=event.target.closest('[data-save-request]');if(button)saveRequest(button.dataset.requestType,button.dataset.saveRequest,button)});
- try{await loadSupabase();const {data,error}=await db.auth.getSession();if(error)throw error;if(data?.session){const allowed=await verifyAdmin();if(allowed){showDashboard();await loadOverview();return}}showLogin()}
+ try{await loadSupabase();const {data,error}=await db.auth.getSession();if(error)throw error;if(data?.session){const allowed=await verifyAdmin();if(allowed){showDashboard();await loadOverview();await loadVisitSettings();return}}showLogin()}
  catch(error){showLogin('تعذر الاتصال بخدمة الدخول: '+error.message)}
 }
+el('saveVisitSettings').addEventListener('click',saveVisitSettings);
 el('pushEnableBtn').addEventListener('click',enableAdminPush);
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
 </script>
