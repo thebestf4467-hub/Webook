@@ -808,7 +808,7 @@ if(window.supabase?.createClient){
  const productsSection=document.getElementById('products'),homeSections=document.getElementById('categoryProductSections'),strip=document.getElementById('categoryStrip'),modalList=document.getElementById('modalCategoryList');
  if(!grid||!status||!more||!mexoSupabase)return;
  const PAGE_SIZE=100,DISPLAY_PAGE_SIZE=20;
- let categories=[],allProducts=[],visibleProducts=[],selectedCategoryId=null,displayPage=1,query='',busy=false,timer=null,catalogReady=false;
+ let categories=[],allProducts=[],visibleProducts=[],selectedCategoryId=null,displayPage=1,query='',busy=false,timer=null,catalogReady=false,totalExpected=0;
   const CATEGORY_CACHE_KEY='myzoon_categories_v1';
   try{const cached=JSON.parse(localStorage.getItem(CATEGORY_CACHE_KEY)||'[]');if(Array.isArray(cached)&&cached.length){categories=cached.filter(c=>c&&c.ID!==undefined&&c.Name);renderCategoryNavigation();if(loading)loading.hidden=true;}}catch(_){}
  const money=n=>new Intl.NumberFormat('ar-IQ').format(Number(n)||0)+' د.ع';
@@ -971,7 +971,7 @@ if(window.supabase?.createClient){
    if(first.error)throw first.error;
    const firstPayload=first.data?.PublicProducts;
    if(!Array.isArray(firstPayload?.Rows))throw new Error(first.data?.error||'استجابة المنتجات غير مكتملة.');
-   const total=Number(firstPayload.Total||0);
+   const total=Number(firstPayload.Total||0);totalExpected=total;
    allProducts=firstPayload.Rows.slice();
    const pages=Math.max(1,Math.ceil(total/PAGE_SIZE));
    if(window.MYZOON_SET_PRODUCTS)window.MYZOON_SET_PRODUCTS(allProducts);
@@ -997,7 +997,7 @@ if(window.supabase?.createClient){
   }catch(err){
    if(!categories.length){strip.replaceChildren();modalList.replaceChildren();}
    if(allProducts.length){renderHomeSections();homeSections.hidden=false;productsSection.hidden=true;}
-   updateCatalogProgress(allProducts.length?Math.min(95,Math.round(allProducts.length/Math.max(1,Number(allProducts.length))*100)):0,'تعذر إكمال التحميل','يمكنك تصفح المنتجات المتاحة حالياً، حاول التحديث لاحقاً.');
+   updateCatalogProgress(totalExpected?Math.min(95,Math.round(allProducts.length/totalExpected*100)):0,'تعذر إكمال التحميل','يمكنك تصفح المنتجات المتاحة حالياً، حاول التحديث لاحقاً.');
    console.warn('MYZOON catalog:',err);
    more.hidden=true;
   }finally{busy=false;}
