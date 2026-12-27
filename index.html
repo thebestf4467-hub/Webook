@@ -83,7 +83,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #ff784e55;outline-offset:
 
 
 
-.products-count{font-size:10px;color:#888}.products-status{padding:18px;text-align:center;color:#777;font-size:11px;line-height:1.9}.products-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}.fedshi-product{background:#fff;border:1px solid var(--line);border-radius:17px;overflow:hidden;display:flex;flex-direction:column}.fedshi-product-image{width:100%;aspect-ratio:1/1;background:#f3f1ed;object-fit:cover;display:block}.fedshi-product-body{padding:12px;display:flex;flex:1;flex-direction:column;gap:8px}.fedshi-product-name{font-size:11px;line-height:1.8;min-height:40px;margin:0}.fedshi-product-price{font-size:13px;font-weight:700;color:#e96e49}.fedshi-product-meta{font-size:9px;color:#888}.fedshi-add{margin-top:auto;border:0;border-radius:10px;background:#171819;color:#fff;padding:11px 8px;font:600 10px Alexandria,sans-serif}.products-load-more{display:block;margin:20px auto 0;border:1px solid #ddd;background:#fff;border-radius:12px;padding:12px 24px;font:11px Alexandria,sans-serif}.products-load-more[hidden]{display:none!important}@media(max-width:760px){.products-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.fedshi-product-body{padding:10px}.fedshi-product-name{font-size:10px}.fedshi-product-price{font-size:12px}}
+.products-count{font-size:10px;color:#888}.products-status{padding:18px;text-align:center;color:#777;font-size:11px;line-height:1.9}.products-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}.fedshi-product{background:#fff;border:1px solid var(--line);border-radius:17px;overflow:hidden;display:flex;flex-direction:column}.fedshi-product-image{width:100%;aspect-ratio:1/1;background:#f3f1ed;object-fit:cover;display:block}.fedshi-product-body{padding:12px;display:flex;flex:1;flex-direction:column;gap:8px}.fedshi-product-name{font-size:11px;line-height:1.8;min-height:40px;margin:0}.fedshi-product-price{font-size:13px;font-weight:700;color:#e96e49;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.fedshi-old-price{font-size:10px;color:#999;font-weight:500}.fedshi-discount-badge{font-size:9px;color:#fff;background:#b44736;border-radius:20px;padding:4px 7px}.product-details-price{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.product-details-price .fedshi-old-price{font-size:13px}.fedshi-product-meta{font-size:9px;color:#888}.fedshi-add{margin-top:auto;border:0;border-radius:10px;background:#171819;color:#fff;padding:11px 8px;font:600 10px Alexandria,sans-serif}.products-load-more{display:block;margin:20px auto 0;border:1px solid #ddd;background:#fff;border-radius:12px;padding:12px 24px;font:11px Alexandria,sans-serif}.products-load-more[hidden]{display:none!important}@media(max-width:760px){.products-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.fedshi-product-body{padding:10px}.fedshi-product-name{font-size:10px}.fedshi-product-price{font-size:12px}}
 
 /* Unified MYZOON outline icon system */
 .iconbtn svg,.mobile-nav svg,.search-icon svg,.category-chip svg,.modal-glyph svg{width:21px;height:21px;display:block;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
@@ -572,9 +572,10 @@ body{padding-bottom:0}
  const floatingPrice=document.getElementById('floatingCartPrice');
  const floatingCount=document.getElementById('floatingCartCount');
  const money=n=>new Intl.NumberFormat('ar-IQ').format(n)+' د.ع';
- window.MYZOON_PRICING={markup:0,overrides:{}};
+ window.MYZOON_PRICING={markup:0,discount:0,overrides:{}};
  window.MYZOON_ROUND_PRICE=value=>Math.ceil(Math.max(0,Number(value)||0)/250)*250;
- window.MYZOON_FINAL_PRICE=(id,source)=>{const row=window.MYZOON_PRICING.overrides[String(id)];const raw=row&&row.fixed_price!==null&&row.fixed_price!==undefined?Number(row.fixed_price):Number(source||0)*(1+Number(window.MYZOON_PRICING.markup||0)/100);return window.MYZOON_ROUND_PRICE(raw);};
+ window.MYZOON_PRICE_INFO=(id,source)=>{const row=window.MYZOON_PRICING.overrides[String(id)]||{},floor=Math.max(0,Number(source)||0),rawBase=row.fixed_price!==null&&row.fixed_price!==undefined?Number(row.fixed_price):floor*(1+Number(window.MYZOON_PRICING.markup||0)/100),base=Math.max(floor,rawBase),discount=Math.max(0,Math.min(100,Number(row.discount_percent??window.MYZOON_PRICING.discount)||0)),final=window.MYZOON_ROUND_PRICE(Math.max(floor,base*(1-discount/100)));return {base:window.MYZOON_ROUND_PRICE(base),final,discount,hasDiscount:discount>0&&final<window.MYZOON_ROUND_PRICE(base)};};
+ window.MYZOON_FINAL_PRICE=(id,source)=>window.MYZOON_PRICE_INFO(id,source).final;
 
  const total=()=>Object.entries(cart).reduce((sum,[id,q])=>sum+(products[id]?.price||0)*q,0);
  const count=()=>Object.values(cart).reduce((a,b)=>a+b,0);
@@ -857,7 +858,7 @@ if(window.supabase?.createClient){
   const body=document.createElement('div');body.className='fedshi-product-body';
   const name=document.createElement('h3');name.className='fedshi-product-name';name.textContent=p.Name||'منتج';
   const meta=document.createElement('div');meta.className='fedshi-product-meta';meta.textContent=p.Availability==='available'?'متوفر':'غير متوفر حالياً';
-  const priceEl=document.createElement('div');priceEl.className='fedshi-product-price';priceEl.textContent=sale?money(sale):'السعر غير محدد';
+  const priceInfo=window.MYZOON_PRICE_INFO(p.ID,price.MinResellingPrice||price.SellingPrice||0);const priceEl=document.createElement('div');priceEl.className='fedshi-product-price';if(sale){if(priceInfo.hasDiscount){const old=document.createElement('del');old.className='fedshi-old-price';old.textContent=money(priceInfo.base);const current=document.createElement('strong');current.textContent=money(sale);const badge=document.createElement('span');badge.className='fedshi-discount-badge';badge.textContent='خصم '+priceInfo.discount+'%';priceEl.append(old,current,badge);}else priceEl.textContent=money(sale);}else priceEl.textContent='السعر غير محدد';
   const details=document.createElement('button');details.className='fedshi-details';details.type='button';details.textContent='عرض التفاصيل والصور';details.addEventListener('click',()=>openProductDetails(p));
   img.addEventListener('click',()=>openProductDetails(p));name.addEventListener('click',()=>openProductDetails(p));
   const add=document.createElement('button');add.className='fedshi-add';add.type='button';add.textContent='أضف إلى السلة';add.disabled=p.Availability!=='available'||!sale||!variant||!variant.ID;
@@ -883,7 +884,7 @@ if(window.supabase?.createClient){
  }
  function openProductDetails(p){
   const variant=p.Variants&&p.Variants[0],price=variant&&variant.Price||{};
-  const amount=window.MYZOON_FINAL_PRICE(p.ID,price.MinResellingPrice||price.SellingPrice||0);
+  const priceInfo=window.MYZOON_PRICE_INFO(p.ID,price.MinResellingPrice||price.SellingPrice||0),amount=priceInfo.final;
   const images=(Array.isArray(p.Images)?p.Images:[]).map(imageUrl).filter(Boolean);
   detailsContent.replaceChildren();
   const gallery=document.createElement('div');gallery.className='product-details-gallery';
@@ -893,7 +894,7 @@ if(window.supabase?.createClient){
   if(images.length>1){const thumbs=document.createElement('div');thumbs.className='product-details-thumbs';images.forEach((src,index)=>{const b=document.createElement('button');b.type='button';b.className='product-details-thumb';const im=document.createElement('img');im.src=src;im.alt='صورة '+(index+1);b.append(im);b.addEventListener('click',()=>{main.src=src;});thumbs.append(b);});gallery.append(thumbs);}
   const title=document.createElement('h2');title.id='productDetailsTitle';title.className='product-details-title';title.textContent=p.Name||'تفاصيل المنتج';
   const description=document.createElement('div');description.className='product-details-description';renderProductDescription(description,p.Description);
-  const priceEl=document.createElement('div');priceEl.className='product-details-price';priceEl.textContent=amount?money(amount):'السعر غير محدد';
+  const priceEl=document.createElement('div');priceEl.className='product-details-price';if(amount&&priceInfo.hasDiscount){const old=document.createElement('del');old.className='fedshi-old-price';old.textContent=money(priceInfo.base);const current=document.createElement('strong');current.textContent=money(amount);const badge=document.createElement('span');badge.className='fedshi-discount-badge';badge.textContent='خصم '+priceInfo.discount+'%';priceEl.append(old,current,badge);}else priceEl.textContent=amount?money(amount):'السعر غير محدد';
   const meta=document.createElement('div');meta.className='fedshi-product-meta';meta.textContent=p.Availability==='available'?'متوفر':'غير متوفر حالياً';
   const attrs=document.createElement('div');attrs.className='product-details-attrs';
   (variant?.Attributes||[]).forEach(a=>{const row=document.createElement('div');row.className='product-details-attr';const k=document.createElement('span');k.textContent=a.Name||'الخاصية';const v=document.createElement('strong');v.textContent=a.Value||'—';row.append(k,v);attrs.append(row);});
@@ -992,8 +993,8 @@ if(window.supabase?.createClient){
  async function loadCatalog(){
   if(busy||catalogReady)return;busy=true;
   updateCatalogProgress(0,'جارٍ تجهيز المتجر','يتم تحميل قائمة المنتجات...');
-  const [pricingSettings,pricingRows]=await Promise.all([mexoSupabase.from('myzoon_pricing_settings').select('global_markup_percent').eq('id',true).maybeSingle(),mexoSupabase.from('myzoon_imported_product_pricing').select('product_id,fixed_price')]);
-  if(!pricingSettings.error)window.MYZOON_PRICING.markup=Number(pricingSettings.data?.global_markup_percent||0);
+  const [pricingSettings,pricingRows]=await Promise.all([mexoSupabase.from('myzoon_pricing_settings').select('global_markup_percent,global_discount_percent').eq('id',true).maybeSingle(),mexoSupabase.from('myzoon_imported_product_pricing').select('product_id,fixed_price,discount_percent,source_price')]);
+  if(!pricingSettings.error){window.MYZOON_PRICING.markup=Number(pricingSettings.data?.global_markup_percent||0);window.MYZOON_PRICING.discount=Number(pricingSettings.data?.global_discount_percent||0);}
   if(!pricingRows.error)window.MYZOON_PRICING.overrides=Object.fromEntries((pricingRows.data||[]).map(row=>[String(row.product_id),row]));
 
   try{
