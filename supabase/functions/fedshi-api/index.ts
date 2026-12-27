@@ -363,6 +363,24 @@ Deno.serve(async (req) => {
         return json({ error: "Order submitted and saved, but item details need repair.", order: savedOrder, fedshi: placed }, 500);
       }
 
+      // Admin Web Push is best-effort: never fail a successfully saved order because of notification delivery.
+      try {
+        const internalHeaders: Record<string, string> = {
+          "Content-Type": "application/json",
+          "apikey": serviceRoleKey,
+          "x-internal-key": serviceRoleKey,
+        };
+        if (legacyServiceRoleJwt) internalHeaders["Authorization"] = `Bearer ${legacyServiceRoleJwt}`;
+        const pushResponse = await fetch(`${url}/functions/v1/admin-push`, {
+          method: "POST",
+          headers: internalHeaders,
+          body: JSON.stringify({ action: "send", kind: "new_order", record_id: savedOrder.id }),
+        });
+        if (!pushResponse.ok) console.warn("Admin push notification failed:", pushResponse.status, await pushResponse.text());
+      } catch (pushError) {
+        console.warn("Admin push notification failed:", pushError);
+      }
+
       return json({ success: true, order: savedOrder, fedshi: placed });
     }
 
