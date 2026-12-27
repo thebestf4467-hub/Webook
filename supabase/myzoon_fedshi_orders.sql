@@ -28,17 +28,18 @@ create index if not exists order_items_order_id_idx on public.order_items(order_
 alter table public.order_items enable row level security;
 
 drop policy if exists "Customers read own order items" on public.order_items;
-create policy "Customers read own order items" on public.order_items
+drop policy if exists "Admins read all order items" on public.order_items;
+drop policy if exists "Customers and admins read order items" on public.order_items;
+create policy "Customers and admins read order items" on public.order_items
   for select to authenticated using (
-    exists (select 1 from public.orders o where o.id = order_id and o.user_id = auth.uid())
+    public.myzoon_is_admin()
+    or exists (select 1 from public.orders o where o.id = order_id and o.user_id = (select auth.uid()))
   );
 
-drop policy if exists "Admins read all order items" on public.order_items;
-create policy "Admins read all order items" on public.order_items
-  for select to authenticated using (public.myzoon_is_admin());
-
 drop policy if exists "Admins read all orders" on public.orders;
-create policy "Admins read all orders" on public.orders
-  for select to authenticated using (public.myzoon_is_admin());
+drop policy if exists "Customers read own orders" on public.orders;
+drop policy if exists "Customers and admins read orders" on public.orders;
+create policy "Customers and admins read orders" on public.orders
+  for select to authenticated using (public.myzoon_is_admin() or (select auth.uid()) = user_id);
 
 grant select on public.order_items to authenticated;
