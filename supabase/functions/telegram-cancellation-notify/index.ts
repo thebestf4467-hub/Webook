@@ -42,6 +42,25 @@ Deno.serve(async (req) => {
     if (authError || !authData.user) return json({ error: "Unauthorized" }, 401);
 
     const payload = await req.json();
+
+    // One-time-purpose test route, restricted to the verified project owner account.
+    if (payload?.test === true) {
+      if (authData.user.id !== "206c8246-deb6-4926-92fb-4e15f2c001db") {
+        return json({ error: "Forbidden" }, 403);
+      }
+      const testMessage = "✅ <b>MYZOON — اختبار الإشعارات</b>\n\nتم الاتصال بالبوت بنجاح. هذه رسالة تجريبية ولا تخص أي طلب عميل.";
+      const testResponse = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ chat_id: chatId, text: testMessage, parse_mode: "HTML", disable_web_page_preview: true }),
+      });
+      const testResult = await testResponse.json();
+      if (!testResponse.ok || !testResult.ok) {
+        console.error("Telegram test delivery failed:", testResult);
+        return json({ error: "Telegram test delivery failed" }, 502);
+      }
+      return json({ sent: true, test: true });
+    }
     const requestId = String(payload?.request_id ?? "").trim();
     if (!requestId || requestId.length > 100) return json({ error: "Invalid request_id" }, 400);
 
