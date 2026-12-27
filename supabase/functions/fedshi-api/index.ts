@@ -148,17 +148,10 @@ Deno.serve(async (req) => {
     if (action === "placeOrder") {
       const url = Deno.env.get("SUPABASE_URL");
       const anon = Deno.env.get("SUPABASE_ANON_KEY");
-      const secretKeysRaw = Deno.env.get("SUPABASE_SECRET_KEYS");
-      let serviceKey: string | undefined;
-      try {
-        const secretKeys = secretKeysRaw ? JSON.parse(secretKeysRaw) : {};
-        serviceKey = typeof secretKeys?.default === "string" ? secretKeys.default : undefined;
-      } catch {
-        serviceKey = undefined;
-      }
+      const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
       const auth = req.headers.get("Authorization");
-      if (!url || !anon || !serviceKey || !auth) {
-        return json({ error: "Order service is not fully configured: missing Supabase URL, anon key, secret key, or user authorization." }, 503);
+      if (!url || !anon || !serviceRoleKey || !auth) {
+        return json({ error: "Order service is not fully configured: missing Supabase URL, service role key, anon key, or user authorization." }, 503);
       }
 
       const authClient = createClient(url, anon, {
@@ -193,15 +186,10 @@ Deno.serve(async (req) => {
       const fedshiOrderID = placed?.OrderID;
       if (!fedshiOrderID) return json({ error: "Fedshi did not return an order ID", fedshi: placed }, 502);
 
-      // Use the current Supabase secret API key (SUPABASE_SECRET_KEYS.default)
-      // for privileged server-side writes; never forward the customer's JWT here.
-      // Use the Supabase secret key as an apikey only. New sb_secret_ keys
-      // must not be sent as Authorization: Bearer because they are not JWTs.
-      const totalAmount = request.Items.reduce((sum: number, item: any) =>
-        sum + Number(item.ResellingPrice) * Number(item.Quantity), 0);
-
+      // Use the server-only service_role JWT for privileged PostgREST writes.
       const adminHeaders = {
-        "apikey": serviceKey,
+        "apikey": serviceRoleKey,
+        "Authorization": `Bearer ${serviceRoleKey}`,
         "Content-Type": "application/json",
         "Prefer": "return=representation",
       };
