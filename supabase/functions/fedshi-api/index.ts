@@ -158,7 +158,10 @@ Deno.serve(async (req) => {
         secretKey = undefined;
       }
       const legacyServiceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-      const serviceRoleKey = secretKey || legacyServiceRoleKey;
+      // PostgREST needs the service_role JWT in Authorization to execute as
+      // service_role. Prefer the legacy JWT when available; sb_secret keys
+      // are API keys, not JWTs, and must not replace this Authorization role.
+      const serviceRoleKey = legacyServiceRoleKey || secretKey;
       const auth = req.headers.get("Authorization");
       if (!url || !anon || !serviceRoleKey || !auth) {
         return json({ error: "Order service is not fully configured: missing Supabase URL, server secret key, anon key, or user authorization." }, 503);
@@ -207,8 +210,10 @@ Deno.serve(async (req) => {
       };
       // Legacy service_role JWTs require Bearer; new sb_secret keys must not
       // be sent as Bearer because they are not JWTs.
-      if (!secretKey) {
-        adminHeaders["Authorization"] = `Bearer ${serviceRoleKey}`;
+      if (legacyServiceRoleKey) {
+        adminHeaders["Authorization"] = `Bearer ${legacyServiceRoleKey}`;
+      } else {
+        return json({ error: "Legacy service_role JWT is unavailable. Configure SUPABASE_SERVICE_ROLE_KEY before placing orders." }, 503);
       }
       const orderResponse = await fetch(
         `${url}/rest/v1/orders?select=id,order_number,status,total_amount,created_at`,
