@@ -59,6 +59,8 @@ input[type=checkbox]{font-size:16px!important}
   <button class="tab" data-view="users" type="button">المستخدمون</button>
   <button class="tab" data-view="products" type="button">المنتجات</button>
   <button class="tab" data-view="orders" type="button">الطلبات</button>
+  <button class="tab" data-view="cancellations" type="button">طلبات الإلغاء</button>
+  <button class="tab" data-view="returns" type="button">طلبات الاسترجاع</button>
  </nav>
  <section id="view-overview" class="panel">
   <h3>مرحباً بك في إدارة MYZOON</h3>
@@ -91,6 +93,14 @@ input[type=checkbox]{font-size:16px!important}
   <p class="muted">تظهر هنا الطلبات الموجودة فعلياً في قاعدة البيانات.</p>
   <div id="ordersTable" class="table-wrap"><div class="empty">اضغط تحديث لتحميل الطلبات.</div></div>
  </section>
+ <section id="view-cancellations" class="panel hidden">
+  <div class="row"><h3>طلبات إلغاء الطلبات</h3><button id="cancellationsReload" class="btn alt" type="button">تحديث</button></div>
+  <div id="cancellationsTable" class="table-wrap"><div class="empty">اضغط تحديث لتحميل الطلبات.</div></div>
+ </section>
+ <section id="view-returns" class="panel hidden">
+  <div class="row"><h3>طلبات الاسترجاع</h3><button id="returnsReload" class="btn alt" type="button">تحديث</button></div>
+  <div id="returnsTable" class="table-wrap"><div class="empty">اضغط تحديث لتحميل الطلبات.</div></div>
+ </section>
  <p id="dashboardError" class="error" role="alert"></p>
 </section>
 </main>
@@ -101,7 +111,7 @@ input[type=checkbox]{font-size:16px!important}
 const SUPABASE_URL='https://zojbrsbqpbtalnnhbbgf.supabase.co';
 const SUPABASE_KEY='sb_publishable_o3-zdKfSWqf4qzdHbZHFnA_ZXclEUPX';
 const ADMIN_EMAIL='thebestf4467@gmail.com';
-let db=null,loadingLibrary=null,allUsers=[],allProducts=[],toastTimer=null;
+let db=null,loadingLibrary=null,allUsers=[],allProducts=[],allCancellations=[],allReturns=[],toastTimer=null;
 const el=id=>document.getElementById(id);
 const money=value=>new Intl.NumberFormat('ar-IQ',{maximumFractionDigits:2}).format(Number(value)||0)+' د.ع';
 const date=value=>value?new Date(value).toLocaleString('ar-IQ'):'—';
@@ -156,8 +166,9 @@ async function loadOverview(){
 }
 function switchView(name){
  document.querySelectorAll('[data-view]').forEach(button=>button.classList.toggle('active',button.dataset.view===name));
- ['overview','users','products','orders'].forEach(view=>el('view-'+view).classList.toggle('hidden',view!==name));
+ ['overview','users','products','orders','cancellations','returns'].forEach(view=>el('view-'+view).classList.toggle('hidden',view!==name));
  if(name==='users')loadUsers();if(name==='products')loadProducts();if(name==='orders')loadOrders();
+ if(name==='cancellations')loadRequests('cancellations');if(name==='returns')loadRequests('returns');
 }
 async function loadUsers(){
  const target=el('usersTable');target.innerHTML='<div class="loading">جارٍ تحميل المستخدمين...</div>';
@@ -216,6 +227,48 @@ async function loadOrders(){
  target.innerHTML=data?.length?'<table><thead><tr><th>رقم الطلب</th><th>العميل</th><th>الهاتف</th><th>الحالة</th><th>القيمة</th><th>التاريخ</th></tr></thead><tbody>'+data.map(order=>'<tr><td>'+escapeHTML(order.order_number||'—')+'</td><td>'+escapeHTML(order.shipping_name||'—')+'</td><td>'+escapeHTML(order.shipping_phone||'—')+'</td><td>'+escapeHTML(order.status||'—')+'</td><td>'+money(order.total_amount)+'</td><td>'+date(order.created_at)+'</td></tr>').join('')+'</tbody></table>':'<div class="empty">لا توجد طلبات مسجلة حالياً.</div>';
  }catch(error){target.innerHTML='<div class="empty">تعذر تحميل الطلبات: '+escapeHTML(error.message)+'</div>'}
 }
+const requestStatusLabels={requested:'بانتظار المراجعة',approved:'تمت الموافقة',rejected:'مرفوض',in_transit:'قيد إعادة المنتج',received:'تم استلام المنتج',refunded:'تم رد المبلغ'};
+function requestStatusOptions(type,current){
+ const values=type==='returns'?['requested','approved','rejected','in_transit','received','refunded']:['requested','approved','rejected'];
+ return values.map(value=>'<option value="'+value+'" '+(value===current?'selected':'')+'>'+escapeHTML(requestStatusLabels[value]||value)+'</option>').join('');
+}
+async function loadRequests(type){
+ const table=type==='returns'?'return_requests':'cancellation_requests';
+ const target=el(type==='returns'?'returnsTable':'cancellationsTable');
+ target.innerHTML='<div class="loading">جارٍ تحميل الطلبات...</div>';
+ try{
+  const {data,error}=await db.from(table).select('id,order_id,user_id,reason,status,admin_note,created_at,orders(order_number,shipping_name,shipping_phone,total_amount)').order('created_at',{ascending:false}).limit(300);
+  if(error)throw error;
+  if(type==='returns'){allReturns=data||[];}else{allCancellations=data||[];}
+  renderRequests(type);
+ }catch(error){target.innerHTML='<div class="empty">تعذر تحميل الطلبات: '+escapeHTML(error.message)+'</div>';}
+}
+function renderRequests(type){
+ const rows=type==='returns'?allReturns:allCancellations;
+ const target=el(type==='returns'?'returnsTable':'cancellationsTable');
+ if(!rows.length){target.innerHTML='<div class="empty">لا توجد طلبات '+(type==='returns'?'استرجاع':'إلغاء')+' حالياً.</div>';return;}
+ target.innerHTML='<table><thead><tr><th>رقم الطلب</th><th>العميل</th><th>الهاتف</th><th>السبب</th><th>الحالة</th><th>ملاحظة الإدارة</th><th>تاريخ الطلب</th><th>حفظ</th></tr></thead><tbody>'+
+ rows.map(row=>{
+  const order=Array.isArray(row.orders)?row.orders[0]:row.orders;
+  return '<tr><td>'+escapeHTML(order?.order_number??row.order_id)+'</td><td>'+escapeHTML(order?.shipping_name||'—')+'</td><td>'+escapeHTML(order?.shipping_phone||'—')+'</td><td>'+escapeHTML(row.reason||'—')+'</td><td><select data-request-status="'+row.id+'">'+requestStatusOptions(type,row.status)+'</select></td><td><input data-request-note="'+row.id+'" value="'+escapeHTML(row.admin_note||'')+'" placeholder="ملاحظة اختيارية"></td><td>'+date(row.created_at)+'</td><td><button class="btn accent small" data-save-request="'+row.id+'" data-request-type="'+type+'" type="button">حفظ</button></td></tr>';
+ }).join('')+'</tbody></table>';
+}
+async function saveRequest(type,id,button){
+ const host=el(type==='returns'?'returnsTable':'cancellationsTable');
+ const status=host.querySelector('[data-request-status="'+id+'"]')?.value;
+ const note=host.querySelector('[data-request-note="'+id+'"]')?.value.trim()||null;
+ if(!status)return;
+ setBusy(button,true,'جارٍ الحفظ...');
+ try{
+  const table=type==='returns'?'return_requests':'cancellation_requests';
+  const {error}=await db.from(table).update({status,admin_note:note,updated_at:new Date().toISOString()}).eq('id',id);
+  if(error)throw error;
+  notify('تم تحديث حالة الطلب');
+  await loadRequests(type);
+  await loadOverview();
+ }catch(error){notify('تعذر تحديث الطلب: '+error.message,true);}
+ finally{setBusy(button,false,'حفظ');}
+}
 async function boot(){
  el('loginForm').addEventListener('submit',login);
  el('logoutBtn').addEventListener('click',logout);
@@ -226,6 +279,10 @@ async function boot(){
  el('cancelProductBtn').addEventListener('click',closeProductForm);el('productForm').addEventListener('submit',saveProduct);
  el('productsTable').addEventListener('click',event=>{const edit=event.target.closest('[data-edit]'),del=event.target.closest('[data-delete]');if(edit){const item=allProducts.find(product=>product.id===edit.dataset.edit);if(item)openProductForm(item)}if(del)deleteProduct(del.dataset.delete)});
  el('ordersReload').addEventListener('click',loadOrders);
+ el('cancellationsReload').addEventListener('click',()=>loadRequests('cancellations'));
+ el('returnsReload').addEventListener('click',()=>loadRequests('returns'));
+ el('cancellationsTable').addEventListener('click',event=>{const button=event.target.closest('[data-save-request]');if(button)saveRequest(button.dataset.requestType,button.dataset.saveRequest,button)});
+ el('returnsTable').addEventListener('click',event=>{const button=event.target.closest('[data-save-request]');if(button)saveRequest(button.dataset.requestType,button.dataset.saveRequest,button)});
  try{await loadSupabase();const {data,error}=await db.auth.getSession();if(error)throw error;if(data?.session){const allowed=await verifyAdmin();if(allowed){showDashboard();await loadOverview();return}}showLogin()}
  catch(error){showLogin('تعذر الاتصال بخدمة الدخول: '+error.message)}
 }
