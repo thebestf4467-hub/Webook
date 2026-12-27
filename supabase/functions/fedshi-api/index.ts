@@ -186,7 +186,6 @@ Deno.serve(async (req) => {
       const adminClient = createClient(url, serviceKey, {
         auth: { persistSession: false, autoRefreshToken: false },
       });
-      const orderNumber = "MZ-" + String(fedshiOrderID);
       const totalAmount = request.Items.reduce((sum: number, item: any) =>
         sum + Number(item.ResellingPrice) * Number(item.Quantity), 0);
 
@@ -194,7 +193,6 @@ Deno.serve(async (req) => {
         .from("orders")
         .insert({
           user_id: user.id,
-          order_number: orderNumber,
           status: "confirmed",
           total_amount: totalAmount,
           currency: "د.ع",
