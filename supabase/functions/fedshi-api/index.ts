@@ -195,34 +195,49 @@ Deno.serve(async (req) => {
 
       // Use the current Supabase secret API key (SUPABASE_SECRET_KEYS.default)
       // for privileged server-side writes; never forward the customer's JWT here.
-      const adminClient = createClient(url, serviceKey, {
-        auth: { persistSession: false, autoRefreshToken: false },
-      });
+      // Use the Supabase secret key as an apikey only. New sb_secret_ keys
+      // must not be sent as Authorization: Bearer because they are not JWTs.
       const totalAmount = request.Items.reduce((sum: number, item: any) =>
         sum + Number(item.ResellingPrice) * Number(item.Quantity), 0);
 
-      const { data: savedOrder, error: saveError } = await adminClient
-        .from("orders")
-        .insert({
-          user_id: user.id,
-          status: "confirmed",
-          total_amount: totalAmount,
-          currency: "د.ع",
-          customer_name: String(customer.Name),
-          customer_phone: String(customer.Phone),
-          delivery_address: String(customer.Address),
-          shipping_name: String(customer.Name),
-          shipping_phone: String(customer.Phone),
-          shipping_address: String(customer.Address),
-          shipping_city: String(input.cityName || ""),
-          shipping_district: String(input.districtName || ""),
-          fedshi_order_id: String(fedshiOrderID),
-          fedshi_external_order_id: externalOrderID,
-          fedshi_status: "submitted",
-          fedshi_created_at: placed.CreatedAt || new Date().toISOString(),
-        })
-        .select("id,order_number,status,total_amount,created_at")
-        .single();
+      const adminHeaders = {
+        "apikey": serviceKey,
+        "Content-Type": "application/json",
+        "Prefer": "return=representation",
+      };
+      const orderResponse = await fetch(
+        `${url}/rest/v1/orders?select=id,order_number,status,total_amount,created_at`,
+        {
+          method: "POST",
+          headers: adminHeaders,
+          body: JSON.stringify({
+            user_id: user.id,
+            status: "confirmed",
+            total_amount: totalAmount,
+            currency: "د.ع",
+            customer_name: String(customer.Name),
+            customer_phone: String(customer.Phone),
+            delivery_address: String(customer.Address),
+            shipping_name: String(customer.Name),
+            shipping_phone: String(customer.Phone),
+            shipping_address: String(customer.Address),
+            shipping_city: String(input.cityName || ""),
+            shipping_district: String(input.districtName || ""),
+            fedshi_order_id: String(fedshiOrderID),
+            fedshi_external_order_id: externalOrderID,
+            fedshi_status: "submitted",
+            fedshi_created_at: placed.CreatedAt || new Date().toISOString(),
+          }),
+        },
+      );
+      const orderText = await orderResponse.text();
+      let orderData: any;
+      try { orderData = orderText ? JSON.parse(orderText) : null; }
+      catch { orderData = { raw: orderText }; }
+      const saveError = !orderResponse.ok
+        ? { message: JSON.stringify(orderData).slice(0, 900), code: orderResponse.status }
+        : null;
+      const savedOrder = Array.isArray(orderData) ? orderData[0] : orderData;
 
       if (saveError) {
         console.error("Fedshi accepted order but MYZOON save failed", {
@@ -248,7 +263,18 @@ Deno.serve(async (req) => {
         quantity: Number(item.Quantity),
         unit_price: Number(item.ResellingPrice),
       }));
-      const { error: itemsError } = await adminClient.from("order_items").insert(itemRows);
+      const itemsResponse = await fetch(`${url}/rest/v1/order_items`, {
+        method: "POST",
+        headers: adminHeaders,
+        body: JSON.stringify(itemRows),
+      });
+      const itemsText = await itemsResponse.text();
+      let itemsData: any;
+      try { itemsData = itemsText ? JSON.parse(itemsText) : null; }
+      catch { itemsData = { raw: itemsText }; }
+      const itemsError = !itemsResponse.ok
+        ? { message: JSON.stringify(itemsData).slice(0, 900), code: itemsResponse.status }
+        : null;
       if (itemsError) {
         console.error("Order saved but order items insert failed", { orderId: savedOrder.id, error: itemsError.message });
         return json({ error: "Order submitted and saved, but item details need repair.", order: savedOrder, fedshi: placed }, 500);
