@@ -179,8 +179,8 @@ Deno.serve(async (req) => {
           anon = undefined;
         }
       }
-      // Prefer the current Supabase secret API key. It is injected as a JSON
-      // dictionary and must be sent in the apikey header only (not Bearer).
+      // Supabase secret API keys (sb_secret_...) are API keys, not JWTs.
+      // They belong in apikey only. A legacy service_role JWT is used as Bearer.
       let secretKey: string | undefined;
       try {
         const secretKeys = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}");
@@ -188,11 +188,13 @@ Deno.serve(async (req) => {
       } catch {
         secretKey = undefined;
       }
-      const legacyServiceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-      // PostgREST needs the service_role JWT in Authorization to execute as
-      // service_role. Prefer the legacy JWT when available; sb_secret keys
-      // are API keys, not JWTs, and must not replace this Authorization role.
-      const serviceRoleKey = legacyServiceRoleKey || secretKey;
+      const configuredServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+      const legacyServiceRoleJwt = configuredServiceKey?.startsWith("eyJ")
+        ? configuredServiceKey
+        : undefined;
+      const serviceRoleKey = secretKey ||
+        (configuredServiceKey?.startsWith("sb_secret_") ? configuredServiceKey : undefined) ||
+        legacyServiceRoleJwt;
       const auth = req.headers.get("Authorization");
       if (!url || !anon || !serviceRoleKey || !auth) {
         return json({ error: "Order service is not fully configured: missing Supabase URL, server-side database key, anon key, or user authorization. No order was sent to Fedshi." }, 503);
@@ -225,8 +227,14 @@ Deno.serve(async (req) => {
         return json({ error: "Order product references are incomplete." }, 400);
       }
       const productIds = [...new Set(orderLines.map((line: any) => String(line.ProductID)))];
-      const pricingHeaders: Record<string, string> = { apikey: serviceRoleKey, "Content-Type": "application/json" };
-      if (legacyServiceRoleKey) pricingHeaders["Authorization"] = `Bearer ${legacyServiceRoleKey}`;
+      // Pricing tables already permit authenticated users to read their own
+      // public catalog pricing. Use the verified customer's JWT here; never
+      // send an sb_secret API key as a Bearer token.
+      const pricingHeaders: Record<string, string> = {
+        apikey: anon,
+        Authorization: auth,
+        "Content-Type": "application/json",
+      };
       const [pricingResponse, settingsResponse] = await Promise.all([
         fetch(`${url}/rest/v1/myzoon_imported_product_pricing?select=product_id,source_price,fixed_price,discount_percent&product_id=in.(${productIds.map(encodeURIComponent).join(",")})`, { headers: pricingHeaders }),
         fetch(`${url}/rest/v1/myzoon_pricing_settings?select=global_markup_percent,global_discount_percent&id=eq.true`, { headers: pricingHeaders }),
@@ -275,8 +283,8 @@ Deno.serve(async (req) => {
       };
       // Legacy service_role JWTs require Bearer. Modern sb_secret keys are
       // accepted through apikey only and must never be sent as Bearer tokens.
-      if (legacyServiceRoleKey) {
-        adminHeaders["Authorization"] = `Bearer ${legacyServiceRoleKey}`;
+      if (legacyServiceRoleJwt) {
+        adminHeaders["Authorization"] = `Bearer ${legacyServiceRoleJwt}`;
       }
       const orderResponse = await fetch(
         `${url}/rest/v1/orders?select=id,order_number,status,total_amount,created_at`,
