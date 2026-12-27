@@ -573,7 +573,8 @@ body{padding-bottom:0}
  const floatingCount=document.getElementById('floatingCartCount');
  const money=n=>new Intl.NumberFormat('ar-IQ').format(n)+' د.ع';
  window.MYZOON_PRICING={markup:0,overrides:{}};
- window.MYZOON_FINAL_PRICE=(id,source)=>{const row=window.MYZOON_PRICING.overrides[String(id)];if(row&&row.fixed_price!==null&&row.fixed_price!==undefined)return Number(row.fixed_price);return Number(source||0)*(1+Number(window.MYZOON_PRICING.markup||0)/100);};
+ window.MYZOON_ROUND_PRICE=value=>Math.ceil(Math.max(0,Number(value)||0)/500)*500;
+ window.MYZOON_FINAL_PRICE=(id,source)=>{const row=window.MYZOON_PRICING.overrides[String(id)];const raw=row&&row.fixed_price!==null&&row.fixed_price!==undefined?Number(row.fixed_price):Number(source||0)*(1+Number(window.MYZOON_PRICING.markup||0)/100);return window.MYZOON_ROUND_PRICE(raw);};
 
  const total=()=>Object.entries(cart).reduce((sum,[id,q])=>sum+(products[id]?.price||0)*q,0);
  const count=()=>Object.values(cart).reduce((a,b)=>a+b,0);
