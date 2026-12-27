@@ -830,8 +830,8 @@ if(window.supabase?.createClient){
  try{
   if(sessionStorage.getItem('myzoon_visit_recorded')!=='1'){
    sessionStorage.setItem('myzoon_visit_recorded','1');
-   let visitorKey=sessionStorage.getItem('myzoon_visitor_key');
-   if(!visitorKey){visitorKey=crypto.randomUUID();sessionStorage.setItem('myzoon_visitor_key',visitorKey);}
+   let visitorKey=localStorage.getItem('myzoon_visitor_key');
+   if(!visitorKey){visitorKey=crypto.randomUUID();localStorage.setItem('myzoon_visitor_key',visitorKey);}
    mexoSupabase.from('myzoon_site_visits').insert({page_path:location.pathname,visitor_key:visitorKey,event_type:'visit'})
     .then(async({error})=>{
      if(error){console.warn('MYZOON visit counter unavailable:',error.message);return;}
