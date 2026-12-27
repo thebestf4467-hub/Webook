@@ -1,5 +1,66 @@
 -- MYZOON production order/admin fixes
 -- Safe additive changes only; preserves all existing customer and order rows.
+
+-- Align visit tracking with the fields already sent by the storefront.
+alter table public.myzoon_site_visits
+  add column if not exists event_type text,
+  add column if not exists user_id uuid references auth.users(id) on delete set null;
+update public.myzoon_site_visits set event_type = 'visit' where event_type is null;
+alter table public.myzoon_site_visits
+  alter column event_type set default 'visit',
+  alter column event_type set not null;
+do $
+begin
+  if not exists (
+    select 1 from pg_constraint
+    where conrelid = 'public.myzoon_site_visits'::regclass
+      and conname = 'myzoon_site_visits_event_type_check'
+  ) then
+    alter table public.myzoon_site_visits
+      add constraint myzoon_site_visits_event_type_check
+      check (event_type in ('visit', 'login'));
+  end if;
+end
+$;
+create index if not exists myzoon_site_visits_event_time_idx
+  on public.myzoon_site_visits(event_type, visited_at desc);
+alter table public.myzoon_site_visits enable row level security;
+drop policy if exists "Public can record visits" on public.myzoon_site_visits;
+create policy "Public can record visits" on public.myzoon_site_visits
+  for insert to anon, authenticated
+  with check (
+    (event_type = 'visit' and user_id is null and visitor_key is not null)
+    or (event_type = 'login' and user_id = (select auth.uid()) and visitor_key is not null)
+  );
+
+-- Keep the admin dashboard response aligned with the fields it displays.
+create or replace function public.myzoon_admin_overview()
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $
+declare result jsonb;
+begin
+  if not public.myzoon_is_admin() then raise exception 'not_authorized'; end if;
+  select jsonb_build_object(
+    'users', (select count(*) from auth.users),
+    'products', (select count(*) from public.myzoon_products),
+    'active_products', (select count(*) from public.myzoon_products where active),
+    'orders', (select count(*) from public.orders),
+    'visits', (select count(*) from public.myzoon_site_visits where event_type = 'visit'),
+    'visits_today', (select count(*) from public.myzoon_site_visits where event_type = 'visit' and visited_at >= date_trunc('day', now())),
+    'unique_visitors', (select count(distinct visitor_key) from public.myzoon_site_visits where event_type = 'visit' and visitor_key is not null),
+    'logins', (select count(*) from public.myzoon_site_visits where event_type = 'login'),
+    'logins_today', (select count(*) from public.myzoon_site_visits where event_type = 'login' and visited_at >= date_trunc('day', now())),
+    'sales', (select coalesce(sum(total_amount),0) from public.orders where status not in ('cancelled','refunded'))
+  ) into result;
+  return result;
+end;
+$;
+revoke all on function public.myzoon_admin_overview() from public;
+grant execute on function public.myzoon_admin_overview() to authenticated;
 alter table public.cancellation_requests
   add column if not exists admin_note text,
   add column if not exists updated_at timestamptz not null default now();
@@ -28,6 +89,19 @@ begin
   end if;
   if to_regprocedure('public.rls_auto_enable()') is not null then
     execute 'revoke all on function public.rls_auto_enable() from public, anon, authenticated';
+  end if;
+end
+$;
+
+-- The admin-push Edge Function reads request rows with the service_role client.
+-- Grant read-only access; request writes still go through authenticated RLS policies.
+do $
+begin
+  if to_regclass('public.cancellation_requests') is not null then
+    execute 'grant select on public.cancellation_requests to service_role';
+  end if;
+  if to_regclass('public.return_requests') is not null then
+    execute 'grant select on public.return_requests to service_role';
   end if;
 end
 $;
@@ -93,7 +167,7 @@ create policy "Customers and admins read cancellation requests" on public.cancel
 
 drop policy if exists "Admins read return requests" on public.return_requests;
 drop policy if exists "Customers read own return requests" on public.return_requests;
-drop policy if exists "Customers and admins read return requests" on public.return_requests on public.return_requests
+drop policy if exists "Customers and admins read return requests" on public.return_requests
   for select to authenticated
   using (public.myzoon_is_admin() or (select auth.uid()) = user_id);
 

@@ -1,2 +1,4 @@
 [functions.fedshi-api]
 verify_jwt = false
+[functions.fedshi-webhook]
+verify_jwt = false

@@ -53,13 +53,20 @@ create table if not exists public.myzoon_site_visits (
   id bigint generated always as identity primary key,
   visited_at timestamptz not null default now(),
   page_path text not null default '/',
-  visitor_key text
+  visitor_key text,
+  event_type text not null default 'visit' check (event_type in ('visit','login')),
+  user_id uuid references auth.users(id) on delete set null
 );
 create index if not exists myzoon_site_visits_visited_at_idx on public.myzoon_site_visits(visited_at desc);
+create index if not exists myzoon_site_visits_event_time_idx on public.myzoon_site_visits(event_type, visited_at desc);
 alter table public.myzoon_site_visits enable row level security;
 drop policy if exists "Public can record visits" on public.myzoon_site_visits;
 create policy "Public can record visits" on public.myzoon_site_visits
-  for insert to anon, authenticated with check (true);
+  for insert to anon, authenticated
+  with check (
+    (event_type = 'visit' and user_id is null and visitor_key is not null)
+    or (event_type = 'login' and user_id = (select auth.uid()) and visitor_key is not null)
+  );
 drop policy if exists "Admins read visits" on public.myzoon_site_visits;
 create policy "Admins read visits" on public.myzoon_site_visits
   for select to authenticated using (public.myzoon_is_admin());
@@ -79,8 +86,11 @@ begin
     'products', (select count(*) from public.myzoon_products),
     'active_products', (select count(*) from public.myzoon_products where active),
     'orders', (select count(*) from public.orders),
-    'visits', (select count(*) from public.myzoon_site_visits),
-    'visits_today', (select count(*) from public.myzoon_site_visits where visited_at >= date_trunc('day', now())),
+    'visits', (select count(*) from public.myzoon_site_visits where event_type = 'visit'),
+    'visits_today', (select count(*) from public.myzoon_site_visits where event_type = 'visit' and visited_at >= date_trunc('day', now())),
+    'unique_visitors', (select count(distinct visitor_key) from public.myzoon_site_visits where event_type = 'visit' and visitor_key is not null),
+    'logins', (select count(*) from public.myzoon_site_visits where event_type = 'login'),
+    'logins_today', (select count(*) from public.myzoon_site_visits where event_type = 'login' and visited_at >= date_trunc('day', now())),
     'sales', (select coalesce(sum(total_amount),0) from public.orders where status not in ('cancelled','refunded'))
   ) into result;
   return result;
