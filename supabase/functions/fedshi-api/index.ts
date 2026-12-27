@@ -186,6 +186,9 @@ Deno.serve(async (req) => {
       const fedshiOrderID = placed?.OrderID;
       if (!fedshiOrderID) return json({ error: "Fedshi did not return an order ID", fedshi: placed }, 502);
 
+      const totalAmount = request.Items.reduce((sum: number, item: any) =>
+        sum + Number(item.ResellingPrice) * Number(item.Quantity), 0);
+
       // Use the server-only service_role JWT for privileged PostgREST writes.
       const adminHeaders = {
         "apikey": serviceRoleKey,
