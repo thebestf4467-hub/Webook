@@ -224,7 +224,7 @@ async function deleteProduct(id){
 
 let importedPricingRows=[],pricingOverrides=new Map(),globalMarkup=0;
 function importedSourcePrice(p){const v=p?.Variants?.[0]?.Price||{};return Number(v.MinResellingPrice||v.SellingPrice||0);}
-function computedAdminPrice(p){const row=pricingOverrides.get(String(p.ID));const raw=row&&row.fixed_price!==null&&row.fixed_price!==undefined?Number(row.fixed_price):importedSourcePrice(p)*(1+globalMarkup/100);return Math.ceil(Math.max(0,raw)/500)*500;}
+function computedAdminPrice(p){const row=pricingOverrides.get(String(p.ID));const raw=row&&row.fixed_price!==null&&row.fixed_price!==undefined?Number(row.fixed_price):importedSourcePrice(p)*(1+globalMarkup/100);return Math.ceil(Math.max(0,raw)/250)*250;}
 async function loadImportedPricing(){
  const status=el('pricingStatus'),host=el('importedPricingTable');status.textContent='جارٍ تحميل الأسعار والمنتجات...';host.innerHTML='<div class="loading">جارٍ التحميل...</div>';
  try{
