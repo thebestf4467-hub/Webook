@@ -1,4 +1,11 @@
 [functions.fedshi-api]
 verify_jwt = false
+
 [functions.fedshi-webhook]
+verify_jwt = false
+
+[functions.admin-push]
+verify_jwt = false
+
+[functions.telegram-cancellation-notify]
 verify_jwt = false
