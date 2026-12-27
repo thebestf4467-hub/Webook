@@ -586,11 +586,15 @@ body{padding-bottom:0}
  window.MYZOON_FINAL_PRICE=(id,source)=>window.MYZOON_PRICE_INFO(id,source).final;
 
  const total=()=>Object.entries(cart).reduce((sum,[id,q])=>sum+(products[id]?.price||0)*q,0);
- const DELIVERY_FEE=5000;
+ const deliveryFeeForCity=(name)=>{
+  const normalized=String(name||'').replace(/\\s+/g,'').toLowerCase();
+  return normalized==='بغداد'||normalized==='baghdad'?3000:5000;
+ };
  function renderCheckoutBreakdown(){
   const host=document.getElementById('checkoutProductLines');if(!host)return;host.innerHTML='';
   Object.entries(cart).forEach(([id,q])=>{const p=products[id];if(!p||q<1)return;const line=document.createElement('div');line.className='checkout-product-line';const name=document.createElement('span');name.textContent=p.name+' × '+q;const price=document.createElement('strong');price.textContent=money(p.price*q);line.append(name,price);host.append(line);});
-  const fee=citySelect?.value?DELIVERY_FEE:0;
+  const selectedCity=fedshiCities.find(x=>String(x.ID)===String(citySelect?.value||''));
+  const fee=selectedCity?deliveryFeeForCity(selectedCity.Name):0;
   document.getElementById('checkoutProductsTotal').textContent=money(total());
   document.getElementById('checkoutDeliveryFee').textContent=fee?money(fee):'اختر المحافظة أولاً';
   checkoutTotal.textContent=money(total()+fee);
