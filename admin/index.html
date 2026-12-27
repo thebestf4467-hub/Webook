@@ -353,6 +353,7 @@ async function boot(){
  try{await loadSupabase();const {data,error}=await db.auth.getSession();if(error)throw error;if(data?.session){const allowed=await verifyAdmin();if(allowed){showDashboard();await loadOverview();return}}showLogin()}
  catch(error){showLogin('تعذر الاتصال بخدمة الدخول: '+error.message)}
 }
-el('pushEnableBtn').addEventListener('click',enableAdminPush);\nif(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
+el('pushEnableBtn').addEventListener('click',enableAdminPush);
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
 </script>
 </body></html>
