@@ -21,6 +21,19 @@ function json(data: unknown, status = 200) {
   });
 }
 
+function getJwtRole(token: string): string | null {
+  const parts = token.split(".");
+  if (parts.length !== 3) return null;
+  try {
+    const payload = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+    const padded = payload.padEnd(Math.ceil(payload.length / 4) * 4, "=");
+    const claims = JSON.parse(atob(padded));
+    return typeof claims.role === "string" ? claims.role : null;
+  } catch {
+    return null;
+  }
+}
+
 function toHex(bytes: ArrayBuffer) {
   return Array.from(new Uint8Array(bytes), (b) => b.toString(16).padStart(2, "0")).join("");
 }
@@ -174,10 +187,25 @@ Deno.serve(async (req) => {
         !Number.isFinite(Number(item.ResellingPrice)) || Number(item.ResellingPrice) <= 0
       )) return json({ error: "Invalid order items" }, 400);
 
+      // Verify the server key before sending anything to Fedshi. This prevents
+      // accepting a supplier order when MYZOON cannot write its local record.
+      const serviceRole = getJwtRole(serviceKey);
+      if (serviceRole !== "service_role") {
+        console.error("Invalid Supabase service key role; order was NOT sent to Fedshi", {
+          detectedRole: serviceRole,
+          isJwt: serviceKey.split(".").length === 3,
+        });
+        return json({
+          error: "MYZOON server database key is not a valid service_role key. The order was not sent to Fedshi.",
+          code: "INVALID_SERVICE_ROLE_KEY",
+          orderSubmitted: false,
+        }, 503);
+      }
+
       const externalOrderID = String(request.ExternalOrderID || crypto.randomUUID()).slice(0, 100);
       request.ExternalOrderID = externalOrderID;
 
-      // Submit to Fedshi first. Never report success or store a confirmed order before Fedshi accepts it.
+      // Submit to Fedshi only after confirming the server database key is elevated.
       const result = await fedshi(queries.placeOrder, { Request: request });
       const placed = result?.PublicPlaceOrder ?? result;
       const fedshiOrderID = placed?.OrderID;
