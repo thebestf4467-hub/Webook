@@ -380,6 +380,7 @@ body{padding-bottom:0}
 @media(max-width:760px){.floating-cart-total{bottom:calc(82px + env(safe-area-inset-bottom))}}
 @media(min-width:761px){.floating-cart-total{left:auto;right:calc((100% - min(1120px,100% - 40px))/2);width:300px}}
 .category-product-section{padding-top:30px}.category-product-section .products-grid{margin-top:14px}.category-product-section .section-head{margin-bottom:12px}.category-product-section .textlink{cursor:pointer}
+.product-details-modal{position:fixed;inset:0;z-index:10050;display:flex;align-items:flex-end;justify-content:center}.product-details-modal[hidden]{display:none!important}.product-details-backdrop{position:absolute;inset:0;background:rgba(12,12,12,.58);backdrop-filter:blur(5px)}.product-details-panel{position:relative;width:min(100%,760px);max-height:92dvh;overflow:auto;background:#fff;border-radius:26px 26px 0 0;padding:24px 20px calc(28px + env(safe-area-inset-bottom));color:#171819;box-shadow:0 -12px 50px #0002}.product-details-close{position:sticky;top:0;float:left;z-index:2;border:0;width:40px;height:40px;border-radius:50%;background:#f1efeb;font-size:25px;color:#333}.product-details-gallery{display:grid;gap:10px;margin:8px 0 18px}.product-details-main-image{width:100%;height:min(48vh,390px);object-fit:contain;background:#f5f3ef;border-radius:18px}.product-details-thumbs{display:flex;gap:9px;overflow:auto}.product-details-thumb{width:68px;height:68px;flex:0 0 68px;border:1px solid #e5e1dc;border-radius:11px;padding:3px;background:#fff;overflow:hidden}.product-details-thumb img{width:100%;height:100%;object-fit:cover;border-radius:8px}.product-details-title{font-size:20px;line-height:1.7;margin:12px 0}.product-details-description{font-size:14px;line-height:2;color:#686868;white-space:pre-wrap}.product-details-price{font-size:20px;font-weight:800;color:#df704f;margin:14px 0}.product-details-attrs{display:grid;gap:8px;margin:16px 0}.product-details-attr{display:flex;justify-content:space-between;gap:12px;padding:10px 12px;background:#f7f6f3;border-radius:10px;font-size:13px}.product-details-buy{width:100%;border:0;border-radius:13px;background:#171819;color:#fff;padding:15px;font:700 14px Alexandria,sans-serif}.product-details-buy:disabled{opacity:.45}.fedshi-product-image{cursor:zoom-in}.fedshi-product-name{cursor:pointer}.fedshi-details{border:1px solid #e4dfd9;background:#fff;color:#242424;border-radius:10px;padding:9px 8px;font:600 10px Alexandria,sans-serif;cursor:pointer}.fedshi-product{gap:0}
 </style>
 </head>
 <body>
@@ -445,6 +446,13 @@ body{padding-bottom:0}
 <div class="section-head"><div><h2>تسوّق حسب الفئة</h2><p>اختر القسم الذي تبحث عنه</p></div><button class="textlink all-cats" id="openCategories">كل الفئات <span>←</span></button></div>
 <div class="category-strip" id="categoryStrip" aria-label="التصنيفات"></div></section>
 <div id="catalogLoading" class="products-status" role="status" hidden></div>
+<div id="productDetailsModal" class="product-details-modal" hidden aria-hidden="true">
+ <div class="product-details-backdrop" data-product-close></div>
+ <section class="product-details-panel" role="dialog" aria-modal="true" aria-labelledby="productDetailsTitle">
+  <button class="product-details-close" type="button" data-product-close aria-label="إغلاق">×</button>
+  <div id="productDetailsContent"></div>
+ </section>
+</div>
 <div class="category-modal" id="categoryModal" aria-hidden="true">
 <div class="modal-backdrop" id="closeCategories"></div>
 <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
@@ -811,10 +819,37 @@ if(window.supabase?.createClient){
   const name=document.createElement('h3');name.className='fedshi-product-name';name.textContent=p.Name||'منتج';
   const meta=document.createElement('div');meta.className='fedshi-product-meta';meta.textContent=p.Availability==='available'?'متوفر':'غير متوفر حالياً';
   const priceEl=document.createElement('div');priceEl.className='fedshi-product-price';priceEl.textContent=sale?money(sale):'السعر غير محدد';
+  const details=document.createElement('button');details.className='fedshi-details';details.type='button';details.textContent='عرض التفاصيل والصور';details.addEventListener('click',()=>openProductDetails(p));
+  img.addEventListener('click',()=>openProductDetails(p));name.addEventListener('click',()=>openProductDetails(p));
   const add=document.createElement('button');add.className='fedshi-add';add.type='button';add.textContent='أضف إلى السلة';add.disabled=p.Availability!=='available'||!sale||!variant||!variant.ID;
   add.addEventListener('click',()=>{window.MYZOON_SET_PRODUCTS&&window.MYZOON_SET_PRODUCTS([p]);window.MYZOON_CART_ADD&&window.MYZOON_CART_ADD(p.ID);add.textContent='أُضيف إلى السلة';setTimeout(()=>add.textContent='أضف إلى السلة',1000);});
-  body.append(name,meta,priceEl,add);el.append(img,body);return el;
+  body.append(name,meta,priceEl,details,add);el.append(img,body);return el;
  }
+ const detailsModal=document.getElementById('productDetailsModal'),detailsContent=document.getElementById('productDetailsContent');
+ function openProductDetails(p){
+  const variant=p.Variants&&p.Variants[0],price=variant&&variant.Price||{};
+  const amount=Number(price.MinResellingPrice||price.SellingPrice||0);
+  const images=(Array.isArray(p.Images)?p.Images:[]).map(imageUrl).filter(Boolean);
+  detailsContent.replaceChildren();
+  const gallery=document.createElement('div');gallery.className='product-details-gallery';
+  const main=document.createElement('img');main.className='product-details-main-image';main.alt=p.Name||'صورة المنتج';main.src=images[0]||'';main.hidden=!images.length;
+  if(!images.length){const empty=document.createElement('div');empty.className='product-details-main-image';empty.textContent='لا تتوفر صور إضافية لهذا المنتج';empty.style.display='grid';empty.style.placeItems='center';empty.style.color='#888';gallery.append(empty);}
+  else gallery.append(main);
+  if(images.length>1){const thumbs=document.createElement('div');thumbs.className='product-details-thumbs';images.forEach((src,index)=>{const b=document.createElement('button');b.type='button';b.className='product-details-thumb';const im=document.createElement('img');im.src=src;im.alt='صورة '+(index+1);b.append(im);b.addEventListener('click',()=>{main.src=src;});thumbs.append(b);});gallery.append(thumbs);}
+  const title=document.createElement('h2');title.id='productDetailsTitle';title.className='product-details-title';title.textContent=p.Name||'تفاصيل المنتج';
+  const description=document.createElement('p');description.className='product-details-description';description.textContent=p.Description||'لا يتوفر وصف لهذا المنتج حالياً.';
+  const priceEl=document.createElement('div');priceEl.className='product-details-price';priceEl.textContent=amount?money(amount):'السعر غير محدد';
+  const meta=document.createElement('div');meta.className='fedshi-product-meta';meta.textContent=p.Availability==='available'?'متوفر':'غير متوفر حالياً';
+  const attrs=document.createElement('div');attrs.className='product-details-attrs';
+  (variant?.Attributes||[]).forEach(a=>{const row=document.createElement('div');row.className='product-details-attr';const k=document.createElement('span');k.textContent=a.Name||'الخاصية';const v=document.createElement('strong');v.textContent=a.Value||'—';row.append(k,v);attrs.append(row);});
+  const buy=document.createElement('button');buy.type='button';buy.className='product-details-buy';buy.textContent='أضف إلى السلة';buy.disabled=p.Availability!=='available'||!amount||!variant?.ID;
+  buy.addEventListener('click',()=>{window.MYZOON_SET_PRODUCTS&&window.MYZOON_SET_PRODUCTS([p]);window.MYZOON_CART_ADD&&window.MYZOON_CART_ADD(p.ID);buy.textContent='أُضيف إلى السلة';});
+  detailsContent.append(gallery,title,meta,priceEl,description,attrs,buy);
+  detailsModal.hidden=false;detailsModal.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
+ }
+ function closeProductDetails(){detailsModal.hidden=true;detailsModal.setAttribute('aria-hidden','true');document.body.style.overflow='';}
+ detailsModal.querySelectorAll('[data-product-close]').forEach(el=>el.addEventListener('click',closeProductDetails));
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!detailsModal.hidden)closeProductDetails();});
  function categoryName(id){return categories.find(c=>String(c.ID)===String(id))?.Name||'منتجات متنوعة';}
  function categoryIcon(name){
   const n=String(name||'').toLocaleLowerCase();
