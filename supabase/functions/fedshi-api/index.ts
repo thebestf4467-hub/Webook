@@ -148,10 +148,20 @@ Deno.serve(async (req) => {
     if (action === "placeOrder") {
       const url = Deno.env.get("SUPABASE_URL");
       const anon = Deno.env.get("SUPABASE_ANON_KEY");
-      const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+      // Prefer the current Supabase secret API key. It is injected as a JSON
+      // dictionary and must be sent in the apikey header only (not Bearer).
+      let secretKey: string | undefined;
+      try {
+        const secretKeys = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}");
+        secretKey = secretKeys?.default;
+      } catch {
+        secretKey = undefined;
+      }
+      const legacyServiceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+      const serviceRoleKey = secretKey || legacyServiceRoleKey;
       const auth = req.headers.get("Authorization");
       if (!url || !anon || !serviceRoleKey || !auth) {
-        return json({ error: "Order service is not fully configured: missing Supabase URL, service role key, anon key, or user authorization." }, 503);
+        return json({ error: "Order service is not fully configured: missing Supabase URL, server secret key, anon key, or user authorization." }, 503);
       }
 
       const authClient = createClient(url, anon, {
@@ -190,12 +200,16 @@ Deno.serve(async (req) => {
         sum + Number(item.ResellingPrice) * Number(item.Quantity), 0);
 
       // Use the server-only service_role JWT for privileged PostgREST writes.
-      const adminHeaders = {
+      const adminHeaders: Record<string, string> = {
         "apikey": serviceRoleKey,
-        "Authorization": `Bearer ${serviceRoleKey}`,
         "Content-Type": "application/json",
         "Prefer": "return=representation",
       };
+      // Legacy service_role JWTs require Bearer; new sb_secret keys must not
+      // be sent as Bearer because they are not JWTs.
+      if (!secretKey) {
+        adminHeaders["Authorization"] = `Bearer ${serviceRoleKey}`;
+      }
       const orderResponse = await fetch(
         `${url}/rest/v1/orders?select=id,order_number,status,total_amount,created_at`,
         {
