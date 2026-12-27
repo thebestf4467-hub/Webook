@@ -21,8 +21,16 @@ grant select, update on public.cancellation_requests to authenticated;
 grant select, update on public.return_requests to authenticated;
 grant update on public.orders to authenticated;
 revoke all on function public.mexo_sync_profile() from public, anon, authenticated;
-revoke all on function public.handle_new_user() from public, anon, authenticated;
-revoke all on function public.rls_auto_enable() from public, anon, authenticated;
+do $
+begin
+  if to_regprocedure('public.handle_new_user()') is not null then
+    execute 'revoke all on function public.handle_new_user() from public, anon, authenticated';
+  end if;
+  if to_regprocedure('public.rls_auto_enable()') is not null then
+    execute 'revoke all on function public.rls_auto_enable() from public, anon, authenticated';
+  end if;
+end
+$;
 
 -- Restrict customer-submitted requests to pending requests on eligible orders.
 drop policy if exists "Customers request cancellation for own pending orders" on public.cancellation_requests;
