@@ -836,8 +836,15 @@ if(window.supabase?.createClient){
  if(!grid||!status||!more||!mexoSupabase)return;
  const PAGE_SIZE=100,DISPLAY_PAGE_SIZE=20;
  let categories=[],allProducts=[],visibleProducts=[],selectedCategoryId=null,displayPage=1,query='',busy=false,timer=null,catalogReady=false,totalExpected=0;
+ function sortStoreCategories(list){
+  const care=/عناي|تجميل|شخصي|بشر|شعر|جمال/;
+  return [...list].sort((a,b)=>{
+   const ac=care.test(String(a?.Name||'')),bc=care.test(String(b?.Name||''));
+   return Number(ac)-Number(bc);
+  });
+ }
   const CATEGORY_CACHE_KEY='myzoon_categories_v1';
-  try{const cached=JSON.parse(localStorage.getItem(CATEGORY_CACHE_KEY)||'[]');if(Array.isArray(cached)&&cached.length){categories=cached.filter(c=>c&&c.ID!==undefined&&c.Name);renderCategoryNavigation();if(loading)loading.hidden=true;}}catch(_){}
+  try{const cached=JSON.parse(localStorage.getItem(CATEGORY_CACHE_KEY)||'[]');if(Array.isArray(cached)&&cached.length){categories=sortStoreCategories(cached.filter(c=>c&&c.ID!==undefined&&c.Name));renderCategoryNavigation();if(loading)loading.hidden=true;}}catch(_){}
  const money=n=>new Intl.NumberFormat('ar-IQ').format(Number(n)||0)+' د.ع';
  const imageUrl=value=>{if(!value)return '';const marker='https://prod-media.fedshi.com/';const i=value.indexOf(marker);return i>=0?value.slice(i):value;};
  const safeText=value=>String(value??'').replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
@@ -990,7 +997,7 @@ if(window.supabase?.createClient){
    if(categoryResult.error)throw categoryResult.error;
    const categoryPayload=categoryResult.data?.PublicCategories??categoryResult.data;
    if(!Array.isArray(categoryPayload))throw new Error('تعذر تحديث التصنيفات.');
-   categories=categoryPayload.filter(c=>c&&c.ID!==undefined&&c.ID!==null&&c.Name);
+   categories=sortStoreCategories(categoryPayload.filter(c=>c&&c.ID!==undefined&&c.ID!==null&&c.Name));
    try{localStorage.setItem(CATEGORY_CACHE_KEY,JSON.stringify(categories));}catch(_){}
    renderCategoryNavigation();
    updateCatalogProgress(8,'جارٍ تحميل المنتجات','تم تجهيز التصنيفات، نحمّل المنتجات الآن...');
