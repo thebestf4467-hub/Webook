@@ -21,18 +21,6 @@ function json(data: unknown, status = 200) {
   });
 }
 
-function getJwtRole(token: string): string | null {
-  const parts = token.split(".");
-  if (parts.length !== 3) return null;
-  try {
-    const payload = parts[1].replace(/-/g, "+").replace(/_/g, "/");
-    const padded = payload.padEnd(Math.ceil(payload.length / 4) * 4, "=");
-    const claims = JSON.parse(atob(padded));
-    return typeof claims.role === "string" ? claims.role : null;
-  } catch {
-    return null;
-  }
-}
 
 function toHex(bytes: ArrayBuffer) {
   return Array.from(new Uint8Array(bytes), (b) => b.toString(16).padStart(2, "0")).join("");
@@ -160,10 +148,17 @@ Deno.serve(async (req) => {
     if (action === "placeOrder") {
       const url = Deno.env.get("SUPABASE_URL");
       const anon = Deno.env.get("SUPABASE_ANON_KEY");
-      const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+      const secretKeysRaw = Deno.env.get("SUPABASE_SECRET_KEYS");
+      let serviceKey: string | undefined;
+      try {
+        const secretKeys = secretKeysRaw ? JSON.parse(secretKeysRaw) : {};
+        serviceKey = typeof secretKeys?.default === "string" ? secretKeys.default : undefined;
+      } catch {
+        serviceKey = undefined;
+      }
       const auth = req.headers.get("Authorization");
       if (!url || !anon || !serviceKey || !auth) {
-        return json({ error: "Order service is not fully configured" }, 503);
+        return json({ error: "Order service is not fully configured: missing Supabase URL, anon key, secret key, or user authorization." }, 503);
       }
 
       const authClient = createClient(url, anon, {
@@ -187,21 +182,8 @@ Deno.serve(async (req) => {
         !Number.isFinite(Number(item.ResellingPrice)) || Number(item.ResellingPrice) <= 0
       )) return json({ error: "Invalid order items" }, 400);
 
-      // Verify the server key before sending anything to Fedshi. This prevents
-      // accepting a supplier order when MYZOON cannot write its local record.
-      const serviceRole = getJwtRole(serviceKey);
-      if (serviceRole !== "service_role") {
-        console.error("Invalid Supabase service key role; order was NOT sent to Fedshi", {
-          detectedRole: serviceRole,
-          isJwt: serviceKey.split(".").length === 3,
-        });
-        return json({
-          error: "MYZOON server database key is not a valid service_role key. The order was not sent to Fedshi.",
-          code: "INVALID_SERVICE_ROLE_KEY",
-          orderSubmitted: false,
-        }, 503);
-      }
-
+      // Supabase's current secret key is an sb_secret_... API key, not a JWT.
+      // Validate that the injected default secret key exists before contacting Fedshi.
       const externalOrderID = String(request.ExternalOrderID || crypto.randomUUID()).slice(0, 100);
       request.ExternalOrderID = externalOrderID;
 
@@ -211,15 +193,9 @@ Deno.serve(async (req) => {
       const fedshiOrderID = placed?.OrderID;
       if (!fedshiOrderID) return json({ error: "Fedshi did not return an order ID", fedshi: placed }, 502);
 
-      // Force the server-side service key on every PostgREST request.
-      // Do not allow the customer's JWT to become the database role for admin writes.
+      // Use the current Supabase secret API key (SUPABASE_SECRET_KEYS.default)
+      // for privileged server-side writes; never forward the customer's JWT here.
       const adminClient = createClient(url, serviceKey, {
-        global: {
-          headers: {
-            apikey: serviceKey,
-            Authorization: `Bearer ${serviceKey}`,
-          },
-        },
         auth: { persistSession: false, autoRefreshToken: false },
       });
       const totalAmount = request.Items.reduce((sum: number, item: any) =>
