@@ -201,3 +201,88 @@ $$;
 
 revoke all on function public.myzoon_admin_update_request(text,uuid,text,text) from public, anon;
 grant execute on function public.myzoon_admin_update_request(text,uuid,text,text) to authenticated;
+
+
+-- Updated atomic request processor: approving an already-cancelled order is idempotent.
+create or replace function public.myzoon_admin_update_request(
+  p_type text,
+  p_id uuid,
+  p_status text,
+  p_note text default null
+)
+returns void
+language plpgsql
+security invoker
+set search_path = public, pg_temp
+as $$
+declare
+  v_order_id uuid;
+  v_order_status text;
+begin
+  if not public.myzoon_is_admin() then
+    raise exception 'Not authorized to process customer requests';
+  end if;
+
+  if p_type = 'cancellations' then
+    if p_status not in ('requested','approved','rejected') then
+      raise exception 'Invalid cancellation request status';
+    end if;
+
+    update public.cancellation_requests
+       set status = p_status,
+           admin_note = nullif(trim(p_note), ''),
+           updated_at = now()
+     where id = p_id
+     returning order_id into v_order_id;
+
+    if not found then
+      raise exception 'Cancellation request not found';
+    end if;
+
+    if p_status = 'approved' then
+      select status into v_order_status
+        from public.orders
+       where id = v_order_id
+       for update;
+
+      if not found then
+        raise exception 'Linked order not found';
+      end if;
+
+      -- If Fedshi has already canceled the order, approving the request is
+      -- still valid and must not fail or change the final order state.
+      if v_order_status <> 'cancelled' then
+        update public.orders
+           set status = 'cancelled',
+               updated_at = now()
+         where id = v_order_id
+           and status in ('new','preparing');
+
+        if not found then
+          raise exception 'The order has already progressed and cannot be canceled automatically. Reject the request or review the shipment manually.';
+        end if;
+      end if;
+    end if;
+
+  elsif p_type = 'returns' then
+    if p_status not in ('requested','approved','rejected','in_transit','received','refunded') then
+      raise exception 'Invalid return request status';
+    end if;
+
+    update public.return_requests
+       set status = p_status,
+           admin_note = nullif(trim(p_note), ''),
+           updated_at = now()
+     where id = p_id;
+
+    if not found then
+      raise exception 'Return request not found';
+    end if;
+  else
+    raise exception 'Invalid request type';
+  end if;
+end;
+$$;
+
+revoke all on function public.myzoon_admin_update_request(text,uuid,text,text) from public, anon;
+grant execute on function public.myzoon_admin_update_request(text,uuid,text,text) to authenticated;
