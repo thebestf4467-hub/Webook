@@ -243,7 +243,7 @@ Deno.serve(async (req) => {
           ? Number(row.fixed_price)
           : Number(row.source_price) * (1 + markup / 100);
         if (!Number.isFinite(finalPrice) || finalPrice <= 0) return json({ error: "A product has an invalid selling price." }, 409);
-        request.Items[i].ResellingPrice = Math.ceil(Math.max(0, finalPrice) / 500) * 500;
+        request.Items[i].ResellingPrice = Math.ceil(Math.max(0, finalPrice) / 250) * 250;
       }
 
       // Supabase's current secret key is an sb_secret_... API key, not a JWT.
