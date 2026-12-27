@@ -1,14 +1,19 @@
 const FEDSHI_SECRET = Deno.env.get("FEDSHI_WEBHOOK_SECRET")!;
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
-const LEGACY_SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+const CONFIGURED_SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+const LEGACY_SERVICE_ROLE_JWT = CONFIGURED_SERVICE_KEY?.startsWith("eyJ")
+  ? CONFIGURED_SERVICE_KEY
+  : undefined;
 const SERVICE_KEY = (() => {
-  if (LEGACY_SERVICE_KEY) return LEGACY_SERVICE_KEY;
   try {
     const keys = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}");
-    return String(keys?.default ?? "");
+    const secretKey = String(keys?.default ?? "");
+    if (secretKey) return secretKey;
   } catch {
-    return "";
+    // Fall back to the explicitly configured service key below.
   }
+  if (CONFIGURED_SERVICE_KEY?.startsWith("sb_secret_")) return CONFIGURED_SERVICE_KEY;
+  return LEGACY_SERVICE_ROLE_JWT ?? "";
 })();
 
 const encoder = new TextEncoder();
@@ -91,7 +96,7 @@ Deno.serve(async (req) => {
         method: "POST",
         headers: {
           apikey: SERVICE_KEY,
-          ...(LEGACY_SERVICE_KEY ? { Authorization: `Bearer ${LEGACY_SERVICE_KEY}` } : {}),
+          ...(LEGACY_SERVICE_ROLE_JWT ? { Authorization: `Bearer ${LEGACY_SERVICE_ROLE_JWT}` } : {}),
           "Content-Type": "application/json",
           Prefer: "resolution=ignore-duplicates,return=minimal"
         },
@@ -151,7 +156,7 @@ Deno.serve(async (req) => {
         method: "PATCH",
         headers: {
           apikey: SERVICE_KEY,
-          ...(LEGACY_SERVICE_KEY ? { Authorization: `Bearer ${LEGACY_SERVICE_KEY}` } : {}),
+          ...(LEGACY_SERVICE_ROLE_JWT ? { Authorization: `Bearer ${LEGACY_SERVICE_ROLE_JWT}` } : {}),
           "Content-Type": "application/json",
           Prefer: "return=minimal"
         },
