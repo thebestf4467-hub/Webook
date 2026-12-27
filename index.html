@@ -361,6 +361,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #ff784e55;outline-offset:
 #cartButton[data-count]:not([data-count="0"])::after{display:block}.shop-head h2{font-size:19px;margin:0}.shop-head p,.shop-note{font-size:11px;color:#888;margin:5px 0 0;line-height:1.8}
 .shop-close{width:36px;height:36px;border:1px solid #eee;border-radius:50%;background:#faf8f6;font-size:24px;color:#555}
 .shop-items{display:grid;gap:10px}.shop-line{display:grid;grid-template-columns:1fr auto;gap:8px;padding:12px;border:1px solid #eee8e3;border-radius:13px}.shop-line strong{font-size:12px}.shop-line small{display:block;color:#888;font-size:10px;margin-top:4px}.shop-qty{display:flex;align-items:center;gap:9px}.shop-qty button{width:27px;height:27px;border:1px solid #e8e2dc;border-radius:50%;background:#fff;color:#d87555}.shop-empty{padding:30px 10px;text-align:center;color:#888;font-size:12px}
+.checkout-inline-message{margin:12px 0;padding:12px 14px;border-radius:12px;font-size:13px;line-height:1.7;text-align:right;border:1px solid #e7b7a9;background:#fff5f1;color:#a33b27}.checkout-inline-message.success{border-color:#b9d9c4;background:#f1faf4;color:#246b3b}.checkout-inline-message[hidden]{display:none}
 .checkout-order-breakdown{border:1px solid #eee;border-radius:12px;padding:14px;margin-top:8px;background:#faf9f7}.checkout-order-breakdown h3{font-size:14px;margin:0 0 10px;color:#222}.checkout-breakdown-row,.checkout-product-line{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:8px 0;font-size:12px;border-bottom:1px solid #eee}.checkout-product-line span{min-width:0;overflow-wrap:anywhere}.checkout-breakdown-row strong,.checkout-product-line strong{white-space:nowrap;color:#222}.checkout-breakdown-row:last-child{border-bottom:0}
 .shop-total{display:flex;justify-content:space-between;align-items:center;padding:15px 0;margin-top:12px;border-top:1px solid #eee;font-size:13px}.shop-total strong{font-size:16px;color:#d87555}
 .shop-primary:disabled{opacity:.4}.shop-checkout{display:grid;gap:12px}.shop-checkout[hidden]{display:none!important}.shop-back{border:0;background:transparent;color:#d87555;text-align:right;padding:5px 0}.shop-checkout label{display:grid;gap:6px;font-size:11px;color:#555}.shop-checkout input,.shop-checkout textarea{width:100%;border:1px solid #e4dfda;border-radius:11px;padding:12px;font-family:inherit;font-size:13px;background:#fff;color:#222;direction:rtl}@media(max-width:760px){.shop-checkout input,.shop-checkout textarea{font-size:16px}}.shop-success{text-align:center;padding:22px 5px}.shop-success-mark{width:58px;height:58px;margin:auto;border-radius:50%;display:grid;place-items:center;background:#fff0e9;color:#d87555;font-size:30px}.shop-success h3{font-size:18px}.shop-success p{font-size:12px;color:#777}.shop-success #shopOrderSummary{background:#f7f5f2;border-radius:12px;padding:12px;margin:15px 0;font-size:11px;line-height:2;text-align:right}
@@ -502,6 +503,7 @@ body{padding-bottom:0}
   <div class="shop-head"><div><h2 id="shopTitle">سلة التسوق</h2><p id="shopSubtitle">مراجعة المنتجات قبل إتمام الطلب</p></div><button class="shop-close" id="shopClose" type="button" aria-label="إغلاق">×</button></div>
   <div id="shopCartView"><div class="shop-items" id="shopItems"></div><div class="shop-empty" id="shopEmpty">سلتك فارغة حالياً. ستظهر المنتجات هنا عند توفرها.</div><div class="shop-total"><span>الإجمالي</span><strong id="shopTotal">0 د.ع</strong></div><button class="shop-primary" id="goCheckout" type="button" disabled>متابعة إلى إتمام الطلب</button><p class="shop-note">يمكنك مراجعة السلة وإدخال بيانات الطلب عند توفر المنتجات.</p></div>
   <form id="shopCheckoutView" class="shop-checkout" hidden>
+   <div id="checkoutInlineMessage" class="checkout-inline-message" role="alert" aria-live="polite" hidden></div>
    <button class="shop-back" id="backToCart" type="button">→ العودة إلى السلة</button>
    <label>الاسم الكامل<input name="name" required autocomplete="name" placeholder="اسم المستلم"></label>
    <label>رقم الهاتف<input name="phone" required inputmode="tel" autocomplete="tel" placeholder="07xxxxxxxxx"></label>
@@ -652,39 +654,52 @@ body{padding-bottom:0}
  // Cities are loaded when checkout is opened, after Supabase client initialization.
  document.getElementById('shopCheckoutView').addEventListener('submit',async e=>{
   const checkoutForm=e.currentTarget;
-  e.preventDefault();if(!count())return;
-  if(!mexoSupabase){alert('خدمة الطلبات غير متاحة حالياً.');return;}
-  const {data:sessionData}=await mexoSupabase.auth.getSession();
-  if(!sessionData?.session){
-   alert('سجّل الدخول أو أنشئ حساباً أولاً حتى نربط الطلب بحسابك.');
-   openAccount();return;
-  }
+  e.preventDefault();
+  const message=document.getElementById('checkoutInlineMessage');
+  const showCheckoutError=(text)=>{message.textContent=text;message.classList.remove('success');message.hidden=false;message.scrollIntoView({behavior:'smooth',block:'nearest'});};
+  message.hidden=true;message.textContent='';
+  if(!count()){showCheckoutError('السلة فارغة. أضف منتجاً واحداً على الأقل.');return;}
+  if(!mexoSupabase){showCheckoutError('خدمة الطلبات غير متاحة حالياً. حاول مرة أخرى لاحقاً.');return;}
+  const data=new FormData(checkoutForm);
+  const name=String(data.get('name')||'').trim();
+  const phone=String(data.get('phone')||'').replace(/[\\s٠-٩]/g,ch=>ch.trim()).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^0-9]/g,'');
+  const address=String(data.get('address')||'').trim();
+  if(name.length<3){showCheckoutError('يرجى إدخال الاسم الكامل بشكل صحيح.');checkoutForm.elements.name.focus();return;}
+  if(!/^07[0-9]{9}$/.test(phone)){showCheckoutError('رقم الهاتف غير صحيح. أدخل رقم موبايل عراقي يبدأ بـ 07 ويتكوّن من 11 رقماً.');checkoutForm.elements.phone.focus();return;}
+  if(!address){showCheckoutError('يرجى كتابة العنوان بالتفصيل قبل تأكيد الطلب.');checkoutForm.elements.address.focus();return;}
   const city=fedshiCities.find(x=>String(x.ID)===citySelect.value);
   const district=city?.Districts?.find(x=>String(x.ID)===districtSelect.value);
-  if(!city||!district){alert('اختر المحافظة والقضاء من القوائم.');return;}
-  const data=new FormData(checkoutForm),submit=e.submitter;
+  if(!city||!district){showCheckoutError('يرجى اختيار المحافظة والقضاء من القائمتين.');return;}
+  const {data:sessionData,error:sessionError}=await mexoSupabase.auth.getSession();
+  if(sessionError||!sessionData?.session){showCheckoutError('انتهت جلسة الدخول. سجّل الدخول إلى حسابك ثم أعد المحاولة.');return;}
+  const submit=e.submitter;
   const orderItems=Object.entries(cart).map(([id,q])=>{
    const p=products[id];return {ProductName:p?.name||'منتج',SKU:p?.sku||null,ProductID:p?.fedshiId||String(id)};
   });
   const items=Object.entries(cart).map(([id,q])=>{
    const p=products[id];return {VariantID:p?.variantId,Quantity:q,ResellingPrice:p?.price};
   });
-  if(items.some(x=>!x.VariantID||!Number.isFinite(x.ResellingPrice)||x.ResellingPrice<=0)){alert('يوجد منتج لا يحتوي على بيانات سعر أو متغير صالحة.');return;}
+  if(items.some(x=>!x.VariantID||!Number.isFinite(x.ResellingPrice)||x.ResellingPrice<=0)){showCheckoutError('يوجد منتج لا يحتوي على بيانات سعر أو متغير صالحة. أزل المنتج وأعد إضافته.');return;}
   submit.disabled=true;submit.textContent='جارٍ إرسال الطلب...';
   try{
-   const customer={Name:String(data.get('name')).trim(),Phone:String(data.get('phone')).trim(),CityID:city.ID,DistrictID:district.ID,Address:String(data.get('address')).trim(),Directions:String(data.get('address')).trim()};
+   const customer={Name:name,Phone:phone,CityID:city.ID,DistrictID:district.ID,Address:address,Directions:address};
    const result=await mexoSupabase.functions.invoke('fedshi-api',{body:{action:'placeOrder',request:{ExternalOrderID:'MYZOON-'+crypto.randomUUID(),Customer:customer,Items:items},orderItems,cityName:city.Name,districtName:district.Name}});
    if(result.error)throw result.error;
-   if(result.data?.error)throw new Error('تعذر تأكيد الطلب حالياً. يرجى المحاولة مجدداً أو التواصل مع خدمة العملاء.');
-   const order=result.data?.order, fedshi=result.data?.fedshi||{};
+   if(result.data?.error)throw new Error(String(result.data.error));
+   const order=result.data?.order;
    if(!result.data?.success||!order?.order_number)throw new Error('لم يصل تأكيد محفوظ للطلب من الخادم.');
    const summary=items.map(x=>x.ProductName+' × '+x.Quantity).join('، ');
    document.getElementById('shopOrderNumber').textContent='رقم الطلب: '+order.order_number;
    document.getElementById('shopOrderSummary').textContent='العميل: '+customer.Name+' · الهاتف: '+customer.Phone+' · المدينة: '+city.Name+' · القضاء: '+district.Name+' · المنتجات: '+summary+' · الإجمالي: '+money(Number(order.total_amount||0));
    document.getElementById('shopCartView').hidden=true;checkoutForm.hidden=true;document.getElementById('shopSuccess').hidden=false;
    document.getElementById('shopTitle').textContent='تم إرسال طلبك بنجاح';document.getElementById('shopSubtitle').textContent='تم استلام طلبك بنجاح لدى MYZOON';
-  }catch(err){alert('تعذر إرسال الطلب: '+(err.message||'خطأ غير معروف')+'\nلم يتم تأكيد الطلب.');}
-  finally{submit.disabled=false;submit.textContent='تأكيد الطلب';}
+  }catch(err){
+   let detail=String(err?.message||'');
+   if(/invalid mobile number/i.test(detail))detail='رقم الهاتف غير مقبول. أدخل رقم موبايل عراقي صحيحاً يبدأ بـ 07 ويتكوّن من 11 رقماً.';
+   else if(/non-2xx|edge function/i.test(detail))detail='تعذّر إكمال الطلب من الخادم. تحقق من رقم الهاتف والعنوان، ثم حاول مرة أخرى. إذا استمرت المشكلة تواصل مع خدمة العملاء.';
+   else if(!detail||detail==='{}')detail='حدث خطأ غير متوقع أثناء إرسال الطلب.';
+   showCheckoutError('تعذّر إرسال الطلب: '+detail+' لم يتم عرض الطلب كتأكيد ناجح.');
+  }finally{submit.disabled=false;submit.textContent='تأكيد الطلب';}
  });
  document.getElementById('finishDemo').addEventListener('click',()=>{Object.keys(cart).forEach(k=>delete cart[k]);render();document.getElementById('shopSuccess').hidden=true;document.getElementById('shopCheckoutView').hidden=true;document.getElementById('shopCheckoutView').reset();document.getElementById('shopCartView').hidden=false;document.getElementById('shopTitle').textContent='سلة التسوق';document.getElementById('shopSubtitle').textContent='مراجعة المنتجات قبل إتمام الطلب';close();});
  render();
