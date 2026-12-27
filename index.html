@@ -814,14 +814,35 @@ if(window.supabase?.createClient){
   body.append(name,meta,priceEl,add);el.append(img,body);return el;
  }
  function categoryName(id){return categories.find(c=>String(c.ID)===String(id))?.Name||'منتجات متنوعة';}
+ function categoryIcon(name){
+  const n=String(name||'').toLocaleLowerCase();
+  if(/عناي|تجميل|شخصي|بشر|شعر|جمال/.test(n))return '✨';
+  if(/منزل|منزلي|اثاث|أثاث/.test(n))return '🏠';
+  if(/مطبخ|طبخ|طعام/.test(n))return '🍳';
+  if(/حقائب|حقيبة|شنط/.test(n))return '👜';
+  if(/صيان|عدد|ادوات|أدوات|معدات/.test(n))return '🛠️';
+  if(/زراع|حدائق|نبات/.test(n))return '🌱';
+  if(/طبي|صحي|طب/.test(n))return '🩺';
+  if(/العاب|ألعاب|لعب/.test(n))return '🎮';
+  if(/إنار|اضاء|إضاء|مصابيح/.test(n))return '💡';
+  if(/سيار|مركب|اكسسوارات|إلكترون|الكترون/.test(n))return '🚗';
+  if(/رياضي|رياضة|لياقة/.test(n))return '🏋️';
+  if(/دين|اسلام|إسلام/.test(n))return '🌙';
+  if(/إنشائ|بناء|بناءات/.test(n))return '🏗️';
+  if(/جملة|جمله|تجار/.test(n))return '📦';
+  if(/أجهزة|اجهزة|جهاز/.test(n))return '🔌';
+  return '🛍️';
+ }
  function renderCategoryNavigation(){
   strip.replaceChildren();modalList.replaceChildren();
   categories.forEach(cat=>{
+   const symbol=categoryIcon(cat.Name);
    const chip=document.createElement('button');chip.type='button';chip.className='category-chip';chip.dataset.categoryId=String(cat.ID);
-   const glyph=document.createElement('span');glyph.textContent='◇';const label=document.createTextNode(cat.Name||'تصنيف');
+   const glyph=document.createElement('span');glyph.textContent=symbol;glyph.setAttribute('aria-hidden','true');
+   const label=document.createTextNode(cat.Name||'تصنيف');
    chip.append(glyph,label);strip.append(chip);
    const item=document.createElement('button');item.type='button';item.className='modal-category';item.dataset.categoryId=String(cat.ID);
-   const icon=document.createElement('span');icon.className='modal-glyph';icon.textContent='◇';
+   const icon=document.createElement('span');icon.className='modal-glyph';icon.textContent=symbol;icon.setAttribute('aria-hidden','true');
    const name=document.createElement('span');name.textContent=cat.Name||'تصنيف';
    const arrow=document.createElement('span');arrow.className='modal-arrow';arrow.textContent='‹';
    item.append(icon,name,arrow);modalList.append(item);
