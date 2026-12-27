@@ -183,7 +183,15 @@ Deno.serve(async (req) => {
       const fedshiOrderID = placed?.OrderID;
       if (!fedshiOrderID) return json({ error: "Fedshi did not return an order ID", fedshi: placed }, 502);
 
+      // Force the server-side service key on every PostgREST request.
+      // Do not allow the customer's JWT to become the database role for admin writes.
       const adminClient = createClient(url, serviceKey, {
+        global: {
+          headers: {
+            apikey: serviceKey,
+            Authorization: `Bearer ${serviceKey}`,
+          },
+        },
         auth: { persistSession: false, autoRefreshToken: false },
       });
       const totalAmount = request.Items.reduce((sum: number, item: any) =>
@@ -213,7 +221,13 @@ Deno.serve(async (req) => {
         .single();
 
       if (saveError) {
-        console.error("Fedshi accepted order but MYZOON save failed", { fedshiOrderID, error: saveError.message });
+        console.error("Fedshi accepted order but MYZOON save failed", {
+          fedshiOrderID,
+          error: saveError.message,
+          code: saveError.code,
+          details: saveError.details,
+          hint: saveError.hint,
+        });
         return json({
           error: "Fedshi accepted the order, but MYZOON could not save its local record. Contact support before retrying.",
           fedshiOrderID: String(fedshiOrderID),
