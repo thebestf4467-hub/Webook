@@ -129,3 +129,75 @@ create policy "Customers request returns for own orders" on public.return_reques
     (select auth.uid()) = user_id and status = 'requested'
     and exists (select 1 from public.orders o where o.id = order_id and o.user_id = (select auth.uid()) and lower(o.status) = 'delivered')
   );
+
+
+-- MYZOON atomic admin request processing.
+-- Approval of a cancellation and the linked order status update happen in one transaction.
+create or replace function public.myzoon_admin_update_request(
+  p_type text,
+  p_id uuid,
+  p_status text,
+  p_note text default null
+)
+returns void
+language plpgsql
+security invoker
+set search_path = public, pg_temp
+as $$
+declare
+  v_order_id uuid;
+begin
+  if not public.myzoon_is_admin() then
+    raise exception 'Not authorized to process customer requests';
+  end if;
+
+  if p_type = 'cancellations' then
+    if p_status not in ('requested','approved','rejected') then
+      raise exception 'Invalid cancellation request status';
+    end if;
+
+    update public.cancellation_requests
+       set status = p_status,
+           admin_note = nullif(trim(p_note), ''),
+           updated_at = now()
+     where id = p_id
+     returning order_id into v_order_id;
+
+    if not found then
+      raise exception 'Cancellation request not found';
+    end if;
+
+    if p_status = 'approved' then
+      update public.orders
+         set status = 'cancelled',
+             updated_at = now()
+       where id = v_order_id
+         and status in ('new','preparing');
+
+      if not found then
+        raise exception 'The order has already progressed and cannot be canceled automatically. Reject the request or review the shipment manually.';
+      end if;
+    end if;
+
+  elsif p_type = 'returns' then
+    if p_status not in ('requested','approved','rejected','in_transit','received','refunded') then
+      raise exception 'Invalid return request status';
+    end if;
+
+    update public.return_requests
+       set status = p_status,
+           admin_note = nullif(trim(p_note), ''),
+           updated_at = now()
+     where id = p_id;
+
+    if not found then
+      raise exception 'Return request not found';
+    end if;
+  else
+    raise exception 'Invalid request type';
+  end if;
+end;
+$$;
+
+revoke all on function public.myzoon_admin_update_request(text,uuid,text,text) from public, anon;
+grant execute on function public.myzoon_admin_update_request(text,uuid,text,text) to authenticated;
