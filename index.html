@@ -622,6 +622,7 @@ body{padding-bottom:0}
  });
  // Cities are loaded when checkout is opened, after Supabase client initialization.
  document.getElementById('shopCheckoutView').addEventListener('submit',async e=>{
+  const checkoutForm=e.currentTarget;
   e.preventDefault();if(!count())return;
   if(!mexoSupabase){alert('خدمة الطلبات غير متاحة حالياً.');return;}
   const {data:sessionData}=await mexoSupabase.auth.getSession();
@@ -632,7 +633,7 @@ body{padding-bottom:0}
   const city=fedshiCities.find(x=>String(x.ID)===citySelect.value);
   const district=city?.Districts?.find(x=>String(x.ID)===districtSelect.value);
   if(!city||!district){alert('اختر المحافظة والقضاء من القوائم.');return;}
-  const data=new FormData(e.currentTarget),submit=e.submitter;
+  const data=new FormData(checkoutForm),submit=e.submitter;
   const orderItems=Object.entries(cart).map(([id,q])=>{
    const p=products[id];return {ProductName:p?.name||'منتج',SKU:p?.sku||null};
   });
@@ -651,7 +652,7 @@ body{padding-bottom:0}
    const summary=items.map(x=>x.ProductName+' × '+x.Quantity).join('، ');
    document.getElementById('shopOrderNumber').textContent='رقم الطلب: '+order.order_number;
    document.getElementById('shopOrderSummary').textContent='العميل: '+customer.Name+' · الهاتف: '+customer.Phone+' · المدينة: '+city.Name+' · القضاء: '+district.Name+' · المنتجات: '+summary+' · الإجمالي: '+money(Number(order.total_amount||0));
-   document.getElementById('shopCartView').hidden=true;e.currentTarget.hidden=true;document.getElementById('shopSuccess').hidden=false;
+   document.getElementById('shopCartView').hidden=true;checkoutForm.hidden=true;document.getElementById('shopSuccess').hidden=false;
    document.getElementById('shopTitle').textContent='تم إرسال طلبك بنجاح';document.getElementById('shopSubtitle').textContent='تم استلام الطلب لدى MYZOON وFedshi';
   }catch(err){alert('تعذر إرسال الطلب: '+(err.message||'خطأ غير معروف')+'\nلم يتم تأكيد الطلب.');}
   finally{submit.disabled=false;submit.textContent='تأكيد الطلب';}
