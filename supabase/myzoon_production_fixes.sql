@@ -93,6 +93,19 @@ begin
 end
 $;
 
+-- The admin-push Edge Function reads request rows with the service_role client.
+-- Grant read-only access; request writes still go through authenticated RLS policies.
+do $
+begin
+  if to_regclass('public.cancellation_requests') is not null then
+    execute 'grant select on public.cancellation_requests to service_role';
+  end if;
+  if to_regclass('public.return_requests') is not null then
+    execute 'grant select on public.return_requests to service_role';
+  end if;
+end
+$;
+
 -- Restrict customer-submitted requests to pending requests on eligible orders.
 drop policy if exists "Customers request cancellation for own pending orders" on public.cancellation_requests;
 create policy "Customers request cancellation for own pending orders" on public.cancellation_requests
