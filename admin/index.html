@@ -132,7 +132,7 @@ function loadSupabase(){
  }).catch(error=>{loadingLibrary=null;throw error});
  return loadingLibrary;
 }
-function showLogin(message=''){el('loginPanel').classList.remove('hidden');el('dashboard').classList.add('hidden');el('logoutBtn').classList.add('hidden');setLoginError(message)}
+function showLogin(message=''){el('loginPanel').classList.remove('hidden');el('dashboard').classList.add('hidden');el('logoutBtn').classList.add('hidden');el('pushEnableBtn').classList.add('hidden');setLoginError(message)}
 function showDashboard(){el('loginPanel').classList.add('hidden');el('dashboard').classList.remove('hidden');el('logoutBtn').classList.remove('hidden');el('pushEnableBtn').classList.remove('hidden')}
 async function verifyAdmin(){
  const {data,error}=await db.auth.getUser();if(error)throw error;
