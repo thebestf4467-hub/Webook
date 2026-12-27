@@ -361,6 +361,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #ff784e55;outline-offset:
 #cartButton[data-count]:not([data-count="0"])::after{display:block}.shop-head h2{font-size:19px;margin:0}.shop-head p,.shop-note{font-size:11px;color:#888;margin:5px 0 0;line-height:1.8}
 .shop-close{width:36px;height:36px;border:1px solid #eee;border-radius:50%;background:#faf8f6;font-size:24px;color:#555}
 .shop-items{display:grid;gap:10px}.shop-line{display:grid;grid-template-columns:1fr auto;gap:8px;padding:12px;border:1px solid #eee8e3;border-radius:13px}.shop-line strong{font-size:12px}.shop-line small{display:block;color:#888;font-size:10px;margin-top:4px}.shop-qty{display:flex;align-items:center;gap:9px}.shop-qty button{width:27px;height:27px;border:1px solid #e8e2dc;border-radius:50%;background:#fff;color:#d87555}.shop-empty{padding:30px 10px;text-align:center;color:#888;font-size:12px}
+.checkout-order-breakdown{border:1px solid #eee;border-radius:12px;padding:14px;margin-top:8px;background:#faf9f7}.checkout-order-breakdown h3{font-size:14px;margin:0 0 10px;color:#222}.checkout-breakdown-row,.checkout-product-line{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:8px 0;font-size:12px;border-bottom:1px solid #eee}.checkout-product-line span{min-width:0;overflow-wrap:anywhere}.checkout-breakdown-row strong,.checkout-product-line strong{white-space:nowrap;color:#222}.checkout-breakdown-row:last-child{border-bottom:0}
 .shop-total{display:flex;justify-content:space-between;align-items:center;padding:15px 0;margin-top:12px;border-top:1px solid #eee;font-size:13px}.shop-total strong{font-size:16px;color:#d87555}
 .shop-primary:disabled{opacity:.4}.shop-checkout{display:grid;gap:12px}.shop-checkout[hidden]{display:none!important}.shop-back{border:0;background:transparent;color:#d87555;text-align:right;padding:5px 0}.shop-checkout label{display:grid;gap:6px;font-size:11px;color:#555}.shop-checkout input,.shop-checkout textarea{width:100%;border:1px solid #e4dfda;border-radius:11px;padding:12px;font-family:inherit;font-size:13px;background:#fff;color:#222;direction:rtl}@media(max-width:760px){.shop-checkout input,.shop-checkout textarea{font-size:16px}}.shop-success{text-align:center;padding:22px 5px}.shop-success-mark{width:58px;height:58px;margin:auto;border-radius:50%;display:grid;place-items:center;background:#fff0e9;color:#d87555;font-size:30px}.shop-success h3{font-size:18px}.shop-success p{font-size:12px;color:#777}.shop-success #shopOrderSummary{background:#f7f5f2;border-radius:12px;padding:12px;margin:15px 0;font-size:11px;line-height:2;text-align:right}
 @media(max-width:760px){.demo-products{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.demo-product-art{height:105px}.demo-product-info{padding:10px}.demo-product-info h3{font-size:12px}.demo-product-info button{font-size:11px}.demo-product:last-child{grid-column:1/-1;display:grid;grid-template-columns:42% 1fr}.demo-product:last-child .demo-product-art{height:100%;min-height:130px}}
@@ -507,6 +508,11 @@ body{padding-bottom:0}
    <label>المحافظة / المدينة<select id="fedshiCity" required><option value="">جارٍ تحميل المدن...</option></select></label>
    <label>القضاء / المنطقة<select id="fedshiDistrict" required disabled><option value="">اختر المحافظة أولاً</option></select></label>
    <label>العنوان بالتفصيل<textarea name="address" required rows="3" placeholder="المنطقة، الشارع، أقرب نقطة دالة"></textarea></label>
+   <section id="checkoutOrderBreakdown" class="checkout-order-breakdown" aria-live="polite">
+    <h3>تفاصيل الطلب</h3><div id="checkoutProductLines"></div>
+    <div class="checkout-breakdown-row"><span>مجموع المنتجات</span><strong id="checkoutProductsTotal">0 د.ع</strong></div>
+    <div class="checkout-breakdown-row"><span>تكلفة التوصيل</span><strong id="checkoutDeliveryFee">اختر المحافظة أولاً</strong></div>
+   </section>
    <div class="shop-total"><span>المبلغ الإجمالي</span><strong id="checkoutTotal">0 د.ع</strong></div>
    <button class="shop-primary" type="submit">تأكيد الطلب</button>
    <p class="shop-note">يتم إرسال طلبك بعد التأكيد.</p>
@@ -578,6 +584,15 @@ body{padding-bottom:0}
  window.MYZOON_FINAL_PRICE=(id,source)=>window.MYZOON_PRICE_INFO(id,source).final;
 
  const total=()=>Object.entries(cart).reduce((sum,[id,q])=>sum+(products[id]?.price||0)*q,0);
+ const DELIVERY_FEE=5000;
+ function renderCheckoutBreakdown(){
+  const host=document.getElementById('checkoutProductLines');if(!host)return;host.innerHTML='';
+  Object.entries(cart).forEach(([id,q])=>{const p=products[id];if(!p||q<1)return;const line=document.createElement('div');line.className='checkout-product-line';const name=document.createElement('span');name.textContent=p.name+' × '+q;const price=document.createElement('strong');price.textContent=money(p.price*q);line.append(name,price);host.append(line);});
+  const fee=citySelect?.value?DELIVERY_FEE:0;
+  document.getElementById('checkoutProductsTotal').textContent=money(total());
+  document.getElementById('checkoutDeliveryFee').textContent=fee?money(fee):'اختر المحافظة أولاً';
+  checkoutTotal.textContent=money(total()+fee);
+ }
  const count=()=>Object.values(cart).reduce((a,b)=>a+b,0);
  function render(){
   items.innerHTML='';
@@ -593,7 +608,7 @@ body{padding-bottom:0}
    minus.addEventListener('click',()=>change(id,-1));plus.addEventListener('click',()=>change(id,1));
    qty.append(minus,value,plus);row.append(info,qty);items.append(row);
   });
-  const has=count()>0;empty.hidden=has;items.hidden=!has;totalEl.textContent=money(total());checkoutTotal.textContent=money(total());go.disabled=!has;
+  const has=count()>0;empty.hidden=has;items.hidden=!has;totalEl.textContent=money(total());renderCheckoutBreakdown();go.disabled=!has;
   cartButton?.setAttribute('aria-label',has?'سلة التسوق، '+count()+' منتجات':'سلة التسوق');cartButton?.setAttribute('data-count',String(count()));
   floatingPrice.textContent=money(total());floatingCount.textContent=String(count());floating.classList.toggle('is-visible',has);
  }
@@ -632,6 +647,7 @@ body{padding-bottom:0}
   const districts=Array.isArray(city?.Districts)?city.Districts:[];
   districtSelect.disabled=!districts.length;
   districtSelect.innerHTML='<option value="">اختر القضاء / المنطقة</option>'+districts.map(d=>'<option value="'+String(d.ID).replace(/"/g,'')+'">'+String(d.Name||'').replace(/[&<>"]/g,'')+'</option>').join('');
+  renderCheckoutBreakdown();
  });
  // Cities are loaded when checkout is opened, after Supabase client initialization.
  document.getElementById('shopCheckoutView').addEventListener('submit',async e=>{
