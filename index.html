@@ -633,14 +633,17 @@ body{padding-bottom:0}
   const district=city?.Districts?.find(x=>String(x.ID)===districtSelect.value);
   if(!city||!district){alert('اختر المحافظة والقضاء من القوائم.');return;}
   const data=new FormData(e.currentTarget),submit=e.submitter;
+  const orderItems=Object.entries(cart).map(([id,q])=>{
+   const p=products[id];return {ProductName:p?.name||'منتج',SKU:p?.sku||null};
+  });
   const items=Object.entries(cart).map(([id,q])=>{
-   const p=products[id];return {VariantID:p?.variantId,SKU:p?.sku||null,ProductName:p?.name||'منتج',Quantity:q,ResellingPrice:p?.price};
+   const p=products[id];return {VariantID:p?.variantId,Quantity:q,ResellingPrice:p?.price};
   });
   if(items.some(x=>!x.VariantID||!Number.isFinite(x.ResellingPrice)||x.ResellingPrice<=0)){alert('يوجد منتج لا يحتوي على بيانات سعر أو متغير صالحة.');return;}
   submit.disabled=true;submit.textContent='جارٍ إرسال الطلب...';
   try{
    const customer={Name:String(data.get('name')).trim(),Phone:String(data.get('phone')).trim(),CityID:city.ID,DistrictID:district.ID,Address:String(data.get('address')).trim(),Directions:String(data.get('address')).trim()};
-   const result=await mexoSupabase.functions.invoke('fedshi-api',{body:{action:'placeOrder',request:{ExternalOrderID:'MYZOON-'+crypto.randomUUID(),Customer:customer,Items:items},cityName:city.Name,districtName:district.Name}});
+   const result=await mexoSupabase.functions.invoke('fedshi-api',{body:{action:'placeOrder',request:{ExternalOrderID:'MYZOON-'+crypto.randomUUID(),Customer:customer,Items:items},orderItems,cityName:city.Name,districtName:district.Name}});
    if(result.error)throw result.error;
    if(result.data?.error)throw new Error(result.data.error+(result.data.fedshiOrderID?' رقم Fedshi: '+result.data.fedshiOrderID:''));
    const order=result.data?.order, fedshi=result.data?.fedshi||{};
