@@ -135,7 +135,19 @@ Deno.serve(async (req) => {
       const filters = fedshiOrderId
         ? `fedshi_order_id=eq.${encodeURIComponent(fedshiOrderId)}`
         : `fedshi_external_order_id=eq.${encodeURIComponent(externalOrderId)}`;
-      const updateResponse = await fetch(`${SUPABASE_URL}/rest/v1/orders?${filters}`, {
+      // Ignore delayed/out-of-order Fedshi events that would move an order
+      // backwards (for example, "processing" arriving after "shipped").
+      const allowedPrevious: Record<string, string[]> = {
+        new: ["new"],
+        preparing: ["new", "preparing"],
+        shipped: ["new", "preparing", "shipped"],
+        in_transit: ["new", "preparing", "shipped", "in_transit"],
+        delivered: ["new", "preparing", "shipped", "in_transit", "delivered"],
+      };
+      const statusGuard = mappedStatus === "cancelled"
+        ? ""
+        : `&status=in.(${(allowedPrevious[mappedStatus] || []).join(",")})`;
+      const updateResponse = await fetch(`${SUPABASE_URL}/rest/v1/orders?${filters}${statusGuard}`, {
         method: "PATCH",
         headers: {
           apikey: SERVICE_KEY,
