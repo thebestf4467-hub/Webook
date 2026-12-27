@@ -39,8 +39,15 @@ drop policy if exists "Public can read active MYZOON products" on public.myzoon_
 create policy "Public can read active MYZOON products" on public.myzoon_products
   for select to anon, authenticated using (active = true or public.myzoon_is_admin());
 drop policy if exists "Admins manage MYZOON products" on public.myzoon_products;
-create policy "Admins manage MYZOON products" on public.myzoon_products
-  for all to authenticated using (public.myzoon_is_admin()) with check (public.myzoon_is_admin());
+drop policy if exists "Admins insert MYZOON products" on public.myzoon_products;
+create policy "Admins insert MYZOON products" on public.myzoon_products
+  for insert to authenticated with check (public.myzoon_is_admin());
+drop policy if exists "Admins update MYZOON products" on public.myzoon_products;
+create policy "Admins update MYZOON products" on public.myzoon_products
+  for update to authenticated using (public.myzoon_is_admin()) with check (public.myzoon_is_admin());
+drop policy if exists "Admins delete MYZOON products" on public.myzoon_products;
+create policy "Admins delete MYZOON products" on public.myzoon_products
+  for delete to authenticated using (public.myzoon_is_admin());
 
 create table if not exists public.myzoon_site_visits (
   id bigint generated always as identity primary key,
