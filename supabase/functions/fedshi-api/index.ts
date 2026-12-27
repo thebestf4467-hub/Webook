@@ -363,6 +363,56 @@ Deno.serve(async (req) => {
         return json({ error: "Order submitted and saved, but item details need repair.", order: savedOrder, fedshi: placed }, 500);
       }
 
+      // Notify the store owner after Fedshi acceptance and successful MYZOON order + item persistence.
+      // Telegram failures must never turn a successfully placed order into a failed checkout.
+      try {
+        const telegramBotToken = Deno.env.get("TELEGRAM_BOT_TOKEN");
+        const telegramChatId = Deno.env.get("TELEGRAM_CHAT_ID");
+        if (telegramBotToken && telegramChatId) {
+          const html = (value: unknown) => String(value ?? "—").replace(/[&<>\"']/g, (char) => ({
+            "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+          })[char]!);
+          const productLines = itemRows.map((item: any) =>
+            "• " + html(item.product_name) + " × " + html(item.quantity) +
+            " — " + html((Number(item.unit_price) * Number(item.quantity)).toLocaleString("en-US")) + " د.ع"
+          );
+          const message = [
+            "🛍️ <b>طلب جديد — MYZOON</b>",
+            "",
+            "<b>رقم الطلب:</b> " + html(savedOrder.order_number),
+            "<b>اسم العميل:</b> " + html(customer.Name),
+            "<b>رقم الهاتف:</b> " + html(customer.Phone),
+            "<b>المحافظة:</b> " + html(input.cityName),
+            "<b>القضاء:</b> " + html(input.districtName),
+            "<b>العنوان:</b> " + html(customer.Address),
+            "",
+            "<b>المنتجات:</b>",
+            ...productLines,
+            "",
+            "<b>الإجمالي مع التوصيل:</b> " + html(Number(totalAmount).toLocaleString("en-US")) + " د.ع",
+            "<b>حالة الطلب:</b> جديد — بانتظار المراجعة",
+          ].join("\n");
+          const telegramResponse = await fetch(`https://api.telegram.org/bot${telegramBotToken}/sendMessage`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              chat_id: telegramChatId,
+              text: message,
+              parse_mode: "HTML",
+              disable_web_page_preview: true,
+            }),
+          });
+          const telegramResult = await telegramResponse.json();
+          if (!telegramResponse.ok || !telegramResult.ok) {
+            console.error("MYZOON new-order Telegram notification failed:", telegramResult);
+          }
+        } else {
+          console.error("MYZOON new-order Telegram notification skipped: Telegram secrets are missing.");
+        }
+      } catch (telegramError) {
+        console.error("MYZOON new-order Telegram notification error:", telegramError);
+      }
+
       return json({ success: true, order: savedOrder, fedshi: placed });
     }
 
