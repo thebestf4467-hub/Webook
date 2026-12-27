@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#17191b"><title>MYZOON — لوحة الإدارة</title>
+<meta name="theme-color" content="#17191b"><link rel="manifest" href="/admin/manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MYZOON Admin"><link rel="apple-touch-icon" href="/admin/icon.svg"><title>MYZOON — لوحة الإدارة</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -30,7 +30,7 @@ input[type=checkbox]{font-size:16px!important}
 <main class="shell">
 <header class="top">
  <div><div class="brand">MY<span>ZOON</span> <small style="font-size:11px;color:#888">/ ADMIN</small></div><div class="sub">مركز إدارة المتجر</div></div>
- <button id="logoutBtn" class="btn alt hidden" type="button">تسجيل الخروج</button>
+ <div class="actions"><button id="pushEnableBtn" class="btn accent hidden" type="button">تفعيل الإشعارات</button><button id="logoutBtn" class="btn alt hidden" type="button">تسجيل الخروج</button></div>
 </header>
 
 <section id="loginPanel" class="panel login">
@@ -133,7 +133,7 @@ function loadSupabase(){
  return loadingLibrary;
 }
 function showLogin(message=''){el('loginPanel').classList.remove('hidden');el('dashboard').classList.add('hidden');el('logoutBtn').classList.add('hidden');setLoginError(message)}
-function showDashboard(){el('loginPanel').classList.add('hidden');el('dashboard').classList.remove('hidden');el('logoutBtn').classList.remove('hidden')}
+function showDashboard(){el('loginPanel').classList.add('hidden');el('dashboard').classList.remove('hidden');el('logoutBtn').classList.remove('hidden');el('pushEnableBtn').classList.remove('hidden')}
 async function verifyAdmin(){
  const {data,error}=await db.auth.getUser();if(error)throw error;
  const user=data?.user;if(!user)return false;
@@ -141,6 +141,40 @@ async function verifyAdmin(){
  const {error:rpcError}=await db.rpc('myzoon_admin_overview');if(rpcError)throw new Error('الحساب غير مخوّل بلوحة الإدارة: '+rpcError.message);
  return true;
 }
+
+const ADMIN_VAPID_PUBLIC_KEY='BA3wDK9tVaPy_O8CABJgCfKn0asnKtk_WFNyVxPYXQKNQK_6eegLuGrpOWHW2N4okZE_s6yKc0LNAn6AAWYX1DA';
+function urlBase64ToUint8Array(value){
+ const padding='='.repeat((4-value.length%4)%4);
+ const base64=(value+padding).replace(/-/g,'+').replace(/_/g,'/');
+ const raw=atob(base64),output=new Uint8Array(raw.length);
+ for(let i=0;i<raw.length;i++)output[i]=raw.charCodeAt(i);
+ return output;
+}
+async function enableAdminPush(){
+ const button=el('pushEnableBtn');
+ if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){
+  notify('هذا المتصفح لا يدعم إشعارات الويب. على iPhone أضف اللوحة إلى الشاشة الرئيسية وافتحها من الأيقونة.',true);return;
+ }
+ if(/iPhone|iPad|iPod/.test(navigator.userAgent)&&!window.matchMedia('(display-mode: standalone)').matches&&!navigator.standalone){
+  notify('على iPhone: اضغط مشاركة ثم إضافة إلى الشاشة الرئيسية، وافتح التطبيق من الأيقونة أولاً.',true);return;
+ }
+ try{
+  setBusy(button,true,'جارٍ تفعيل الإشعارات...');
+  const permission=await Notification.requestPermission();
+  if(permission!=='granted')throw new Error('لم يتم منح إذن الإشعارات.');
+  const registration=await navigator.serviceWorker.register('/admin/sw.js',{scope:'/admin/'});
+  await navigator.serviceWorker.ready;
+  let subscription=await registration.pushManager.getSubscription();
+  if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlBase64ToUint8Array(ADMIN_VAPID_PUBLIC_KEY)});
+  const {data,error}=await db.functions.invoke('admin-push',{body:{action:'subscribe',subscription:subscription.toJSON()}});
+  if(error)throw error;
+  if(data?.success!==true)throw new Error(data?.error||'تعذر حفظ اشتراك الإشعارات.');
+  button.textContent='الإشعارات مفعّلة';
+  notify('تم تفعيل إشعارات لوحة الإدارة على هذا الجهاز.');
+ }catch(error){notify('تعذر تفعيل الإشعارات: '+(error?.message||error),true);}
+ finally{button.disabled=false;}
+}
+
 async function login(event){
  event?.preventDefault();const button=el('loginButton');if(button.disabled)return;
  const email=el('email').value.trim().toLowerCase(),password=el('password').value;
@@ -319,6 +353,6 @@ async function boot(){
  try{await loadSupabase();const {data,error}=await db.auth.getSession();if(error)throw error;if(data?.session){const allowed=await verifyAdmin();if(allowed){showDashboard();await loadOverview();return}}showLogin()}
  catch(error){showLogin('تعذر الاتصال بخدمة الدخول: '+error.message)}
 }
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
+el('pushEnableBtn').addEventListener('click',enableAdminPush);\nif(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
 </script>
 </body></html>
