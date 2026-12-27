@@ -220,11 +220,12 @@ Deno.serve(async (req) => {
         }, 500);
       }
 
-      const itemRows = request.Items.map((item: any) => ({
+      const localItems = Array.isArray(input.orderItems) ? input.orderItems : [];
+      const itemRows = request.Items.map((item: any, index: number) => ({
         order_id: savedOrder.id,
         fedshi_variant_id: String(item.VariantID),
-        product_name: String(item.ProductName || item.Name || "منتج"),
-        sku: item.SKU ? String(item.SKU) : null,
+        product_name: String(localItems[index]?.ProductName || "منتج"),
+        sku: localItems[index]?.SKU ? String(localItems[index].SKU) : null,
         quantity: Number(item.Quantity),
         unit_price: Number(item.ResellingPrice),
       }));
