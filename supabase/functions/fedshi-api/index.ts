@@ -163,8 +163,8 @@ Deno.serve(async (req) => {
       // are API keys, not JWTs, and must not replace this Authorization role.
       const serviceRoleKey = legacyServiceRoleKey || secretKey;
       const auth = req.headers.get("Authorization");
-      if (!url || !anon || !serviceRoleKey || !auth) {
-        return json({ error: "Order service is not fully configured: missing Supabase URL, server secret key, anon key, or user authorization." }, 503);
+      if (!url || !anon || !legacyServiceRoleKey || !auth) {
+        return json({ error: "Order service is not fully configured: missing Supabase URL, service_role JWT, anon key, or user authorization. No order was sent to Fedshi." }, 503);
       }
 
       const authClient = createClient(url, anon, {
