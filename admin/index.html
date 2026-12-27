@@ -61,6 +61,22 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 @media(max-width:760px){.shell{padding:12px 12px calc(96px + env(safe-area-inset-bottom))}.top{gap:10px;margin-bottom:14px;padding-bottom:14px}.brand{font-size:21px}.top .actions{gap:6px}.top .btn{font-size:11px;padding:9px 10px;min-height:38px}.overview-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.stat{min-height:92px;padding:14px}.stat strong{font-size:23px}.panel{padding:17px;border-radius:18px}.welcome-head h3,.section-heading h3{font-size:19px}.quick-actions,.more-grid{grid-template-columns:1fr}.analytics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.bottom-nav{padding-left:7px;padding-right:7px}.bottom-nav .tab{font-size:9px}}
 @media(max-width:360px){.bottom-nav .tab{font-size:8px}.bottom-nav .tab span{font-size:17px}.analytics-grid{grid-template-columns:1fr 1fr}}
 
+
+/* Tap-to-view results: mobile-first cards instead of wide tables */
+.result-list{margin-top:16px;display:grid;gap:11px}
+.result-card{border:1px solid var(--line);border-radius:16px;background:#fff;padding:15px;min-width:0}
+.result-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.result-card-head>b{font-size:14px}
+.result-card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 10px}
+.result-card-grid>div{min-width:0;display:grid;gap:5px}
+.result-card-grid small{font-size:10px;color:var(--muted)}
+.result-card-grid b{font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+.result-edit{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:12px;margin-top:14px}
+.result-edit label{display:grid;gap:6px;font-size:11px;color:var(--muted)}
+.result-edit input,.result-edit select{width:100%;min-width:0;border:1px solid var(--line);border-radius:10px;padding:11px;background:#fff;color:var(--ink);font-size:14px}
+.result-edit .btn{justify-self:start}
+@media(min-width:760px){.result-card-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.result-edit{grid-template-columns:1fr 1.5fr auto;align-items:end}}
+
 </style>
 </head>
 <body>
@@ -152,17 +168,19 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
   <div id="productsTable" class="table-wrap"><div class="empty">جارٍ تحميل المنتجات...</div></div>
  </section>
  <section id="view-orders" class="panel hidden">
-  <div class="row"><h3>الطلبات المسجلة</h3><button id="ordersReload" class="btn alt" type="button">تحديث</button></div>
-  <p class="muted">تظهر هنا الطلبات الموجودة فعلياً في قاعدة البيانات.</p>
-  <div id="ordersTable" class="table-wrap"><div class="empty">اضغط تحديث لتحميل الطلبات.</div></div>
+  <div class="section-heading"><div><span class="eyebrow">المبيعات</span><h3>الطلبات المسجلة</h3><p class="muted">اضغط لعرض الطلبات وتفاصيل كل طلب.</p></div><span class="pill" id="ordersCountLabel">—</span></div>
+  <div class="actions"><button id="ordersReload" class="btn alt" type="button">تحديث</button><button class="btn accent" type="button" data-toggle-results="ordersTable">عرض الطلبات</button></div>
+  <div id="ordersTable" class="result-list hidden"><div class="empty">اضغط عرض الطلبات.</div></div>
  </section>
  <section id="view-cancellations" class="panel hidden">
-  <div class="row"><h3>طلبات إلغاء الطلبات</h3><button id="cancellationsReload" class="btn alt" type="button">تحديث</button></div>
-  <div id="cancellationsTable" class="table-wrap"><div class="empty">اضغط تحديث لتحميل الطلبات.</div></div>
+  <div class="section-heading"><div><span class="eyebrow">خدمة العملاء</span><h3>طلبات إلغاء الطلبات</h3><p class="muted">اضغط لعرض طلبات الإلغاء ومراجعتها.</p></div><span class="pill" id="cancellationsCountLabel">—</span></div>
+  <div class="actions"><button id="cancellationsReload" class="btn alt" type="button">تحديث</button><button class="btn accent" type="button" data-toggle-results="cancellationsTable">عرض طلبات الإلغاء</button></div>
+  <div id="cancellationsTable" class="result-list hidden"><div class="empty">اضغط عرض طلبات الإلغاء.</div></div>
  </section>
  <section id="view-returns" class="panel hidden">
-  <div class="row"><h3>طلبات الاسترجاع</h3><button id="returnsReload" class="btn alt" type="button">تحديث</button></div>
-  <div id="returnsTable" class="table-wrap"><div class="empty">اضغط تحديث لتحميل الطلبات.</div></div>
+  <div class="section-heading"><div><span class="eyebrow">خدمة العملاء</span><h3>طلبات الاسترجاع</h3><p class="muted">اضغط لعرض طلبات الاسترجاع ومراجعتها.</p></div><span class="pill" id="returnsCountLabel">—</span></div>
+  <div class="actions"><button id="returnsReload" class="btn alt" type="button">تحديث</button><button class="btn accent" type="button" data-toggle-results="returnsTable">عرض طلبات الاسترجاع</button></div>
+  <div id="returnsTable" class="result-list hidden"><div class="empty">اضغط عرض طلبات الاسترجاع.</div></div>
  </section>
  <p id="dashboardError" class="error" role="alert"></p>
 </section>
@@ -365,7 +383,8 @@ el('globalMarkup').addEventListener('input',updateDiscountWarning);el('globalDis
 async function loadOrders(){
  const target=el('ordersTable');target.innerHTML='<div class="loading">جارٍ تحميل الطلبات...</div>';
  try{const {data,error}=await db.from('orders').select('order_number,status,total_amount,shipping_name,shipping_phone,created_at').order('created_at',{ascending:false}).limit(200);if(error)throw error;
- target.innerHTML=data?.length?'<table><thead><tr><th>رقم الطلب</th><th>العميل</th><th>الهاتف</th><th>الحالة</th><th>القيمة</th><th>التاريخ</th></tr></thead><tbody>'+data.map(order=>'<tr><td>'+escapeHTML(order.order_number||'—')+'</td><td>'+escapeHTML(order.shipping_name||'—')+'</td><td>'+escapeHTML(order.shipping_phone||'—')+'</td><td>'+escapeHTML(order.status||'—')+'</td><td>'+money(order.total_amount)+'</td><td>'+date(order.created_at)+'</td></tr>').join('')+'</tbody></table>':'<div class="empty">لا توجد طلبات مسجلة حالياً.</div>';
+ const rows=data||[];el('ordersCountLabel').textContent=rows.length+' طلب';
+ target.innerHTML=rows.length?rows.map(order=>'<article class="result-card"><div class="result-card-head"><b>طلب #'+escapeHTML(order.order_number||'—')+'</b><span class="pill">'+escapeHTML(order.status||'—')+'</span></div><div class="result-card-grid"><div><small>العميل</small><b>'+escapeHTML(order.shipping_name||'—')+'</b></div><div><small>الهاتف</small><b dir="ltr">'+escapeHTML(order.shipping_phone||'—')+'</b></div><div><small>القيمة</small><b>'+money(order.total_amount)+'</b></div><div><small>التاريخ</small><b>'+date(order.created_at)+'</b></div></div></article>').join(''):'<div class="empty">لا توجد طلبات مسجلة حالياً.</div>';
  }catch(error){target.innerHTML='<div class="empty">تعذر تحميل الطلبات: '+escapeHTML(error.message)+'</div>'}
 }
 const requestStatusLabels={requested:'بانتظار المراجعة',approved:'تمت الموافقة',rejected:'مرفوض',in_transit:'قيد إعادة المنتج',received:'تم استلام المنتج',refunded:'تم رد المبلغ'};
@@ -387,12 +406,12 @@ async function loadRequests(type){
 function renderRequests(type){
  const rows=type==='returns'?allReturns:allCancellations;
  const target=el(type==='returns'?'returnsTable':'cancellationsTable');
+ const count=el(type==='returns'?'returnsCountLabel':'cancellationsCountLabel');if(count)count.textContent=rows.length+' طلب';
  if(!rows.length){target.innerHTML='<div class="empty">لا توجد طلبات '+(type==='returns'?'استرجاع':'إلغاء')+' حالياً.</div>';return;}
- target.innerHTML='<table><thead><tr><th>رقم الطلب</th><th>العميل</th><th>الهاتف</th><th>السبب</th><th>الحالة</th><th>ملاحظة الإدارة</th><th>تاريخ الطلب</th><th>حفظ</th></tr></thead><tbody>'+
- rows.map(row=>{
+ target.innerHTML=rows.map(row=>{
   const order=Array.isArray(row.orders)?row.orders[0]:row.orders;
-  return '<tr><td>'+escapeHTML(order?.order_number??row.order_id)+'</td><td>'+escapeHTML(order?.shipping_name||'—')+'</td><td>'+escapeHTML(order?.shipping_phone||'—')+'</td><td>'+escapeHTML(row.reason||'—')+'</td><td><select data-request-status="'+row.id+'">'+requestStatusOptions(type,row.status)+'</select></td><td><input data-request-note="'+row.id+'" value="'+escapeHTML(row.admin_note||'')+'" placeholder="ملاحظة اختيارية"></td><td>'+date(row.created_at)+'</td><td><button class="btn accent small" data-save-request="'+row.id+'" data-request-type="'+type+'" type="button">حفظ</button></td></tr>';
- }).join('')+'</tbody></table>';
+  return '<article class="result-card"><div class="result-card-head"><b>طلب #'+escapeHTML(order?.order_number??row.order_id)+'</b><span class="pill">'+escapeHTML(requestStatusLabels[row.status]||row.status||'—')+'</span></div><div class="result-card-grid"><div><small>العميل</small><b>'+escapeHTML(order?.shipping_name||'—')+'</b></div><div><small>الهاتف</small><b dir="ltr">'+escapeHTML(order?.shipping_phone||'—')+'</b></div><div><small>السبب</small><b>'+escapeHTML(row.reason||'—')+'</b></div><div><small>تاريخ الطلب</small><b>'+date(row.created_at)+'</b></div></div><div class="result-edit"><label>تحديث الحالة<select data-request-status="'+row.id+'">'+requestStatusOptions(type,row.status)+'</select></label><label>ملاحظة الإدارة<input data-request-note="'+row.id+'" value="'+escapeHTML(row.admin_note||'')+'" placeholder="ملاحظة اختيارية"></label><button class="btn accent small" data-save-request="'+row.id+'" data-request-type="'+type+'" type="button">حفظ التعديل</button></div></article>';
+ }).join('');
 }
 async function saveRequest(type,id,button){
  const host=el(type==='returns'?'returnsTable':'cancellationsTable');
@@ -418,6 +437,12 @@ async function boot(){
  el('refreshBtn').addEventListener('click',async()=>{await loadOverview();notify('تم تحديث الإحصائيات')});
  document.querySelectorAll('[data-view]').forEach(button=>button.addEventListener('click',()=>switchView(button.dataset.view)));
  document.querySelectorAll('[data-go-view]').forEach(button=>button.addEventListener('click',()=>switchView(button.dataset.goView)));
+ document.querySelectorAll('[data-toggle-results]').forEach(button=>button.addEventListener('click',()=>{
+  const target=el(button.dataset.toggleResults);const opening=target.classList.contains('hidden');
+  target.classList.toggle('hidden',!opening);
+  button.textContent=opening?'إخفاء النتائج':(button.dataset.toggleResults==='ordersTable'?'عرض الطلبات':button.dataset.toggleResults==='returnsTable'?'عرض طلبات الاسترجاع':'عرض طلبات الإلغاء');
+  if(opening){if(button.dataset.toggleResults==='ordersTable')loadOrders();if(button.dataset.toggleResults==='cancellationsTable')loadRequests('cancellations');if(button.dataset.toggleResults==='returnsTable')loadRequests('returns');}
+ }));
  document.querySelectorAll('[data-refresh-stats]').forEach(button=>button.addEventListener('click',async()=>{await loadOverview();notify('تم تحديث الإحصائيات')}));
  el('usersReload').addEventListener('click',loadUsers);el('userSearch').addEventListener('input',renderUsers);
  el('productSearch').addEventListener('input',()=>{renderProducts();if(importedPricingRows.length)renderImportedPricing();});el('newProductBtn').addEventListener('click',()=>openProductForm());
