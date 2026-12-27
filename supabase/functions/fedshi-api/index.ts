@@ -163,8 +163,8 @@ Deno.serve(async (req) => {
       // are API keys, not JWTs, and must not replace this Authorization role.
       const serviceRoleKey = legacyServiceRoleKey || secretKey;
       const auth = req.headers.get("Authorization");
-      if (!url || !anon || !legacyServiceRoleKey || !auth) {
-        return json({ error: "Order service is not fully configured: missing Supabase URL, service_role JWT, anon key, or user authorization. No order was sent to Fedshi." }, 503);
+      if (!url || !anon || !serviceRoleKey || !auth) {
+        return json({ error: "Order service is not fully configured: missing Supabase URL, server-side database key, anon key, or user authorization. No order was sent to Fedshi." }, 503);
       }
 
       const authClient = createClient(url, anon, {
@@ -208,12 +208,10 @@ Deno.serve(async (req) => {
         "Content-Type": "application/json",
         "Prefer": "return=representation",
       };
-      // Legacy service_role JWTs require Bearer; new sb_secret keys must not
-      // be sent as Bearer because they are not JWTs.
+      // Legacy service_role JWTs require Bearer. Modern sb_secret keys are
+      // accepted through apikey only and must never be sent as Bearer tokens.
       if (legacyServiceRoleKey) {
         adminHeaders["Authorization"] = `Bearer ${legacyServiceRoleKey}`;
-      } else {
-        return json({ error: "Legacy service_role JWT is unavailable. Configure SUPABASE_SERVICE_ROLE_KEY before placing orders." }, 503);
       }
       const orderResponse = await fetch(
         `${url}/rest/v1/orders?select=id,order_number,status,total_amount,created_at`,
