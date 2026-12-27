@@ -443,14 +443,14 @@ body{padding-bottom:0}
 </div>
 <section class="category-section" id="categories">
 <div class="section-head"><div><h2>تسوّق حسب الفئة</h2><p>اختر القسم الذي تبحث عنه</p></div><button class="textlink all-cats" id="openCategories">كل الفئات <span>←</span></button></div>
-<div class="category-strip" id="categoryStrip" aria-label="التصنيفات"><span class="products-status">جارٍ تحميل التصنيفات...</span></div></section>
-<div id="catalogLoading" class="products-status" role="status">جارٍ تحميل التصنيفات والمنتجات من Fedshi...</div>
+<div class="category-strip" id="categoryStrip" aria-label="التصنيفات"></div></section>
+<div id="catalogLoading" class="products-status" role="status" hidden></div>
 <div class="category-modal" id="categoryModal" aria-hidden="true">
 <div class="modal-backdrop" id="closeCategories"></div>
 <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
 <div class="modal-head"><div><h2 id="modalTitle">كل الفئات</h2><p>اختر الفئة المناسبة</p></div><button class="modal-close" id="closeCategoriesBtn" aria-label="إغلاق">×</button></div>
 <div class="category-search"><span class="search-icon"><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.2 4.2"/></svg></span><input id="categorySearch" type="search" placeholder="ابحث عن فئة..."></div>
-<div class="modal-category-list" id="modalCategoryList"><div class="products-status">جارٍ تحميل التصنيفات...</div></div></div></div>
+<div class="modal-category-list" id="modalCategoryList"></div></div></div>
 <div id="categoryProductSections"></div>
 <section class="section" id="products" hidden><div class="section-head"><div><h2>المنتجات</h2><p id="productsSubtitle">اكتشف منتجات MYZOON المتاحة للتسوق.</p></div><span id="productsCount" class="products-count"></span></div><div id="productsStatus" class="products-status" role="status">جارٍ تحميل المنتجات...</div><div id="productsGrid" class="products-grid"></div><button id="productsLoadMore" class="products-load-more" type="button" hidden>عرض المزيد</button></section>
 <section class="features">
@@ -583,7 +583,7 @@ body{padding-bottom:0}
    if(!fedshiCities.length)throw new Error('لم تصل قائمة المدن. حاول مجدداً.');
    citySelect.innerHTML='<option value="">اختر المحافظة / المدينة</option>'+fedshiCities.map(city=>'<option value="'+String(city.ID).replace(/"/g,'')+'">'+String(city.Name||'').replace(/[&<>"]/g,'')+'</option>').join('');
    fedshiCitiesLoaded=true;
-  }catch(err){citySelect.innerHTML='<option value="">تعذر تحميل المدن — أعد المحاولة</option>';console.error('Fedshi cities:',err);}
+  }catch(err){citySelect.innerHTML='<option value="">تعذر تحميل المدن — أعد المحاولة</option>';console.error('Delivery cities:',err);}
   finally{fedshiCitiesLoading=false;}
  }
  citySelect.addEventListener('change',()=>{
@@ -618,7 +618,7 @@ body{padding-bottom:0}
    const customer={Name:String(data.get('name')).trim(),Phone:String(data.get('phone')).trim(),CityID:city.ID,DistrictID:district.ID,Address:String(data.get('address')).trim(),Directions:String(data.get('address')).trim()};
    const result=await mexoSupabase.functions.invoke('fedshi-api',{body:{action:'placeOrder',request:{ExternalOrderID:'MYZOON-'+crypto.randomUUID(),Customer:customer,Items:items},orderItems,cityName:city.Name,districtName:district.Name}});
    if(result.error)throw result.error;
-   if(result.data?.error)throw new Error(result.data.error+(result.data.fedshiOrderID?' رقم Fedshi: '+result.data.fedshiOrderID:''));
+   if(result.data?.error)throw new Error(result.data.error+(result.data.fedshiOrderID?' رقم الطلب: '+result.data.fedshiOrderID:''));
    const order=result.data?.order, fedshi=result.data?.fedshi||{};
    if(!result.data?.success||!order?.order_number)throw new Error('لم يصل تأكيد محفوظ للطلب من الخادم.');
    const summary=items.map(x=>x.ProductName+' × '+x.Quantity).join('، ');
@@ -789,13 +789,15 @@ if(window.supabase?.createClient){
  mexoSupabase.auth.onAuthStateChange((_event,session)=>renderAccount(session?.user||null));
 }else{document.getElementById('googleLogin').disabled=true;accountStatus.textContent='خدمة تسجيل الدخول غير متاحة حالياً. حاول تحديث الصفحة.';}
 
-// Fedshi live catalog — real categories matched by CategoryID
+// Live catalog — real categories matched by CategoryID
 (()=>{
  const grid=document.getElementById('productsGrid'),status=document.getElementById('productsStatus'),loading=document.getElementById('catalogLoading'),count=document.getElementById('productsCount'),more=document.getElementById('productsLoadMore'),search=document.getElementById('search');
  const productsSection=document.getElementById('products'),homeSections=document.getElementById('categoryProductSections'),strip=document.getElementById('categoryStrip'),modalList=document.getElementById('modalCategoryList');
  if(!grid||!status||!more||!mexoSupabase)return;
  const PAGE_SIZE=100,DISPLAY_PAGE_SIZE=20;
  let categories=[],allProducts=[],visibleProducts=[],selectedCategoryId=null,displayPage=1,query='',busy=false,timer=null,catalogReady=false;
+  const CATEGORY_CACHE_KEY='myzoon_categories_v1';
+  try{const cached=JSON.parse(localStorage.getItem(CATEGORY_CACHE_KEY)||'[]');if(Array.isArray(cached)&&cached.length){categories=cached.filter(c=>c&&c.ID!==undefined&&c.Name);renderCategoryNavigation();if(loading)loading.hidden=true;}}catch(_){}
  const money=n=>new Intl.NumberFormat('ar-IQ').format(Number(n)||0)+' د.ع';
  const imageUrl=value=>{if(!value)return '';const marker='https://prod-media.fedshi.com/';const i=value.indexOf(marker);return i>=0?value.slice(i):value;};
  const safeText=value=>String(value??'').replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
@@ -889,14 +891,16 @@ if(window.supabase?.createClient){
   showList(rows,'تصنيف: '+(cat?.Name||'منتجات'));
  };
  async function loadCatalog(){
-  if(busy||catalogReady)return;busy=true;if(loading){loading.hidden=false;loading.textContent='جارٍ تحميل التصنيفات والمنتجات من Fedshi...';}
+  if(busy||catalogReady)return;busy=true;
   try{
    const categoryResult=await mexoSupabase.functions.invoke('fedshi-api',{body:{action:'categories'}});
    if(categoryResult.error)throw categoryResult.error;
    const categoryPayload=categoryResult.data?.PublicCategories??categoryResult.data;
-   if(!Array.isArray(categoryPayload))throw new Error('تعذر قراءة قائمة تصنيفات Fedshi.');
+   if(!Array.isArray(categoryPayload))throw new Error('تعذر تحديث التصنيفات.');
    categories=categoryPayload.filter(c=>c&&c.ID!==undefined&&c.ID!==null&&c.Name);
+   try{localStorage.setItem(CATEGORY_CACHE_KEY,JSON.stringify(categories));}catch(_){}
    renderCategoryNavigation();
+   if(loading)loading.hidden=true;
    const first=await mexoSupabase.functions.invoke('fedshi-api',{body:{action:'products',page:1,pageSize:PAGE_SIZE,search:''}});
    if(first.error)throw first.error;
    const firstPayload=first.data?.PublicProducts;
@@ -905,11 +909,10 @@ if(window.supabase?.createClient){
    allProducts=firstPayload.Rows.slice();
    const pages=Math.ceil(total/PAGE_SIZE);
    for(let page=2;page<=pages;page++){
-    if(loading)loading.textContent='جارٍ تحميل المنتجات ('+Math.min(allProducts.length,total)+' من '+total+')...';
     const result=await mexoSupabase.functions.invoke('fedshi-api',{body:{action:'products',page,pageSize:PAGE_SIZE,search:''}});
     if(result.error)throw result.error;
     const rows=result.data?.PublicProducts?.Rows;
-    if(!Array.isArray(rows))throw new Error('تعذر إكمال تحميل كتالوج Fedshi.');
+    if(!Array.isArray(rows))throw new Error('تعذر إكمال تحميل المنتجات.');
     allProducts.push(...rows);
    }
    catalogReady=true;
@@ -919,7 +922,10 @@ if(window.supabase?.createClient){
    if(query){applySearch(query);}
    else if(selectedCategoryId)window.MYZOON_SHOW_CATEGORY(selectedCategoryId);
   }catch(err){
-   if(loading){loading.hidden=false;loading.textContent='تعذر تحميل الكتالوج: '+(err.message||'تحقق من الاتصال ثم أعد المحاولة.');}else{status.hidden=false;status.textContent='تعذر تحميل الكتالوج: '+(err.message||'تحقق من الاتصال ثم أعد المحاولة.');}
+   if(loading)loading.hidden=true;
+   if(!categories.length){strip.replaceChildren();modalList.replaceChildren();}
+   status.hidden=false;status.textContent='تعذر تحميل المنتجات حالياً. حاول تحديث الصفحة.';
+   console.warn('MYZOON catalog:',err);
    more.hidden=true;
   }finally{busy=false;}
  }
