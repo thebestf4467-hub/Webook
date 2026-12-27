@@ -593,21 +593,26 @@ body{padding-bottom:0}
  floating?.addEventListener('click',open);
  document.getElementById('shopClose').addEventListener('click',close);
  overlay.addEventListener('click',e=>{if(e.target===overlay)close();});
- document.getElementById('goCheckout').addEventListener('click',()=>{document.getElementById('shopCartView').hidden=true;document.getElementById('shopCheckoutView').hidden=false;document.getElementById('shopTitle').textContent='إتمام الطلب';document.getElementById('shopSubtitle').textContent='أدخل بيانات التوصيل';});
+ document.getElementById('goCheckout').addEventListener('click',()=>{document.getElementById('shopCartView').hidden=true;document.getElementById('shopCheckoutView').hidden=false;document.getElementById('shopTitle').textContent='إتمام الطلب';document.getElementById('shopSubtitle').textContent='أدخل بيانات التوصيل';loadFedshiCities();});
  document.getElementById('backToCart').addEventListener('click',()=>{document.getElementById('shopCheckoutView').hidden=true;document.getElementById('shopCartView').hidden=false;document.getElementById('shopTitle').textContent='سلة التسوق';document.getElementById('shopSubtitle').textContent='مراجعة المنتجات قبل إتمام الطلب';});
  const citySelect=document.getElementById('fedshiCity'),districtSelect=document.getElementById('fedshiDistrict');
  let fedshiCities=[];
+ let fedshiCitiesLoaded=false,fedshiCitiesLoading=false;
  async function loadFedshiCities(){
-  if(!mexoSupabase)return;
+  if(fedshiCitiesLoaded||fedshiCitiesLoading)return;
+  if(!mexoSupabase){citySelect.innerHTML='<option value="">خدمة المدن غير جاهزة — حدّث الصفحة</option>';return;}
+  fedshiCitiesLoading=true;
   citySelect.innerHTML='<option value="">جارٍ تحميل المدن...</option>';
   try{
    const {data,error}=await mexoSupabase.functions.invoke('fedshi-api',{body:{action:'cities'}});
    if(error)throw error;
    const payload=data?.PublicCities||data;
    fedshiCities=Array.isArray(payload)?payload:[];
-   citySelect.innerHTML='<option value="">اختر المحافظة / المدينة</option>'+fedshiCities.map(city=>'<option value="'+String(city.ID).replace(/"/g,'')+'">'+String(city.Name||'').replace(/[&<>"]/g,'')+'</option>').join('');
    if(!fedshiCities.length)throw new Error('لم تصل قائمة المدن من Fedshi');
-  }catch(err){citySelect.innerHTML='<option value="">تعذر تحميل المدن — أعد تحميل الصفحة</option>';console.error('Fedshi cities:',err);}
+   citySelect.innerHTML='<option value="">اختر المحافظة / المدينة</option>'+fedshiCities.map(city=>'<option value="'+String(city.ID).replace(/"/g,'')+'">'+String(city.Name||'').replace(/[&<>"]/g,'')+'</option>').join('');
+   fedshiCitiesLoaded=true;
+  }catch(err){citySelect.innerHTML='<option value="">تعذر تحميل المدن — أعد المحاولة</option>';console.error('Fedshi cities:',err);}
+  finally{fedshiCitiesLoading=false;}
  }
  citySelect.addEventListener('change',()=>{
   const city=fedshiCities.find(x=>String(x.ID)===citySelect.value);
@@ -615,7 +620,7 @@ body{padding-bottom:0}
   districtSelect.disabled=!districts.length;
   districtSelect.innerHTML='<option value="">اختر القضاء / المنطقة</option>'+districts.map(d=>'<option value="'+String(d.ID).replace(/"/g,'')+'">'+String(d.Name||'').replace(/[&<>"]/g,'')+'</option>').join('');
  });
- loadFedshiCities();
+ // Cities are loaded when checkout is opened, after Supabase client initialization.
  document.getElementById('shopCheckoutView').addEventListener('submit',async e=>{
   e.preventDefault();if(!count())return;
   if(!mexoSupabase){alert('خدمة الطلبات غير متاحة حالياً.');return;}
