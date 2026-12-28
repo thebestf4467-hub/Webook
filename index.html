@@ -592,7 +592,7 @@ body{padding-bottom:0}
   floatingPrice.textContent=money(total());floatingCount.textContent=String(count());floating.classList.toggle('is-visible',has);
  }
  function change(id,delta){cart[id]=(cart[id]||0)+delta;if(cart[id]<=0)delete cart[id];render();}
- window.MYZOON_SET_PRODUCTS=(rows)=>{rows.forEach(p=>{products[p.ID]={name:p.Name,category:"منتجات متنوعة",price:window.MYZOON_FINAL_PRICE(p.ID,p.Variants?.[0]?.Price?.MinResellingPrice||p.Variants?.[0]?.Price?.SellingPrice||0),variantId:p.Variants?.[0]?.ID||"",fedshiId:p.ID};});render();};
+ window.MYZOON_SET_PRODUCTS=(rows)=>{rows.forEach(p=>{products[p.ID]={name:p.Name,category:window.MYZOON_CATEGORY_NAME?.(p.CategoryID)||p.CategoryName||"غير مصنف",price:window.MYZOON_FINAL_PRICE(p.ID,p.Variants?.[0]?.Price?.MinResellingPrice||p.Variants?.[0]?.Price?.SellingPrice||0),variantId:p.Variants?.[0]?.ID||"",fedshiId:p.ID};});render();};
  window.MYZOON_CART_ADD=(id)=>{if(products[id])change(id,1);};
  function open(){overlay.classList.add('open');overlay.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';render();}
  function close(){overlay.classList.remove('open');overlay.setAttribute('aria-hidden','true');document.body.style.overflow='';}
@@ -936,7 +936,9 @@ if(window.supabase?.createClient){
  function closeProductDetails(){detailsModal.hidden=true;detailsModal.setAttribute('aria-hidden','true');document.body.style.overflow='';}
  detailsModal.querySelectorAll('[data-product-close]').forEach(el=>el.addEventListener('click',closeProductDetails));
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!detailsModal.hidden)closeProductDetails();});
- function categoryName(id){return categories.find(c=>String(c.ID)===String(id))?.Name||'منتجات متنوعة';}
+ function normalizeFedshiCategoryId(id){return id===null||id===undefined?"":String(id).trim();}
+  function categoryName(id){const key=normalizeFedshiCategoryId(id);return categories.find(c=>normalizeFedshiCategoryId(c.ID)===key)?.Name||"غير مصنف";}
+  window.MYZOON_CATEGORY_NAME=categoryName;
  function categoryIcon(name){
   const n=String(name||'').toLocaleLowerCase();
   let paths=' <rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 4v16M15 4v16M4 9h16M4 15h16"/>';
@@ -976,7 +978,9 @@ if(window.supabase?.createClient){
  }
  function renderHomeSections(){
   homeSections.replaceChildren();
-  const groups=categories.map(cat=>({cat,rows:allProducts.filter(p=>String(p.CategoryID)===String(cat.ID))})).filter(group=>group.rows.length);
+  const groups=categories.map(cat=>({cat,rows:allProducts.filter(p=>normalizeFedshiCategoryId(p.CategoryID)===normalizeFedshiCategoryId(cat.ID))})).filter(group=>group.rows.length);
+   const unmatched=allProducts.filter(p=>!categories.some(cat=>normalizeFedshiCategoryId(cat.ID)===normalizeFedshiCategoryId(p.CategoryID)));
+   if(unmatched.length)groups.push({cat:{ID:"__unmatched__",Name:"غير مصنف من Fedshi"},rows:unmatched});
   if(!groups.length){homeSections.innerHTML='<div class="products-status">لا توجد منتجات مرتبطة بالتصنيفات حالياً.</div>';return;}
   groups.forEach(({cat,rows})=>{
    const section=document.createElement('section');section.className='section category-product-section';
@@ -984,7 +988,7 @@ if(window.supabase?.createClient){
    const titleWrap=document.createElement('div');const title=document.createElement('h2');title.textContent=cat.Name||'تصنيف';
    const subtitle=document.createElement('p');subtitle.textContent=rows.length+' منتج';
    titleWrap.append(title,subtitle);
-   const view=document.createElement('button');view.type='button';view.className='textlink';view.textContent='عرض الكل ←';view.addEventListener('click',()=>window.MYZOON_SHOW_CATEGORY(String(cat.ID)));
+   const view=document.createElement('button');view.type='button';view.className='textlink';view.textContent='عرض الكل ←';view.addEventListener('click',()=>{if(String(cat.ID)==="__unmatched__")showList(rows,"منتجات غير مصنفة من Fedshi");else window.MYZOON_SHOW_CATEGORY(String(cat.ID));});
    head.append(titleWrap,view);
    const cards=document.createElement('div');cards.className='products-grid';
    rows.slice(0,4).forEach(p=>cards.append(card(p)));
