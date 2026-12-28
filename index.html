@@ -801,7 +801,9 @@ emailSubmit.addEventListener('click',async()=>{
    const {data,error}=await mexoSupabase.auth.signUp({email,password,options:{emailRedirectTo:MYZOON_REDIRECT_URL,data:{full_name:name,phone}}});
    if(error)throw error;
    if(!data.session){
-    accountStatus.textContent='الحساب أُنشئ، لكن لم تبدأ جلسة دخول. تأكد من تعطيل Confirm email في Supabase، ثم سجّل الدخول لإكمال رفع الصورة.';
+    accountStatus.textContent='تم إنشاء الحساب. تحقق من بريدك الإلكتروني لتأكيده.';
+    mexoSupabase.functions.invoke('admin-push',{body:{action:'signup_alert',user_id:data.user.id}})
+     .then(({data:pushData,error:pushError})=>{if(pushError)console.warn('MYZOON signup notification unavailable:',pushError.message);else if(pushData?.sent===0)console.info('MYZOON signup notification not delivered:',pushData);});
    }else{
     if(photo){
      const ext=(photo.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';
@@ -854,8 +856,10 @@ if(window.supabase?.createClient){
     sessionStorage.removeItem('myzoon_next_auth_notification');
     mexoSupabase.from('myzoon_site_visits').insert({page_path:location.pathname,visitor_key:session.user.id,event_type:authKind,user_id:session.user.id})
      .then(({error})=>{if(error)console.warn('MYZOON auth event counter unavailable:',error.message);});
-    mexoSupabase.functions.invoke('admin-push',{body:{action:'auth_alert',kind:authKind}})
-     .then(({data,error})=>{if(error)console.warn('MYZOON auth notification unavailable:',error.message);else if(data?.sent===0)console.info('MYZOON auth notification not delivered:',data);});
+    const authNotification=authKind==='signup'
+     ? mexoSupabase.functions.invoke('admin-push',{body:{action:'signup_alert',user_id:session.user.id}})
+     : mexoSupabase.functions.invoke('admin-push',{body:{action:'auth_alert',kind:'login'}});
+    authNotification.then(({data,error})=>{if(error)console.warn('MYZOON auth notification unavailable:',error.message);else if(data?.sent===0)console.info('MYZOON auth notification not delivered:',data);});
    }catch(_){}
   }
  });
