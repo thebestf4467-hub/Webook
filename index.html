@@ -832,13 +832,13 @@ if(window.supabase?.createClient){
   if(sessionStorage.getItem('myzoon_visit_recorded')!=='1'){
    let visitorKey=localStorage.getItem('myzoon_visitor_key');
    if(!visitorKey){visitorKey=crypto.randomUUID();localStorage.setItem('myzoon_visitor_key',visitorKey);}
-   mexoSupabase.from('myzoon_site_visits').insert({page_path:location.pathname,visitor_key:visitorKey,event_type:'visit'}).select('id').single()
-    .then(async({data:visit,error})=>{
+   mexoSupabase.from('myzoon_site_visits').insert({page_path:location.pathname,visitor_key:visitorKey,event_type:'visit'})
+    .then(async({error})=>{
      if(error){console.warn('MYZOON visit counter unavailable:',error.message);return;}
      sessionStorage.setItem('myzoon_visit_recorded','1');
      const {data:settings,error:settingsError}=await mexoSupabase.from('myzoon_pricing_settings').select('notify_visit_enabled').eq('id',true).maybeSingle();
      if(settingsError){console.warn('MYZOON visit settings unavailable:',settingsError.message);return;}
-     if(settings?.notify_visit_enabled){const {data:pushData,error:pushError}=await mexoSupabase.functions.invoke('admin-push',{body:{action:'visit_alert',record_id:visit.id}});
+     if(settings?.notify_visit_enabled){const {data:pushData,error:pushError}=await mexoSupabase.functions.invoke('admin-push',{body:{action:'visit_alert'}});
       if(pushError)console.warn('MYZOON visit alert unavailable:',pushError.message);
       else if(pushData?.sent===0)console.info('MYZOON visit push not delivered:',pushData);
      }
