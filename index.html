@@ -178,6 +178,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #ff784e55;outline-offset:
 .newyear-logo{display:flex;direction:ltr;justify-content:center;align-items:center;gap:0;font:800 34px Arial,sans-serif;letter-spacing:4px;color:#fff;opacity:0;transform:translateY(15px);animation:logoReveal .65s .55s forwards}
 .newyear-logo span{display:inline;color:#ff9879;font-size:inherit;letter-spacing:inherit}
 .newyear-logo b{display:inline;font:inherit;color:#fff}
+.newyear-greeting{display:block;font-size:clamp(22px,6vw,34px);letter-spacing:1px;white-space:nowrap;text-transform:none;color:#fff;text-shadow:0 0 28px #ff784e45}
 .newyear-content h1{font:700 clamp(23px,6vw,32px)/1.5 Alexandria,system-ui,sans-serif;margin:18px 0 0;opacity:0;animation:newyearFade .6s 1.05s forwards}
 .newyear-content h1 em{font-style:normal;color:#ff9879}
 .newyear-content p{font:400 12px Alexandria,system-ui,sans-serif;color:#c4c0bc;margin:9px 0 0;opacity:0;animation:newyearFade .6s 1.35s forwards}
@@ -1115,7 +1116,7 @@ if(window.supabase?.createClient){
   </div>
  </div>
  <div class="newyear-content">
-  <div class="newyear-logo"><span>MY</span><b>ZOON</b></div>
+  <div class="newyear-logo newyear-greeting">2027 happy new year</div>
   <h1>أهلاً بك في <em>MYZOON</em></h1>
   <p>تسوّقك أسهل.</p>
  </div>
