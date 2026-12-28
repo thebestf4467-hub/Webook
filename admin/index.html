@@ -233,12 +233,14 @@ function urlBase64ToUint8Array(value){
 }
 async function enableAdminPush(){
  const button=el('pushEnableBtn');
+ if(button.disabled)return;
  if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){
   notify('هذا المتصفح لا يدعم إشعارات الويب. على iPhone أضف اللوحة إلى الشاشة الرئيسية وافتحها من الأيقونة.',true);return;
  }
  if(/iPhone|iPad|iPod/.test(navigator.userAgent)&&!window.matchMedia('(display-mode: standalone)').matches&&!navigator.standalone){
   notify('على iPhone: اضغط مشاركة ثم إضافة إلى الشاشة الرئيسية، وافتح التطبيق من الأيقونة أولاً.',true);return;
  }
+ let enabled=false;
  try{
   setBusy(button,true,'جارٍ تفعيل الإشعارات...');
   const permission=await Notification.requestPermission();
@@ -250,10 +252,14 @@ async function enableAdminPush(){
   const {data,error}=await db.functions.invoke('admin-push',{body:{action:'subscribe',subscription:subscription.toJSON()}});
   if(error)throw error;
   if(data?.success!==true)throw new Error(data?.error||'تعذر حفظ اشتراك الإشعارات.');
-  button.textContent='الإشعارات مفعّلة';
+  enabled=true;
   notify('تم تفعيل إشعارات لوحة الإدارة على هذا الجهاز.');
  }catch(error){notify('تعذر تفعيل الإشعارات: '+(error?.message||error),true);}
- finally{button.disabled=false;}
+ finally{
+  button.disabled=false;
+  button.textContent=enabled?'الإشعارات مفعّلة':'تفعيل الإشعارات';
+  delete button.dataset.oldLabel;
+ }
 }
 
 async function login(event){
