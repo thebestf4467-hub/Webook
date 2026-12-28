@@ -792,10 +792,12 @@ emailSubmit.addEventListener('click',async()=>{
  emailSubmit.disabled=true;accountStatus.textContent=emailAuthMode==='signin'?'جارٍ تسجيل الدخول...':'جارٍ إنشاء الحساب...';
  try{
   if(emailAuthMode==='signin'){
+   sessionStorage.setItem('myzoon_next_auth_notification','login');
    const {error}=await mexoSupabase.auth.signInWithPassword({email,password});
    if(error)throw error;
    accountStatus.textContent='تم تسجيل الدخول بنجاح.';
   }else{
+   sessionStorage.setItem('myzoon_next_auth_notification','signup');
    const {data,error}=await mexoSupabase.auth.signUp({email,password,options:{emailRedirectTo:MYZOON_REDIRECT_URL,data:{full_name:name,phone}}});
    if(error)throw error;
    if(!data.session){
@@ -819,6 +821,7 @@ emailSubmit.addEventListener('click',async()=>{
 document.getElementById('googleLogin').addEventListener('click',async()=>{
  if(!mexoSupabase){accountStatus.textContent='تعذر تحميل خدمة تسجيل الدخول. حدّث الصفحة وحاول مجدداً.';return;}
  accountStatus.textContent='جارٍ تحويلك إلى Google...';
+ sessionStorage.setItem('myzoon_next_auth_notification','login');
  const {error}=await mexoSupabase.auth.signInWithOAuth({provider:'google',options:{redirectTo:MYZOON_REDIRECT_URL,queryParams:{prompt:'select_account'}}});
  if(error)accountStatus.textContent='تعذر بدء تسجيل الدخول: '+error.message;
 });
@@ -847,12 +850,12 @@ if(window.supabase?.createClient){
   renderAccount(session?.user||null);
   if(event==='SIGNED_IN'&&session?.user){
    try{
-    const key='myzoon_login_recorded_'+session.user.id;
-    if(sessionStorage.getItem(key)!=='1'){
-     sessionStorage.setItem(key,'1');
-     mexoSupabase.from('myzoon_site_visits').insert({page_path:location.pathname,visitor_key:session.user.id,event_type:'login',user_id:session.user.id})
-      .then(({error})=>{if(error)console.warn('MYZOON login counter unavailable:',error.message);});
-    }
+    const authKind=sessionStorage.getItem('myzoon_next_auth_notification')==='signup'?'signup':'login';
+    sessionStorage.removeItem('myzoon_next_auth_notification');
+    mexoSupabase.from('myzoon_site_visits').insert({page_path:location.pathname,visitor_key:session.user.id,event_type:authKind,user_id:session.user.id})
+     .then(({error})=>{if(error)console.warn('MYZOON auth event counter unavailable:',error.message);});
+    mexoSupabase.functions.invoke('admin-push',{body:{action:'auth_alert',kind:authKind}})
+     .then(({data,error})=>{if(error)console.warn('MYZOON auth notification unavailable:',error.message);else if(data?.sent===0)console.info('MYZOON auth notification not delivered:',data);});
    }catch(_){}
   }
  });
